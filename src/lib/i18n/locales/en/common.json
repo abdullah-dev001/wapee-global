@@ -2051,7 +2051,11 @@
         "not_allowed": "That change couldn't be completed.",
         "payment_failed": "The payment didn't go through.",
         "network_error": "Check your connection and try again.",
-        "server_error": "Something went wrong. Please try again."
+        "server_error": "Something went wrong on our side. You haven't been charged. Please try again, or email {{email}}.",
+        "not_configured": "Online payment isn't available right now. You haven't been charged. Please try again later, or email {{email}} and we'll set up your plan.",
+        "polar_unavailable": "Online payment isn't available right now. You haven't been charged. Please try again later, or email {{email}} and we'll set up your plan.",
+        "busy": "Our payment provider is busy. You haven't been charged. Please try again in a minute.",
+        "price_mismatch": "This price was just updated. Refresh the page and try again. You haven't been charged."
       }
     }
   },

@@ -11,9 +11,24 @@ import { assertTestBusiness, assertTestEmail } from './safety.mjs';
 
 /** Tables counted before and after a run. All are tenant tables or ledgers a run touches. */
 export const SNAPSHOT_TABLES = [
-  'businesses', 'branches', 'business_members', 'profiles', 'services', 'staff_profiles', 'clients',
-  'appointments', 'booking_manage_tokens', 'invoices', 'invoice_payments', 'message_outbox', 'messages',
-  'review_requests', 'reviews', 'audit_logs', 'erasure_log', 'public_request_attempts',
+  'businesses',
+  'branches',
+  'business_members',
+  'profiles',
+  'services',
+  'staff_profiles',
+  'clients',
+  'appointments',
+  'booking_manage_tokens',
+  'invoices',
+  'invoice_payments',
+  'message_outbox',
+  'messages',
+  'review_requests',
+  'reviews',
+  'audit_logs',
+  'erasure_log',
+  'public_request_attempts',
 ];
 
 /**
@@ -21,7 +36,11 @@ export const SNAPSHOT_TABLES = [
  * one erasure_log row (ids + counts only); hashed rate-limit rows (purged after 7 days by cron);
  * the account-deletion audit row (no business, keeps the deleted user id only).
  */
-export const EXPECTED_LEFTOVERS = { erasure_log: 1, public_request_attempts: null, audit_logs: null };
+export const EXPECTED_LEFTOVERS = {
+  erasure_log: 1,
+  public_request_attempts: null,
+  audit_logs: null,
+};
 
 export async function snapshot(admin) {
   const counts = {};
@@ -61,7 +80,9 @@ export function compareSnapshots(before, after) {
 }
 
 async function signInOwner(env, email, password) {
-  const client = createClient(env.supabaseUrl, env.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const client = createClient(env.supabaseUrl, env.anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const { error } = await client.auth.signInWithPassword({ email, password });
   if (error) throw new Error(`owner sign-in for cleanup: ${error.code ?? error.message}`);
   return client;
@@ -88,7 +109,11 @@ export async function cleanup(ctx) {
   if (!m.userId && m.ownerEmail) {
     // The run stopped before it read the id: look the test account up by its +zz email.
     assertTestEmail(m.ownerEmail, env.emailBase);
-    const { data } = await admin.from('profiles').select('id').eq('email', m.ownerEmail).maybeSingle();
+    const { data } = await admin
+      .from('profiles')
+      .select('id')
+      .eq('email', m.ownerEmail)
+      .maybeSingle();
     if (data?.id) manifest.set({ userId: data.id });
   }
   if (!m.userId && !m.businessId) {
@@ -115,13 +140,25 @@ export async function cleanup(ctx) {
   }
 
   if (m.businessId) {
-    const { data: biz } = await admin.from('businesses').select('id, name, slug').eq('id', m.businessId).maybeSingle();
+    const { data: biz } = await admin
+      .from('businesses')
+      .select('id, name, slug')
+      .eq('id', m.businessId)
+      .maybeSingle();
     if (biz) {
       assertTestBusiness(biz);
       const owner = await signInOwner(env, email, password);
-      const out = await invoke(owner, 'gdpr', { action: 'erase_business', business_id: biz.id, confirm_name: biz.name });
+      const out = await invoke(owner, 'gdpr', {
+        action: 'erase_business',
+        business_id: biz.id,
+        confirm_name: biz.name,
+      });
       if (out && out.ok === false) throw new Error(`erase_business refused: ${out.code}`);
-      const { data: still } = await admin.from('businesses').select('id').eq('id', biz.id).maybeSingle();
+      const { data: still } = await admin
+        .from('businesses')
+        .select('id')
+        .eq('id', biz.id)
+        .maybeSingle();
       if (still) throw new Error('Business still exists after erase');
       done.push(`business ${biz.slug} erased`);
       await owner.auth.signOut();

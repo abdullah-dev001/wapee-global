@@ -31,7 +31,12 @@ export async function checkEmail(ctx, appointmentId, event, { timeoutMs = 180000
     return;
   }
   const sent = row.status === 'sent';
-  ctx.check(`"${event}" email sent`, sent, sent ? '' : `outbox status ${row.status}${row.last_error ? ` (${clean(row.last_error)})` : ''}`, { info });
+  ctx.check(
+    `"${event}" email sent`,
+    sent,
+    sent ? '' : `outbox status ${row.status}${row.last_error ? ` (${clean(row.last_error)})` : ''}`,
+    { info },
+  );
   if (!sent) return;
 
   const { data: log } = await admin
@@ -53,11 +58,19 @@ export async function checkEmail(ctx, appointmentId, event, { timeoutMs = 180000
 
   let last = 'unknown';
   while (Date.now() < deadline) {
-    const res = await fetch(`https://api.resend.com/emails/${encodeURIComponent(log.provider_id)}`, {
-      headers: { Authorization: `Bearer ${env.resendReadKey}` },
-    });
+    const res = await fetch(
+      `https://api.resend.com/emails/${encodeURIComponent(log.provider_id)}`,
+      {
+        headers: { Authorization: `Bearer ${env.resendReadKey}` },
+      },
+    );
     if (res.status === 401 || res.status === 403) {
-      ctx.check(`"${event}" delivered (Resend)`, false, 'Resend key cannot read emails (needs Full access)', { info });
+      ctx.check(
+        `"${event}" delivered (Resend)`,
+        false,
+        'Resend key cannot read emails (needs Full access)',
+        { info },
+      );
       return;
     }
     if (res.ok) {
@@ -71,7 +84,10 @@ export async function checkEmail(ctx, appointmentId, event, { timeoutMs = 180000
 
 /** Short, single-line error code from the worker (never an address). */
 function clean(text) {
-  return String(text).split('\n')[0].replace(/[\w.+-]+@[\w.-]+/g, '<email>').slice(0, 120);
+  return String(text)
+    .split('\n')[0]
+    .replace(/[\w.+-]+@[\w.-]+/g, '<email>')
+    .slice(0, 120);
 }
 
 export async function confirmationEmail(ctx) {

@@ -8,7 +8,15 @@ import { publicBooking, verifyBooking } from './booking.mjs';
 import { confirmationEmail } from './email.mjs';
 import { invoiceFlow } from './invoice.mjs';
 import { manageLink } from './manage.mjs';
-import { addMeAsStaff, addService, bookingSettings, onboarding, openingHours, staffHours } from './setup.mjs';
+import { polarCheckout, polarProducts, polarProductsSkip } from './polar.mjs';
+import {
+  addMeAsStaff,
+  addService,
+  bookingSettings,
+  onboarding,
+  openingHours,
+  staffHours,
+} from './setup.mjs';
 import { signup } from './signup.mjs';
 
 export const STEPS = [
@@ -25,6 +33,13 @@ export const STEPS = [
       await staffHours(ctx);
       await bookingSettings(ctx);
     },
+  },
+  { id: '2b', name: 'Polar checkout session (Solo monthly)', run: polarCheckout },
+  {
+    id: '2c',
+    name: 'Polar products match the price list',
+    run: polarProducts,
+    skip: polarProductsSkip,
   },
   { id: 3, name: 'Public booking (customer, mobile 375)', critical: true, run: publicBooking },
   { id: 4, name: 'Booking in DB + Calendar', critical: true, run: verifyBooking },

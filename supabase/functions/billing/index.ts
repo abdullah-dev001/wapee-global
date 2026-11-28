@@ -29,6 +29,12 @@ import { serviceClient } from '../_shared/supabase.ts';
 import { applySnapshot, followupDeps, polarFromEnv } from '../_shared/billing/env.ts';
 import { runFollowups } from '../_shared/billing/followups.ts';
 import type { PolarResult } from '../_shared/billing/polarClient.ts';
+import {
+  polarCode,
+  polarFailureMessage,
+  shouldLogPolarFailure,
+  type PolarFailure,
+} from '../_shared/billing/polarErrors.ts';
 import { checkProductPrice } from '../_shared/billing/price.ts';
 import { toSnapshot } from '../_shared/billing/snapshot.ts';
 
@@ -91,12 +97,17 @@ function reply(req: Request, status: number, body: Record<string, unknown>): Res
 const fail = (req: Request, code: string, extra: Record<string, unknown> = {}) =>
   reply(req, STATUS[code] ?? 409, { ok: false, code, ...extra });
 
-/** A Polar refusal as a code the app can word. */
-function polarCode(r: Exclude<PolarResult<unknown>, { ok: true }>): string {
-  if (r.status === 402) return 'payment_failed';
-  if (r.status === 403 || r.status === 409) return 'not_allowed';
-  if (r.status === 429) return 'busy';
-  return 'polar_unavailable';
+/** Logs an unexpected Polar failure (status + error name only) and answers with its code. */
+function polarFail(
+  req: Request,
+  call: string,
+  r: PolarFailure,
+  code = polarCode(r),
+  extra: Record<string, unknown> = {},
+): Response {
+  if (shouldLogPolarFailure(r))
+    logUnexpected('billing', null, new Error(polarFailureMessage(call, r)));
+  return fail(req, code, extra);
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
@@ -147,8 +158,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
     // 2. The price Polar will charge must be the price the owner was shown.
     if ((p.action === 'checkout' || p.action === 'change_plan') && p.product_id) {
       const product = await polar.getProduct(p.product_id);
-      if (!product.ok)
-        return fail(req, product.status === 404 ? 'not_available' : polarCode(product));
+      if (!product.ok) {
+        return polarFail(
+          req,
+          'get product',
+          product,
+          product.status === 404 ? 'not_available' : polarCode(product),
+        );
+      }
       const check = checkProductPrice(product.data, {
         interval: p.interval ?? 'month',
         priceMinor: p.price_minor ?? -1,
@@ -183,8 +200,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
           : {}),
         ...(typeof p.seats === 'number' ? { seats: p.seats } : {}),
       });
-      if (!checkout.ok || typeof checkout.data.url !== 'string') {
-        return fail(req, checkout.ok ? 'polar_unavailable' : polarCode(checkout));
+      if (!checkout.ok) return polarFail(req, 'create checkout', checkout);
+      if (typeof checkout.data.url !== 'string') {
+        logUnexpected('billing', null, new Error('polar create checkout: no url in the answer'));
+        return fail(req, 'polar_unavailable');
       }
       return reply(req, 200, { ok: true, data: { url: checkout.data.url } });
     }
@@ -194,8 +213,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
         external_customer_id: p.business_id,
         return_url: billingUrl,
       });
-      if (!session.ok || typeof session.data.customer_portal_url !== 'string') {
-        return fail(req, session.ok ? 'polar_unavailable' : polarCode(session));
+      if (!session.ok) return polarFail(req, 'create customer session', session);
+      if (typeof session.data.customer_portal_url !== 'string') {
+        logUnexpected(
+          'billing',
+          null,
+          new Error('polar create customer session: no url in the answer'),
+        );
+        return fail(req, 'polar_unavailable');
       }
       return reply(req, 200, { ok: true, data: { url: session.data.customer_portal_url } });
     }
@@ -225,7 +250,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
         cancel_at_period_end: p.cancel_at_period_end === true,
       });
     }
-    if (!result.ok) return fail(req, polarCode(result), { polar_error: result.error });
+    if (!result.ok) {
+      return polarFail(req, `update subscription (${p.action})`, result, polarCode(result), {
+        polar_error: result.error,
+      });
+    }
 
     // 4. Apply now, then the follow-ups (best effort; webhook and reconcile repeat them).
     const db = serviceClient();

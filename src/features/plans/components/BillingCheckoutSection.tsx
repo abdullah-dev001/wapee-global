@@ -74,10 +74,15 @@ export function BillingCheckoutSection({ businessId }: { businessId: string | nu
     } catch (err) {
       const code = err instanceof BillingActionError ? err.code : 'server_error';
       // Dynamic key (one of many server codes); a known literal supplies the fallback.
-      const tLoose = t as unknown as (k: string, o: { defaultValue: string }) => string;
+      const tLoose = t as unknown as (
+        k: string,
+        o: { defaultValue: string; email: string },
+      ) => string;
+      const email = brand.supportEmail;
       toast.show({
         message: tLoose(`plans.billing.actionErrors.${code}`, {
-          defaultValue: t('plans.billing.actionErrors.server_error'),
+          email,
+          defaultValue: t('plans.billing.actionErrors.server_error', { email }),
         }),
         tone: 'error',
       });

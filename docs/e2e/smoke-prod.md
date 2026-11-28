@@ -10,6 +10,8 @@ Code: `scripts/e2e/smoke/` (Playwright + supabase-js). Reports: `qa-results/` (g
 |---|---|---|
 | 1 | Signup + email confirmation | `/signup` in the browser. Supabase Auth must report the confirmation email as sent (`confirmation_sent_at`). The admin API generates the same confirmation link, which is opened, so no inbox is needed. |
 | 2 | Setup | Onboarding (United Kingdom, GBP, Europe/London), opening hours every day, "Add me as staff", service "Haircut" 30 min at **25.50 → must be stored as 2550**, staff hours, Booking settings "change/cancel until 1 h before". |
+| 2b | Polar checkout (Solo monthly) | Settings → Billing → Monthly → Subscribe on Solo. The `billing` function must answer with a checkout URL on the right Polar server (production on prod, sandbox on DEV). Polar's page is never loaded and nothing is paid; the unpaid checkout expires on its own. Added after B-013. |
+| 2c | Polar products (needs `SMOKE_POLAR_TOKEN`) | Every product mapped in `billing_products` exists in the token's Polar org, is not archived and charges exactly the DB price (same `checkProductPrice` as the `billing` function). Read-only; skipped without the token. |
 | 3 | Public booking | Fresh mobile browser (375 px), no session: `/<slug>/book` → first free time tomorrow → details → Confirm. Copies the manage link. |
 | 4 | Booking in DB + Calendar | Row is `confirmed` / `online` at the chosen time; visible in the owner's Calendar day view. |
 | 5 | Confirmation email | Outbox row reaches `sent`; with `SMOKE_RESEND_READ_KEY`, Resend reports `delivered` (polls up to 3 min). |
@@ -30,6 +32,7 @@ SMOKE_SUPABASE_ANON_KEY=            # publishable (anon) key of that project
 SMOKE_SUPABASE_SERVICE_ROLE_KEY=    # service role key: generateLink, test-user lookup, row counts, fallback delete
 SMOKE_EMAIL_BASE=                   # your Gmail address, no +tag; tests use <name>+zz…@gmail.com
 SMOKE_RESEND_READ_KEY=              # optional: Resend API key with FULL access (a sending-only key cannot read status)
+SMOKE_POLAR_TOKEN=                  # optional: Polar organization token (production on prod.env, sandbox on dev.env), for step 2c; products:read is enough
 SMOKE_SUPER_ADMIN_EMAIL=            # optional: only for --with-admin
 SMOKE_SUPER_ADMIN_PASSWORD=         # optional: only for --with-admin
 # SMOKE_SITE_URL=                   # optional override (prod default https://wapee.online, dev default http://localhost:8090)
@@ -40,7 +43,12 @@ The script refuses to start when the URL or a JWT key belongs to another project
 3. DEV only: a local web build pointed at DEV, served like Vercel on port 8090 (the script starts the server itself):
 
 ```
-( set -a; . ./.env.remote-backup; set +a; npm run build:web ) && rm -rf ~/.wapee-e2e/web-dist && cp -R dist ~/.wapee-e2e/web-dist
+( set -a; . ./.env.remote-backup; set +a; export EXPO_PUBLIC_BILLING_CHECKOUT=1; npm run build:web -- --clear ) && rm -rf ~/.wapee-e2e/web-dist && cp -R dist ~/.wapee-e2e/web-dist
+```
+
+`EXPO_PUBLIC_BILLING_CHECKOUT=1` mirrors production (step 2b needs the Subscribe buttons). `--clear` is required: Metro caches the inlined `EXPO_PUBLIC_*` values, so without it a changed flag silently keeps its old value.
+
+```
 ```
 
 ## Run
@@ -51,6 +59,7 @@ npm run smoke:prod -- --env=dev          # DEV project + local build
 npm run smoke:prod -- --with-admin       # also step 8
 npm run smoke:prod -- --headed           # watch the browser
 npm run smoke:prod -- --cleanup-only     # finish cleanup of runs that crashed (from ~/.wapee-e2e/runs/)
+npm run smoke:prod -- --until=2b         # stop after a step (cleanup still runs); spends no booking before step 3
 ```
 
 A run takes about 3–6 minutes (most of it waiting for emails). Exit code 0 = PASS, 1 = FAIL.

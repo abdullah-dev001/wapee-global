@@ -24,11 +24,19 @@ export async function onboarding(ctx) {
   await fill(page, 'Location name', 'London');
   const { count } = await pick(page, 'Country', 'United Kingdom', { hint: 'GBP' });
   // B-002 regression: ISO 3166-1 codes only, so one "United Kingdom" (GB).
-  ctx.check('Country list shows "United Kingdom" once', count === 1, count === 1 ? '' : `${count} entries (B-002)`);
+  ctx.check(
+    'Country list shows "United Kingdom" once',
+    count === 1,
+    count === 1 ? '' : `${count} entries (B-002)`,
+  );
   await press(page, 'Create business');
   await page.waitForURL(/\/today/, { timeout: 45000 });
 
-  const { data: biz, error } = await admin.from('businesses').select('id, name, slug').eq('slug', slug).maybeSingle();
+  const { data: biz, error } = await admin
+    .from('businesses')
+    .select('id, name, slug')
+    .eq('slug', slug)
+    .maybeSingle();
   if (error || !biz) throw new Error('Onboarding finished but the business row was not found');
   assertTestBusiness(biz);
   ctx.manifest.set({ businessId: biz.id });
@@ -43,7 +51,9 @@ export async function onboarding(ctx) {
   ctx.biz.timezone = branch?.timezone;
   ctx.check(
     'Location is United Kingdom / GBP / Europe/London',
-    branch?.country_code === 'GB' && branch?.currency === 'GBP' && branch?.timezone === 'Europe/London',
+    branch?.country_code === 'GB' &&
+      branch?.currency === 'GBP' &&
+      branch?.timezone === 'Europe/London',
     branch ? `${branch.country_code} / ${branch.currency} / ${branch.timezone}` : 'no branch',
   );
 }
@@ -77,7 +87,10 @@ export async function addService(ctx) {
   const refused = await dialog
     .getByText('GBP amounts can have at most 2 decimal places.')
     .waitFor({ state: 'visible', timeout: 5000 })
-    .then(() => true, () => false);
+    .then(
+      () => true,
+      () => false,
+    );
   ctx.check('Price with 3 decimals is refused with a clear message', refused);
   await priceField.fill('25.50');
   const who = dialog.getByRole('switch', { name: 'ZZ Test Owner' });
@@ -92,7 +105,11 @@ export async function addService(ctx) {
     .maybeSingle();
   ctx.biz.serviceId = svc?.id;
   const price = svc?.service_branches?.[0]?.price_minor;
-  ctx.check('Service saved, 30 min', svc?.duration_minutes === 30, svc ? `${svc.duration_minutes} min` : 'not found');
+  ctx.check(
+    'Service saved, 30 min',
+    svc?.duration_minutes === 30,
+    svc ? `${svc.duration_minutes} min` : 'not found',
+  );
   ctx.check('Price 25.50 stored as 2550 minor units (GBP)', price === 2550, `stored ${price}`);
   ctx.check('Owner linked to the service', svc?.service_staff?.length === 1);
 }
@@ -115,8 +132,14 @@ export async function staffHours(ctx) {
     .eq('staff_id', ctx.biz.staffId);
   ctx.check('Staff working hours saved for 7 days', count === 7, `${count} rows`);
 
-  const { data: bookable } = await ctx.admin.rpc('branch_is_bookable', { p_branch_id: ctx.biz.branchId });
-  ctx.check('Location is bookable online', bookable?.bookable === true, bookable?.reasons?.join(', ') || '');
+  const { data: bookable } = await ctx.admin.rpc('branch_is_bookable', {
+    p_branch_id: ctx.biz.branchId,
+  });
+  ctx.check(
+    'Location is bookable online',
+    bookable?.bookable === true,
+    bookable?.reasons?.join(', ') || '',
+  );
 }
 
 /**
@@ -132,7 +155,10 @@ export async function bookingSettings(ctx) {
   await cutoff.fill('1');
   // The stepper field commits its value on blur.
   await cutoff.press('Tab');
-  await page.getByRole('button', { name: 'Save changes', exact: true }).and(page.locator(':not([aria-disabled="true"])')).waitFor();
+  await page
+    .getByRole('button', { name: 'Save changes', exact: true })
+    .and(page.locator(':not([aria-disabled="true"])'))
+    .waitFor();
   await press(page, 'Save changes');
   await waitForText(page, 'Booking settings saved');
   const { data } = await ctx.admin
@@ -140,7 +166,11 @@ export async function bookingSettings(ctx) {
     .select('cancel_cutoff_hours, customer_can_cancel')
     .eq('branch_id', ctx.biz.branchId)
     .maybeSingle();
-  ctx.check('Booking settings saved (change/cancel until 1 h before)', data?.cancel_cutoff_hours === 1 && data?.customer_can_cancel === true, data ? `${data.cancel_cutoff_hours} h` : 'not found');
+  ctx.check(
+    'Booking settings saved (change/cancel until 1 h before)',
+    data?.cancel_cutoff_hours === 1 && data?.customer_can_cancel === true,
+    data ? `${data.cancel_cutoff_hours} h` : 'not found',
+  );
 }
 
 /** Today checklist → "Add me as staff". */
@@ -149,7 +179,10 @@ export async function addMeAsStaff(ctx) {
   await open(page, `${ctx.env.siteUrl}/today`);
   await press(page, 'Add me as staff');
   await waitForText(page, 'You were added to your staff list');
-  const { data } = await ctx.admin.from('staff_profiles').select('id').eq('business_id', ctx.biz.id);
+  const { data } = await ctx.admin
+    .from('staff_profiles')
+    .select('id')
+    .eq('business_id', ctx.biz.id);
   ctx.biz.staffId = data?.[0]?.id;
   ctx.check('Owner is a staff member', data?.length === 1, `${data?.length ?? 0} staff profiles`);
 }
