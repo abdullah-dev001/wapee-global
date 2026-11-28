@@ -23,12 +23,8 @@ export async function onboarding(ctx) {
 
   await fill(page, 'Location name', 'London');
   const { count } = await pick(page, 'Country', 'United Kingdom', { hint: 'GBP' });
-  ctx.check(
-    'Country list shows "United Kingdom" once',
-    count === 1,
-    count === 1 ? '' : `${count} entries: GB plus the non-ISO code UK (generated list includes codes like UK, UN, EU)`,
-    { knownBug: 'B-002' },
-  );
+  // B-002 regression: ISO 3166-1 codes only, so one "United Kingdom" (GB).
+  ctx.check('Country list shows "United Kingdom" once', count === 1, count === 1 ? '' : `${count} entries (B-002)`);
   await press(page, 'Create business');
   await page.waitForURL(/\/today/, { timeout: 45000 });
 

@@ -14,22 +14,34 @@ import { fileURLToPath } from 'node:url';
 const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
 const currencyNames = new Intl.DisplayNames(['en'], { type: 'currency' });
 
-/** Every ISO 3166-1 alpha-2 code ICU can name. */
+/**
+ * The 249 officially assigned ISO 3166-1 alpha-2 codes. ICU also NAMES codes that are not
+ * countries — exceptionally reserved (UK, EU, UN, AC, IC…), withdrawn (SU, YU, ZR, DD…),
+ * user-assigned / test (XA, XB, XK, QO, ZZ) — which once put a second "United Kingdom" (UK)
+ * in the onboarding list (B-002). Only these codes are kept. Update only when ISO changes.
+ */
+const ISO_3166_1_ALPHA2 = `AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ
+BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
+CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ
+DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR
+GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY
+HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP
+KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY
+MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ
+NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA
+RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ
+TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ
+VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW`.split(/\s+/);
+
+/** Every ISO 3166-1 alpha-2 country, with its English name from ICU. */
 function allCountries() {
-  const out = [];
-  for (let a = 65; a <= 90; a += 1) {
-    for (let b = 65; b <= 90; b += 1) {
-      const code = String.fromCharCode(a) + String.fromCharCode(b);
-      let name;
-      try {
-        name = regionNames.of(code);
-      } catch {
-        continue;
-      }
-      // ICU echoes the code back when it does not know the region.
-      if (name && name !== code) out.push({ code, name });
-    }
-  }
+  if (new Set(ISO_3166_1_ALPHA2).size !== 249) throw new Error('ISO list must hold 249 unique codes');
+  const out = ISO_3166_1_ALPHA2.map((code) => {
+    const name = regionNames.of(code);
+    // ICU echoes the code back when it does not know the region.
+    if (!name || name === code) throw new Error(`ICU has no English name for ${code}`);
+    return { code, name };
+  });
   return out.sort((x, y) => x.name.localeCompare(y.name, 'en'));
 }
 
