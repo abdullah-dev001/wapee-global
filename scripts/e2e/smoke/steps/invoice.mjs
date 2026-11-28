@@ -17,7 +17,10 @@ export async function invoiceFlow(ctx) {
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: 'Existing client' }).click();
   await dialog.getByRole('textbox', { name: 'Search by name or phone' }).fill('ZZ Test Customer');
-  await dialog.getByRole('button', { name: /^ZZ Test Customer/ }).first().click();
+  await dialog
+    .getByRole('button', { name: /^ZZ Test Customer/ })
+    .first()
+    .click();
   await pick(page, 'Service', 'Haircut');
   await pick(page, 'Staff', 'ZZ Test Owner');
   await chooseDate(dialog, day);
@@ -31,7 +34,11 @@ export async function invoiceFlow(ctx) {
     .eq('business_id', biz.id)
     .neq('id', ctx.booking?.appointmentId ?? '00000000-0000-0000-0000-000000000000');
   const appt = rows?.[0];
-  ctx.check('Past appointment created from the Calendar', rows?.length === 1, appt ? `${day} 10:00, ${appt.status}` : 'not found');
+  ctx.check(
+    'Past appointment created from the Calendar',
+    rows?.length === 1,
+    appt ? `${day} 10:00, ${appt.status}` : 'not found',
+  );
   if (!appt) throw new Error('Dashboard appointment not found');
   ctx.manifest.set({ pastAppointmentId: appt.id });
 
@@ -40,7 +47,10 @@ export async function invoiceFlow(ctx) {
   await page.getByText('ZZ Test Customer', { exact: false }).first().click();
   await press(page, 'Mark completed');
   // Confirm dialog ("Mark as completed?") has its own "Mark completed" button.
-  await page.getByRole('alert').getByRole('button', { name: 'Mark completed', exact: true }).click();
+  await page
+    .getByRole('alert')
+    .getByRole('button', { name: 'Mark completed', exact: true })
+    .click();
   await waitForCompleted(admin, appt.id);
   ctx.check('Marked completed', true);
   // Completing shows the one-time review link for the customer: close it.
@@ -48,15 +58,30 @@ export async function invoiceFlow(ctx) {
   await review.waitFor({ state: 'visible', timeout: 20000 });
   // B-012 regression: the dialog must be on top of the drawer, so a real click on Done works.
   const doneBtn = review.getByRole('button', { name: 'Done', exact: true });
-  const clickable = await doneBtn.click({ trial: true, timeout: 5000 }).then(() => true, () => false);
-  ctx.check('"Review link" dialog is on top and closes with Done', clickable, clickable ? '' : 'drawer backdrop covers the dialog (B-012)');
-  if (!clickable) throw new Error('Review link dialog is under the drawer backdrop (B-012 is back)');
+  const clickable = await doneBtn.click({ trial: true, timeout: 5000 }).then(
+    () => true,
+    () => false,
+  );
+  ctx.check(
+    '"Review link" dialog is on top and closes with Done',
+    clickable,
+    clickable ? '' : 'drawer backdrop covers the dialog (B-012)',
+  );
+  if (!clickable)
+    throw new Error('Review link dialog is under the drawer backdrop (B-012 is back)');
   await doneBtn.click();
   await review.waitFor({ state: 'hidden' });
   // B-012 regression: the still-open drawer shows the completed state (and its invoice action).
   const createInvoice = page.getByRole('button', { name: 'Create invoice', exact: true });
-  const fresh = await createInvoice.waitFor({ state: 'visible', timeout: 10000 }).then(() => true, () => false);
-  ctx.check('Drawer shows the completed state right away', fresh, fresh ? '' : 'still "Confirmed" until reopened (B-012)');
+  const fresh = await createInvoice.waitFor({ state: 'visible', timeout: 10000 }).then(
+    () => true,
+    () => false,
+  );
+  ctx.check(
+    'Drawer shows the completed state right away',
+    fresh,
+    fresh ? '' : 'still "Confirmed" until reopened (B-012)',
+  );
   if (!fresh) throw new Error('Drawer did not show the completed state (B-012 is back)');
 
   await press(page, 'Create invoice');
@@ -75,23 +100,47 @@ export async function invoiceFlow(ctx) {
     .eq('appointment_id', appt.id)
     .maybeSingle();
   ctx.manifest.set({ invoiceId: inv?.id });
-  ctx.check('Invoice issued for £25.50', inv?.status === 'issued' && inv?.total_minor === 2550 && inv?.currency === 'GBP', inv ? `${inv.number} ${inv.status} ${inv.total_minor} ${inv.currency}` : 'not found');
+  ctx.check(
+    'Invoice issued for £25.50',
+    inv?.status === 'issued' && inv?.total_minor === 2550 && inv?.currency === 'GBP',
+    inv ? `${inv.number} ${inv.status} ${inv.total_minor} ${inv.currency}` : 'not found',
+  );
   if (!inv) return;
-  const { data: state } = await admin.from('invoice_payment_state').select('payment_status').eq('invoice_id', inv.id).maybeSingle();
+  const { data: state } = await admin
+    .from('invoice_payment_state')
+    .select('payment_status')
+    .eq('invoice_id', inv.id)
+    .maybeSingle();
   const { data: pays } = await admin.from('invoice_payments').select('*').eq('invoice_id', inv.id);
-  const cash = (pays ?? []).filter((p) => p.method === 'cash').reduce((s, p) => s + Number(p.amount_minor ?? 0), 0);
-  ctx.check('Invoice paid in cash', state?.payment_status === 'paid' && cash === 2550, `${state?.payment_status ?? 'no state'}, cash ${cash}`);
+  const cash = (pays ?? [])
+    .filter((p) => p.method === 'cash')
+    .reduce((s, p) => s + Number(p.amount_minor ?? 0), 0);
+  ctx.check(
+    'Invoice paid in cash',
+    state?.payment_status === 'paid' && cash === 2550,
+    `${state?.payment_status ?? 'no state'}, cash ${cash}`,
+  );
 }
 
 /** Day view starts on today: step back with "Previous day" to `isoDate`. */
 async function openCalendarDayBack(page, isoDate) {
   const label = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+    timeZone: 'UTC',
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
   }).format(new Date(`${isoDate}T12:00:00Z`));
   await open(page, page.url());
   await page.getByRole('tab', { name: 'Day', exact: true }).click();
   for (let i = 0; i < 7; i += 1) {
-    if (await page.getByText(label, { exact: true }).isVisible().catch(() => false)) return;
+    if (
+      await page
+        .getByText(label, { exact: true })
+        .isVisible()
+        .catch(() => false)
+    )
+      return;
     await press(page, 'Previous day');
     await page.waitForTimeout(400);
   }

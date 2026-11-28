@@ -8,6 +8,7 @@
  *   npm run smoke:prod -- --with-admin       also check the business in /admin (writes an admin audit row)
  *   npm run smoke:prod -- --cleanup-only     finish cleanup of earlier runs that crashed
  *   npm run smoke:prod -- --headed           show the browser
+ *   npm run smoke:prod -- --until=2b         stop after that step (cleanup still runs); for building steps
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -25,9 +26,12 @@ const out = (s) => process.stdout.write(`${s}\n`);
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
 const envName = (args.find((a) => a.startsWith('--env=')) ?? '--env=prod').slice(6);
+const until = args.find((a) => a.startsWith('--until='))?.slice(8) ?? null;
 
 const env = loadEnv(envName);
-const admin = createClient(env.supabaseUrl, env.serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+const admin = createClient(env.supabaseUrl, env.serviceKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
 
 if (flag('cleanup-only')) {
   const paths = uncleanedManifests(env.name);
@@ -51,8 +55,24 @@ const dir = artifactsDir(env.name, stamp);
 const manifest = createManifest(env.name, stamp);
 const browser = await launch({ headed: flag('headed') });
 const ctx = {
-  env, admin, browser, stamp, manifest, dir, withAdmin: flag('with-admin'),
-  useSignup: signupBudget(), secrets: [], note: () => {}, check: () => {},
+  env,
+  admin,
+  browser,
+  stamp,
+  manifest,
+  dir,
+  withAdmin: flag('with-admin'),
+  useSignup: signupBudget(),
+  // Every key from the env file is redacted from anything written to disk.
+  secrets: [
+    env.anonKey,
+    env.serviceKey,
+    env.resendReadKey,
+    env.polarToken,
+    env.superAdmin?.password,
+  ].filter(Boolean),
+  note: () => {},
+  check: () => {},
 };
 /** Every secret value the run knows is replaced before anything is written to disk. */
 const redact = (text) =>
@@ -71,18 +91,36 @@ try {
 }
 
 let stopped = false;
+let passedUntil = false;
 for (const step of STEPS) {
-  const r = { id: step.id, name: step.name, status: 'PASS', ms: 0, checks: [], notes: [], error: null, screenshot: null };
+  const r = {
+    id: step.id,
+    name: step.name,
+    status: 'PASS',
+    ms: 0,
+    checks: [],
+    notes: [],
+    error: null,
+    screenshot: null,
+  };
   results.push(r);
+  if (passedUntil && !step.always) {
+    r.status = 'SKIP';
+    r.notes.push(`Skipped: --until=${until}`);
+    continue;
+  }
+  const reachedUntil = until !== null && String(step.id) === until;
   const skipReason = step.skip?.(ctx);
   if (skipReason) {
     r.status = 'SKIP';
     r.notes.push(skipReason);
+    if (reachedUntil) passedUntil = true; // a skipped --until step still ends the run there
     continue;
   }
   if (stopped && !step.always) {
     r.status = 'SKIP';
     r.notes.push('Skipped: an earlier critical step failed');
+    if (reachedUntil) passedUntil = true;
     continue;
   }
   ctx.note = (n) => r.notes.push(n);
@@ -102,10 +140,12 @@ for (const step of STEPS) {
     const { writeFileSync } = await import('node:fs');
     writeFileSync(join(ctx.dir, `step${step.id}.error.txt`), redact(e.stack ?? e.message));
   }
-  if (r.status === 'PASS' && r.checks.length && r.checks.every((c) => c.info && !c.ok)) r.status = 'INFO';
+  if (r.status === 'PASS' && r.checks.length && r.checks.every((c) => c.info && !c.ok))
+    r.status = 'INFO';
   if (r.status === 'FAIL' && step.critical) stopped = true;
   r.ms = Date.now() - s;
   out(`  ${r.status} (${(r.ms / 1000).toFixed(1)} s)${r.error ? ` — ${r.error}` : ''}`);
+  if (until !== null && String(step.id) === until) passedUntil = true;
 }
 
 await browser.close().catch(() => {});
@@ -119,7 +159,9 @@ if (snap) {
       cleanRow.checks.push({
         name: 'Nothing else changed (row counts)',
         ok: unexpected.length === 0,
-        detail: unexpected.length ? unexpected.map((d) => `${d.table} ${d.before}→${d.after}`).join(', ') : 'only expected leftovers',
+        detail: unexpected.length
+          ? unexpected.map((d) => `${d.table} ${d.before}→${d.after}`).join(', ')
+          : 'only expected leftovers',
         info: false,
       });
       if (unexpected.length) cleanRow.status = 'FAIL';
@@ -131,7 +173,14 @@ if (snap) {
 
 const totalMs = Date.now() - t0;
 const flags = ['--env=' + env.name, ctx.withAdmin ? '--with-admin' : ''].filter(Boolean);
-const { file, summary } = writeReport({ env, stamp, results, totalMs, snapshot: snap?.after ? snap : null, flags });
+const { file, summary } = writeReport({
+  env,
+  stamp,
+  results,
+  totalMs,
+  snapshot: snap?.after ? snap : null,
+  flags,
+});
 server?.kill();
 out('');
 out(summary);
@@ -156,8 +205,13 @@ async function captureFailure(c, step, r) {
 async function ensureServer(e) {
   if (!e.distDir) return null;
   if (await reachable(e.siteUrl)) return null;
-  if (!existsSync(e.distDir)) throw new Error(`No local build at ${e.distDir}. Build it first (docs/e2e/smoke-prod.md).`);
-  const child = spawn(process.execPath, [new URL('../serve-dist.mjs', import.meta.url).pathname, e.distDir, String(e.port)], { stdio: 'ignore' });
+  if (!existsSync(e.distDir))
+    throw new Error(`No local build at ${e.distDir}. Build it first (docs/e2e/smoke-prod.md).`);
+  const child = spawn(
+    process.execPath,
+    [new URL('../serve-dist.mjs', import.meta.url).pathname, e.distDir, String(e.port)],
+    { stdio: 'ignore' },
+  );
   for (let i = 0; i < 40; i += 1) {
     if (await reachable(e.siteUrl)) return child;
     await new Promise((res) => setTimeout(res, 250));

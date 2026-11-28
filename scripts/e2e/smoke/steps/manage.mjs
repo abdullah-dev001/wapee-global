@@ -23,7 +23,11 @@ export async function manageLink(ctx) {
   await waitForText(page, 'Your booking has been moved');
   const moved = await appointment(admin, booking.appointmentId);
   const local = localTime(moved.starts_at, biz.timezone);
-  ctx.check('Rescheduled in the DB', local === newTime && moved.status === 'confirmed', `${booking.time} → ${local}`);
+  ctx.check(
+    'Rescheduled in the DB',
+    local === newTime && moved.status === 'confirmed',
+    `${booking.time} → ${local}`,
+  );
   booking.time = newTime;
   // Wait for this email first: a cancel would supersede it while it is still unsent (by design).
   await checkEmail(ctx, booking.appointmentId, 'rescheduled');
@@ -40,10 +44,19 @@ export async function manageLink(ctx) {
 }
 
 async function appointment(admin, id) {
-  const { data } = await admin.from('appointments').select('status, starts_at').eq('id', id).single();
+  const { data } = await admin
+    .from('appointments')
+    .select('status, starts_at')
+    .eq('id', id)
+    .single();
   return data;
 }
 
 export function localTime(iso, timeZone) {
-  return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(iso));
 }

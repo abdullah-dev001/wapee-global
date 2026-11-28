@@ -17,15 +17,22 @@ export function localDate(timeZone, days = 0) {
  */
 export async function chooseDate(scope, isoDate) {
   const target = new Date(`${isoDate}T12:00:00Z`);
-  const heading = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(target);
-  const months = /^(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/;
+  const heading = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
+    month: 'long',
+    year: 'numeric',
+  }).format(target);
+  const months =
+    /^(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/;
   for (let i = 0; i < 3; i += 1) {
     const shown = scope.getByText(months).first();
     await shown.waitFor({ state: 'visible' });
     const text = (await shown.innerText()).trim();
     if (text === heading) break;
     const shownDate = new Date(`${text} 12:00 UTC`);
-    await scope.getByRole('button', { name: shownDate < target ? 'Next month' : 'Previous month' }).click();
+    await scope
+      .getByRole('button', { name: shownDate < target ? 'Next month' : 'Previous month' })
+      .click();
     await scope.getByText(heading, { exact: true }).waitFor({ state: 'visible' });
   }
   await scope.getByRole('button', { name: isoDate, exact: true }).click();
@@ -66,11 +73,21 @@ export async function publicBooking(ctx) {
   await page.waitForTimeout(4000);
   await press(page, 'Confirm booking');
   const result = await Promise.race([
-    page.getByText("You're booked!").first().waitFor({ timeout: 30000 }).then(() => 'ok'),
-    page.getByText('Too many attempts').first().waitFor({ timeout: 30000 }).then(() => 'rate_limited'),
+    page
+      .getByText("You're booked!")
+      .first()
+      .waitFor({ timeout: 30000 })
+      .then(() => 'ok'),
+    page
+      .getByText('Too many attempts')
+      .first()
+      .waitFor({ timeout: 30000 })
+      .then(() => 'rate_limited'),
   ]);
   if (result === 'rate_limited') {
-    throw new Error('Public booking rate limit hit (10 bookings per hour per IP). Wait up to an hour and run again.');
+    throw new Error(
+      'Public booking rate limit hit (10 bookings per hour per IP). Wait up to an hour and run again.',
+    );
   }
   ctx.check('Confirmation screen shown', true, `${day} ${time} (Europe/London)`);
 
@@ -80,7 +97,9 @@ export async function publicBooking(ctx) {
   const ok = /\/manage#token=/.test(href);
   if (ok) ctx.secrets.push(href.split('#token=')[1]);
   // Keep path + #token but open it on the site under test (a DEV build names the prod origin).
-  ctx.booking.manageUrl = ok ? `${env.siteUrl}${new URL(href).pathname}${new URL(href).hash}` : null;
+  ctx.booking.manageUrl = ok
+    ? `${env.siteUrl}${new URL(href).pathname}${new URL(href).hash}`
+    : null;
   ctx.check('Manage link copied from the confirmation screen', ok, ok ? new URL(href).origin : '');
 }
 
@@ -96,8 +115,17 @@ export async function verifyBooking(ctx) {
   if (!appt) throw new Error('No appointment found for the test business');
   ctx.manifest.set({ appointmentId: appt.id });
   booking.appointmentId = appt.id;
-  const local = new Intl.DateTimeFormat('en-GB', { timeZone: biz.timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(appt.starts_at));
-  ctx.check('Status confirmed, source online', appt.status === 'confirmed' && appt.source === 'online', `${appt.status} / ${appt.source}`);
+  const local = new Intl.DateTimeFormat('en-GB', {
+    timeZone: biz.timezone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(appt.starts_at));
+  ctx.check(
+    'Status confirmed, source online',
+    appt.status === 'confirmed' && appt.source === 'online',
+    `${appt.status} / ${appt.source}`,
+  );
   ctx.check('Stored start matches the slot chosen', local === booking.time, `${local} local`);
 
   const page = ctx.ownerPage;
@@ -111,11 +139,21 @@ export async function verifyBooking(ctx) {
 /** Calendar → Day view, stepping with "Next day" until the heading shows `isoDate`. */
 export async function openCalendarDay(page, isoDate) {
   const label = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
+    timeZone: 'UTC',
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
   }).format(new Date(`${isoDate}T12:00:00Z`));
   await page.getByRole('tab', { name: 'Day', exact: true }).click();
   for (let i = 0; i < 14; i += 1) {
-    if (await page.getByText(label, { exact: true }).isVisible().catch(() => false)) return;
+    if (
+      await page
+        .getByText(label, { exact: true })
+        .isVisible()
+        .catch(() => false)
+    )
+      return;
     await press(page, 'Next day');
     await page.waitForTimeout(400);
   }

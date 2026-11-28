@@ -22,7 +22,10 @@ export async function superAdmin(ctx) {
   await press(page, 'Sign in');
   await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 30000 });
   await open(page, `${env.siteUrl}/admin`);
-  await page.getByRole('textbox', { name: /Search/ }).first().fill(ctx.biz.slug);
+  await page
+    .getByRole('textbox', { name: /Search/ })
+    .first()
+    .fill(ctx.biz.slug);
   await waitForText(page, ctx.biz.name);
   ctx.check('Test business listed in /admin', true, ctx.biz.slug);
   await page.context().close();

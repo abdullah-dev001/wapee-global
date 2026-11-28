@@ -36,11 +36,13 @@ export function isTestBusiness(row) {
 }
 
 export function assertTestBusiness(row) {
-  if (!isTestBusiness(row)) throw new Error('SAFETY: refusing to touch a business that is not ZZ Test / zz-test-');
+  if (!isTestBusiness(row))
+    throw new Error('SAFETY: refusing to touch a business that is not ZZ Test / zz-test-');
 }
 
 export function assertTestEmail(email, emailBase) {
-  if (!isTestEmail(email, emailBase)) throw new Error('SAFETY: refusing to touch a user whose email is not a +zz test address');
+  if (!isTestEmail(email, emailBase))
+    throw new Error('SAFETY: refusing to touch a user whose email is not a +zz test address');
 }
 
 /** Counts signups so a bug can never create more than MAX_SIGNUPS_PER_RUN accounts. */
@@ -48,6 +50,7 @@ export function signupBudget() {
   let used = 0;
   return () => {
     used += 1;
-    if (used > MAX_SIGNUPS_PER_RUN) throw new Error(`SAFETY: more than ${MAX_SIGNUPS_PER_RUN} signups in one run`);
+    if (used > MAX_SIGNUPS_PER_RUN)
+      throw new Error(`SAFETY: more than ${MAX_SIGNUPS_PER_RUN} signups in one run`);
   };
 }
