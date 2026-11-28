@@ -46,29 +46,18 @@ export async function invoiceFlow(ctx) {
   // Completing shows the one-time review link for the customer: close it.
   const review = page.getByRole('alert').filter({ hasText: 'Review link' });
   await review.waitFor({ state: 'visible', timeout: 20000 });
+  // B-012 regression: the dialog must be on top of the drawer, so a real click on Done works.
   const doneBtn = review.getByRole('button', { name: 'Done', exact: true });
-  // B-012: on desktop the dialog opens under the drawer's backdrop, which takes the click.
-  const clickable = await doneBtn.click({ trial: true, timeout: 3000 }).then(() => true, () => false);
-  ctx.check('"Review link" dialog can be closed with Done', clickable, clickable ? '' : 'drawer backdrop covers the dialog', { knownBug: 'B-012' });
-  if (clickable) {
-    await doneBtn.click();
-  } else {
-    // A mouse click lands on the backdrop (it closes the drawer and leaves the dialog open);
-    // the keyboard still reaches the button.
-    await doneBtn.focus();
-    await page.keyboard.press('Enter');
-  }
+  const clickable = await doneBtn.click({ trial: true, timeout: 5000 }).then(() => true, () => false);
+  ctx.check('"Review link" dialog is on top and closes with Done', clickable, clickable ? '' : 'drawer backdrop covers the dialog (B-012)');
+  if (!clickable) throw new Error('Review link dialog is under the drawer backdrop (B-012 is back)');
+  await doneBtn.click();
   await review.waitFor({ state: 'hidden' });
-  // B-012 (part 2): the open drawer keeps showing "Confirmed" after completing. Close it, refresh
-  // the Calendar and open the appointment again, as a user would.
+  // B-012 regression: the still-open drawer shows the completed state (and its invoice action).
   const createInvoice = page.getByRole('button', { name: 'Create invoice', exact: true });
-  const fresh = await createInvoice.isVisible({ timeout: 3000 }).catch(() => false);
-  ctx.check('Drawer shows the completed state right away', fresh, fresh ? '' : 'still "Confirmed" until reopened', { knownBug: 'B-012' });
-  if (!fresh) {
-    await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
-    await press(page, 'Refresh');
-    await page.getByRole('button', { name: /^ZZ Test Customer, Haircut/ }).first().click();
-  }
+  const fresh = await createInvoice.waitFor({ state: 'visible', timeout: 10000 }).then(() => true, () => false);
+  ctx.check('Drawer shows the completed state right away', fresh, fresh ? '' : 'still "Confirmed" until reopened (B-012)');
+  if (!fresh) throw new Error('Drawer did not show the completed state (B-012 is back)');
 
   await press(page, 'Create invoice');
   await press(page, 'Issue invoice');

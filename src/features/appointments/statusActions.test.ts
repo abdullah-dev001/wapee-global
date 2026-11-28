@@ -6,6 +6,7 @@ import {
   availabilityFor,
   isActionAvailableForStatus,
   isTerminalStatus,
+  statusAfterAction,
 } from './statusActions';
 
 describe('status -> action mapping (mirrors appointment_status_transitions)', () => {
@@ -77,5 +78,20 @@ describe('actionTimeGate (QA F11)', () => {
   it('does not gate cancel or approve', () => {
     expect(actionTimeGate('cancel', start, before)).toBe('ok');
     expect(actionTimeGate('approve', start, before)).toBe('ok');
+  });
+});
+
+describe('statusAfterAction (B-012: the drawer shows the new status at once)', () => {
+  it('maps every action to the status its RPC writes', () => {
+    expect(statusAfterAction('approve')).toBe('confirmed');
+    expect(statusAfterAction('reopen')).toBe('confirmed');
+    expect(statusAfterAction('cancel')).toBe('cancelled');
+    expect(statusAfterAction('no_show')).toBe('no_show');
+    expect(statusAfterAction('complete')).toBe('completed');
+  });
+
+  it('the new status offers the follow-up actions (completed -> reopen, not complete again)', () => {
+    expect(actionsForStatus(statusAfterAction('complete'))).toEqual(['reopen']);
+    expect(actionsForStatus(statusAfterAction('approve'))).toContain('complete');
   });
 });

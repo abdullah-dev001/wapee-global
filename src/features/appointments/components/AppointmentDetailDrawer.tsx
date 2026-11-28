@@ -34,8 +34,13 @@ import { useIsOwnerOrManager } from '../api/useIsOwnerOrManager';
 import { useMyStaffProfile } from '../api/useMyStaffProfile';
 import { appointmentErrorKey, type AppointmentErrorKey } from '../appointmentErrorKey';
 import { canShowReschedule, rescheduleScope } from '../reschedule';
-import { actionTimeGate, actionsForStatus, type AppointmentAction } from '../statusActions';
-import { type AppointmentRow } from '../types';
+import {
+  actionTimeGate,
+  actionsForStatus,
+  statusAfterAction,
+  type AppointmentAction,
+} from '../statusActions';
+import { type AppointmentRow, type AppointmentStatus } from '../types';
 
 export type AppointmentDetailDrawerProps = {
   appointment: AppointmentRow | null;
@@ -46,11 +51,22 @@ export type AppointmentDetailDrawerProps = {
 
 /** View/act on one appointment: fields, status, and the actions its status + the caller's permissions allow. */
 export function AppointmentDetailDrawer({
-  appointment,
-  onClose,
+  appointment: shown,
+  onClose: closeDrawer,
   timeZone,
   locale,
 }: AppointmentDetailDrawerProps) {
+  // Screens pass a snapshot row, and the status RPCs return no row: after an action the
+  // drawer shows the new status itself until it closes (B-012).
+  const [statusAfter, setStatusAfter] = useState<{ id: string; status: AppointmentStatus } | null>(
+    null,
+  );
+  const appointment =
+    shown && statusAfter?.id === shown.id ? { ...shown, status: statusAfter.status } : shown;
+  const onClose = () => {
+    setStatusAfter(null);
+    closeDrawer();
+  };
   const { t } = useTranslation();
   const toast = useToast();
   const { businessId } = useCurrentScope();
@@ -122,6 +138,7 @@ export function AppointmentDetailDrawer({
       { appointmentId: appointment.id },
       {
         onSuccess: (result) => {
+          setStatusAfter({ id: appointment.id, status: statusAfterAction(action) });
           if (action === 'complete') showReviewLink((result as CompletedResult).review_request);
           toast.show({
             message: t(`appointments.actions.${toActionKey(action)}`),

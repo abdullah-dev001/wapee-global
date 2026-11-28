@@ -41,6 +41,25 @@ const STATUS_ACTIONS: Record<AppointmentStatus, AppointmentAction[]> = {
   cancelled: [],
 };
 
+/**
+ * The status an appointment has after `action` succeeds (mirrors the RPCs: approve/reopen →
+ * confirmed). The status RPCs return only `{ ok: true }`, and screens hand the drawer a
+ * snapshot row, so the drawer uses this to show the new state at once (B-012).
+ */
+export function statusAfterAction(action: AppointmentAction): AppointmentStatus {
+  switch (action) {
+    case 'approve':
+    case 'reopen':
+      return 'confirmed';
+    case 'cancel':
+      return 'cancelled';
+    case 'no_show':
+      return 'no_show';
+    case 'complete':
+      return 'completed';
+  }
+}
+
 /** True when `status` can move to `action` at all (before any permission check). */
 export function isActionAvailableForStatus(
   status: AppointmentStatus,
