@@ -550,8 +550,9 @@ describe('report_summary email', () => {
     expect(m?.subject).toContain('weekly summary');
     expect(m?.text).toContain('£1,234.50');
     expect(m?.text).toContain('PKR');
-    // PKR has no minor unit: 250000 minor units are Rs 250,000, not 2,500
-    expect(m?.text).toContain('250,000');
+    // ISO 4217: PKR has 2 decimals, so 250000 minor units are Rs 2,500 (B-003)
+    expect(m?.text).toContain('2,500');
+    expect(m?.text).not.toContain('250,000');
     expect(m?.text).not.toContain('£3');
     expect(m?.text).toContain('Completed 75.0%');
   });

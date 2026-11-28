@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  ISO_4217_MINOR_UNITS,
   currencyExponent,
   formatMinorAsMajor,
   formatMoney,
   money,
+  parseMajorAmount,
   parseMajorToMinor,
 } from './index';
 
@@ -22,13 +24,14 @@ describe('currencyExponent', () => {
   });
 
   it('handles zero-decimal and three-decimal currencies', () => {
-    // This is why the exponent is read from Intl and never assumed to be 2.
-    // ¥100 is 100 minor units, not 10000.
+    // ISO 4217 minor units, never assumed to be 2. ¥100 is 100 minor units, not 10000.
     expect(currencyExponent('JPY')).toBe(0);
-    // PKR has no minor unit in modern usage (ISO 4217) — and Pakistan is a
-    // launch market, so getting this wrong would be a 100x pricing error.
-    expect(currencyExponent('PKR')).toBe(0);
-    expect(currencyExponent('IQD')).toBe(0);
+    // B-003: PKR, IDR, HUF have 2 in ISO 4217 (CLDR's display rule says 0, which made
+    // 25.50 PKR save as 25). IQD has 3.
+    expect(currencyExponent('PKR')).toBe(2);
+    expect(currencyExponent('IDR')).toBe(2);
+    expect(currencyExponent('HUF')).toBe(2);
+    expect(currencyExponent('IQD')).toBe(3);
     // Kuwaiti dinar and Bahraini dinar use three.
     expect(currencyExponent('KWD')).toBe(3);
     expect(currencyExponent('BHD')).toBe(3);
@@ -56,19 +59,34 @@ describe('parseMajorToMinor', () => {
     expect(parseMajorToMinor('8.20', 'GBP', 'en-GB')).toBe(820);
   });
 
-  it('pads a short fraction and truncates a long one', () => {
+  it('pads a short fraction and refuses a long one (never truncates, B-003)', () => {
     expect(parseMajorToMinor('5.1', 'GBP', 'en-GB')).toBe(510);
     expect(parseMajorToMinor('5.', 'GBP', 'en-GB')).toBe(500);
-    // Extra precision is dropped, never rounded up into a different price.
-    expect(parseMajorToMinor('5.129', 'GBP', 'en-GB')).toBe(512);
+    // Extra precision is a mistake to fix, never silently cut off.
+    expect(parseMajorToMinor('5.129', 'GBP', 'en-GB')).toBeNull();
+    expect(parseMajorAmount('5.129', 'GBP', 'en-GB')).toEqual({
+      ok: false,
+      reason: 'too_many_decimals',
+      maxDecimals: 2,
+    });
+    // Trailing zeros are not extra precision.
+    expect(parseMajorToMinor('5.120', 'GBP', 'en-GB')).toBe(512);
   });
 
-  it('handles a zero-decimal currency', () => {
+  it('handles a zero-decimal currency: a fraction is refused, not dropped', () => {
     expect(parseMajorToMinor('1500', 'JPY', 'ja-JP')).toBe(1500);
-    // A fraction is meaningless for JPY and is dropped.
-    expect(parseMajorToMinor('1500.7', 'JPY', 'ja-JP')).toBe(1500);
-    // PKR likewise: "2500" means 2500 rupees, stored as 2500.
-    expect(parseMajorToMinor('2500', 'PKR', 'en-PK')).toBe(2500);
+    expect(parseMajorToMinor('1500.0', 'JPY', 'ja-JP')).toBe(1500);
+    expect(parseMajorAmount('1500.7', 'JPY', 'ja-JP')).toEqual({
+      ok: false,
+      reason: 'too_many_decimals',
+      maxDecimals: 0,
+    });
+  });
+
+  it('B-003: a PKR price keeps its paisa (25.50 -> 2550)', () => {
+    expect(parseMajorToMinor('25.50', 'PKR', 'en-PK')).toBe(2550);
+    expect(parseMajorToMinor('25.5', 'PKR', 'ur-PK')).toBe(2550);
+    expect(parseMajorToMinor('2500', 'PKR', 'en-PK')).toBe(250000);
   });
 
   it('handles a three-decimal currency', () => {
@@ -92,7 +110,7 @@ describe('parseMajorToMinor', () => {
     // An ar-EG user types ١٢٫٥٠ on their own keypad. Stripping those digits
     // would turn a real price into null or a wrong amount.
     expect(parseMajorToMinor('١٢٫٥٠', 'EGP', 'ar-EG')).toBe(1250);
-    expect(parseMajorToMinor('١٢٣', 'PKR', 'ar-EG')).toBe(123);
+    expect(parseMajorToMinor('١٢٣', 'PKR', 'ar-EG')).toBe(12300);
   });
 
   it('treats "." as grouping only where the locale does', () => {
@@ -125,7 +143,7 @@ describe('formatMinorAsMajor', () => {
 
   it('omits the decimal point for zero-decimal currencies', () => {
     expect(formatMinorAsMajor(1500, 'JPY')).toBe('1500');
-    expect(formatMinorAsMajor(2500, 'PKR')).toBe('2500');
+    expect(formatMinorAsMajor(2550, 'PKR')).toBe('25.50');
   });
 
   it('uses three decimals where the currency does', () => {
@@ -171,5 +189,23 @@ describe('money', () => {
 
   it('normalises the currency code', () => {
     expect(money(100, 'gbp').currency).toBe('GBP');
+  });
+});
+
+describe('formatMoney display digits (B-003)', () => {
+  it('shows every ISO digit when there is a fraction, the usual look when whole', () => {
+    expect(formatMoney(money(2550, 'PKR'), 'en')).toMatch(/25\.50/);
+    expect(formatMoney(money(125000, 'PKR'), 'en')).toMatch(/1,250(?![.\d])/);
+    expect(formatMoney(money(2500, 'USD'), 'en-US')).toBe('$25.00');
+    expect(formatMoney(money(500, 'JPY'), 'en')).toMatch(/500(?![.\d])/);
+    expect(formatMoney(money(1500, 'KWD'), 'en')).toMatch(/1\.500/);
+  });
+});
+
+describe('ISO 4217 table is shared with the Edge Functions', () => {
+  it('app and supabase/functions/_shared/currencyDigits.ts hold the same table', async () => {
+    const edge = await import('../../../supabase/functions/_shared/currencyDigits');
+    expect(edge.ISO_4217_MINOR_UNITS).toEqual(ISO_4217_MINOR_UNITS);
+    expect(edge.displayFractionDigits(2550, 'PKR')).toBe(2);
   });
 });

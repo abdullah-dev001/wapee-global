@@ -77,4 +77,4 @@ The last line of the output is the summary, e.g. `Smoke PROD PASS: 8 pass, 1 ski
 - **Rate limits:** each run makes 1 public booking. The booking endpoint allows 10 per hour per IP, so do not run it more than a few times an hour from one machine. If it hits the limit, step 3 says so.
 - **DEV:** its Resend sender refuses outside addresses, so email checks are INFO. Its built-in Auth mailer allows only a few signup emails per hour; when it refuses, the account is created with the admin API and that check is INFO. Neither is accepted on prod.
 - **What stays after a clean run (by design):** one `erasure_log` row (ids and counts only), hashed rate-limit rows (deleted after 7 days by cron), the account-deletion audit row, and the emails in your inbox. With `--with-admin`, also the `admin.signed_in` audit row and a sign-in alert email.
-- Known bug **B-002** (duplicate "United Kingdom" in the country list) shows as a `⚠` line. PKR decimals (**B-003**) are not covered (the test business is in the UK).
+- B-003 is checked in step 2 (a 3-decimal GBP price must be refused with a message).

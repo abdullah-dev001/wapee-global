@@ -71,7 +71,15 @@ export async function addService(ctx) {
   await press(page, 'Add service');
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Name', { exact: true }).fill('Haircut');
-  await dialog.getByLabel('Price', { exact: true }).fill('25.50');
+  // B-003 regression: too many decimals is refused with a clear message, never cut off.
+  const priceField = dialog.getByLabel('Price', { exact: true });
+  await priceField.fill('25.505');
+  const refused = await dialog
+    .getByText('GBP amounts can have at most 2 decimal places.')
+    .waitFor({ state: 'visible', timeout: 5000 })
+    .then(() => true, () => false);
+  ctx.check('Price with 3 decimals is refused with a clear message', refused);
+  await priceField.fill('25.50');
   const who = dialog.getByRole('switch', { name: 'ZZ Test Owner' });
   if ((await who.getAttribute('aria-checked')) !== 'true') await who.click();
   await dialog.getByRole('button', { name: 'Add service', exact: true }).click();
@@ -87,7 +95,6 @@ export async function addService(ctx) {
   ctx.check('Service saved, 30 min', svc?.duration_minutes === 30, svc ? `${svc.duration_minutes} min` : 'not found');
   ctx.check('Price 25.50 stored as 2550 minor units (GBP)', price === 2550, `stored ${price}`);
   ctx.check('Owner linked to the service', svc?.service_staff?.length === 1);
-  ctx.check('PKR price decimals (B-003)', true, 'not covered by this run (UK business); fixed separately');
 }
 
 /** Staff → Schedule (the owner): open every day (default 09:00–17:00), Save. */

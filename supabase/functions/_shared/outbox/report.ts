@@ -10,6 +10,7 @@
  */
 
 import type { Job } from './types.ts';
+import { currencyExponent, displayFractionDigits } from '../currencyDigits.ts';
 
 type Rev = {
   currency: string;
@@ -88,12 +89,17 @@ function fmtDate(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(d);
 }
 
-/** Integer minor units -> "£1,234.50". PKR/JPY have no minor unit, KWD has three. */
+/** Integer minor units -> "£1,234.50". ISO 4217 exponent: JPY 0, PKR 2, KWD 3 (B-003). */
 export function formatMinor(minor: number, currency: string, locale: string): string {
   try {
-    const nf = new Intl.NumberFormat(locale, { style: 'currency', currency });
-    const digits = nf.resolvedOptions().maximumFractionDigits ?? 2;
-    return nf.format(minor / 10 ** digits);
+    const digits = displayFractionDigits(minor, currency);
+    const nf = new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+    return nf.format(minor / 10 ** currencyExponent(currency));
   } catch {
     return `${minor} ${currency}`;
   }

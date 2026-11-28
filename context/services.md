@@ -203,6 +203,7 @@ Deleting a category never refuses ("in use") the way deleting a service or a
 role does — nothing downstream depends on a category existing.
 
 ## Changelog
+- 2026-11-28: B-003 fix (founder decision: ISO 4217). Currency decimals now come from ISO 4217 (`lib/money` `ISO_4217_MINOR_UNITS`, twin in `supabase/functions/_shared/currencyDigits.ts` for report emails), not Intl/CLDR display rules (which said 0 for PKR, IDR, HUF, COP… and 0 for IQD instead of 3). `parseMajorAmount` never truncates: too many decimals → `MoneyInput` shows `money.tooManyDecimals` / `money.wholeNumbersOnly` and sends NaN so every form refuses to save. Display: whole amounts keep the CLDR look, fractions show every ISO digit. PKR 25.50 → 2550. **Existing PKR/IDR/HUF… amounts are now read ×1/100** (only one dev test business had any; prod none). `send_outbox` must be redeployed for report emails to use the new digits.
 - 2026-10-14: Feature 9 audit. Fixed raw-error-text on services/categories
   (`serviceErrorKey`/`categoryErrorKey`), the public website leaking
   not-bookable-online services (migration `20261024110000`), and the missing
