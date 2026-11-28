@@ -36,9 +36,14 @@ export function ReviewLinkDialogHost() {
     toast.show({ message: t('reviews.link.copied'), tone: 'success' });
   };
 
+  // Mounted only while a link is shown (B-012). On web every Modal creates its portal on
+  // document.body when it MOUNTS, all at the same z-index, so the last one mounted is on top.
+  // A host mounted at app start would sit under any drawer opened later (Calendar, Today).
+  if (!url) return null;
+
   return (
     <Dialog
-      open={Boolean(url)}
+      open
       onClose={hide}
       title={t('reviews.link.title')}
       cancelLabel={t('actions.done')}

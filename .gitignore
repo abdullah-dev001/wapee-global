@@ -59,3 +59,6 @@ app/*.devonly
 
 # One-off production data scripts: never committed
 docs/prod-test-data-wipe.sql
+
+# Smoke test reports and screenshots (scripts/e2e/smoke)
+qa-results/

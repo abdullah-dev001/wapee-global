@@ -35,22 +35,68 @@ export function money(amountMinor: number, currency: CurrencyCode): Money {
 }
 
 /**
- * Minor-unit digits for a currency: USD 2, JPY 0, KWD 3.
+ * ISO 4217 minor units for every currency that does NOT use 2. Everything else uses 2.
+ * The same table lives in supabase/functions/_shared/currencyDigits.ts (emails/reports);
+ * `money.test.ts` checks the two stay equal.
  *
- * Read from `Intl` so the list never has to be maintained by hand. Hermes ships
- * currency data, but an unknown code still falls back to 2, which is right for
- * the overwhelming majority.
+ * Deliberately NOT read from `Intl`: its `maximumFractionDigits` is CLDR's DISPLAY rule,
+ * which says 0 for 17 currencies that have 2 (PKR, IDR, HUF, COP, ...) or 3 (IQD) in
+ * ISO 4217. Using it made a PKR price of 25.50 save as 25 (B-003).
  */
+export const ISO_4217_MINOR_UNITS: Readonly<Record<string, number>> = {
+  // 0 decimals
+  BIF: 0,
+  CLP: 0,
+  DJF: 0,
+  GNF: 0,
+  ISK: 0,
+  JPY: 0,
+  KMF: 0,
+  KRW: 0,
+  PYG: 0,
+  RWF: 0,
+  UGX: 0,
+  UYI: 0,
+  VND: 0,
+  VUV: 0,
+  XAF: 0,
+  XOF: 0,
+  XPF: 0,
+  // 3 decimals
+  BHD: 3,
+  IQD: 3,
+  JOD: 3,
+  KWD: 3,
+  LYD: 3,
+  OMR: 3,
+  TND: 3,
+  // 4 decimals
+  CLF: 4,
+  UYW: 4,
+};
+
+/** Minor-unit digits for a currency per ISO 4217: USD 2, PKR 2, JPY 0, KWD 3. */
 export function currencyExponent(currency: CurrencyCode): number {
+  return ISO_4217_MINOR_UNITS[currency.toUpperCase()] ?? 2;
+}
+
+/**
+ * Fraction digits to DISPLAY an amount: whole amounts keep the currency's usual look
+ * (CLDR: "$25.00", "Rs 1,250", "¥500"); an amount with a fraction always shows every
+ * ISO digit ("Rs 25.50"), so nothing that was stored is ever rounded away on screen.
+ */
+export function displayFractionDigits(amountMinor: number, currency: CurrencyCode): number {
+  const exponent = currencyExponent(currency);
+  if (exponent > 0 && amountMinor % 10 ** exponent !== 0) return exponent;
   try {
-    const parts = new Intl.NumberFormat('en', {
-      style: 'currency',
-      currency: currency.toUpperCase(),
-      // Ask for the currency's own default precision.
-    }).resolvedOptions();
-    return parts.maximumFractionDigits ?? 2;
+    const cldr =
+      new Intl.NumberFormat('en', {
+        style: 'currency',
+        currency: currency.toUpperCase(),
+      }).resolvedOptions().maximumFractionDigits ?? exponent;
+    return Math.min(cldr, exponent);
   } catch {
-    return 2;
+    return exponent;
   }
 }
 
@@ -106,12 +152,12 @@ function toAsciiDigits(input: string): string {
 }
 
 /**
- * Converts what a person typed ("12.50", "1,250", "١٢٫٥٠") into minor units.
+ * Converts what a person typed ("12.50", "1,250", "١٢٫٥٠") into minor units, or says why not.
  *
  * **No float arithmetic**: the string is split on its decimal separator and the
  * fraction is padded or truncated as text, so 19.99 can never become 1998.
- * Returns null for anything that is not a number, so a caller must handle bad
- * input rather than silently storing 0.
+ * More decimals than the currency has (ISO 4217) is `too_many_decimals`, never cut
+ * off; anything that is not a number is `invalid`.
  *
  * Two internationalisation details that are easy to get wrong:
  * - **Non-ASCII digits are normalised first**, so an Arabic or Persian keypad
@@ -121,12 +167,17 @@ function toAsciiDigits(input: string): string {
  *   groups with "٬", so a keyboard "." there is a decimal point — treating it as
  *   grouping turned "1.500" KWD into 1500 dinars instead of 1.5.
  */
-export function parseMajorToMinor(
+export type ParsedAmount =
+  | { ok: true; minor: number }
+  | { ok: false; reason: 'invalid' | 'too_many_decimals'; maxDecimals: number };
+
+export function parseMajorAmount(
   input: string,
   currency: CurrencyCode,
   locale: LocaleTag,
-): number | null {
+): ParsedAmount {
   const exponent = currencyExponent(currency);
+  const invalid: ParsedAmount = { ok: false, reason: 'invalid', maxDecimals: exponent };
 
   // The locale's own separators: de-DE groups with "." and decimates with ",";
   // ar-KW groups with "٬" and decimates with "٫".
@@ -143,7 +194,7 @@ export function parseMajorToMinor(
   }
 
   const normalised = toAsciiDigits(input.trim());
-  if (normalised === '') return null;
+  if (normalised === '') return invalid;
 
   const negative = normalised.startsWith('-');
 
@@ -159,22 +210,42 @@ export function parseMajorToMinor(
     if (/[0-9]/.test(ch)) cleaned += ch;
     else if (separators.includes(ch)) cleaned += '.';
   }
-  if (cleaned === '' || cleaned === '.') return null;
+  if (cleaned === '' || cleaned === '.') return invalid;
 
   const parts = cleaned.split('.');
-  if (parts.length > 2) return null;
+  if (parts.length > 2) return invalid;
 
   const whole = parts[0] ?? '';
   const fraction = parts[1] ?? '';
   const wholeDigits = whole === '' ? '0' : whole;
-  if (!/^[0-9]+$/.test(wholeDigits)) return null;
-  if (fraction !== '' && !/^[0-9]+$/.test(fraction)) return null;
+  if (!/^[0-9]+$/.test(wholeDigits)) return invalid;
+  if (fraction !== '' && !/^[0-9]+$/.test(fraction)) return invalid;
 
-  // Pad or truncate the fraction to the currency's exponent, as TEXT.
-  const scaled = (fraction + '0'.repeat(exponent)).slice(0, exponent);
+  // Extra digits are refused, never cut off (B-003): "25.505" GBP is a mistake to fix,
+  // not 25.50. Trailing zeros are harmless ("25.500" GBP = 25.50).
+  const significant = fraction.replace(/0+$/, '');
+  if (significant.length > exponent) {
+    return { ok: false, reason: 'too_many_decimals', maxDecimals: exponent };
+  }
+
+  // Pad the fraction to the currency's exponent, as TEXT.
+  const scaled = (significant + '0'.repeat(exponent)).slice(0, exponent);
   const minor = Number(wholeDigits + scaled);
-  if (!Number.isSafeInteger(minor)) return null;
-  return negative ? -minor : minor;
+  if (!Number.isSafeInteger(minor)) return { ok: false, reason: 'invalid', maxDecimals: exponent };
+  return { ok: true, minor: negative ? -minor : minor };
+}
+
+/**
+ * Like `parseMajorAmount`, as a number: null for anything that is not a valid amount
+ * in this currency (including too many decimals — never truncated).
+ */
+export function parseMajorToMinor(
+  input: string,
+  currency: CurrencyCode,
+  locale: LocaleTag,
+): number | null {
+  const result = parseMajorAmount(input, currency, locale);
+  return result.ok ? result.minor : null;
 }
 
 /** Formats Money for display with the business locale, e.g. "$12.50", "Rs 1,250". */
@@ -183,9 +254,12 @@ export function formatMoney(value: Money, locale: LocaleTag): string {
   // Divide for DISPLAY only; the stored value stays an integer.
   const major = value.amountMinor / 10 ** exponent;
   try {
+    const digits = displayFractionDigits(value.amountMinor, value.currency);
     return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: value.currency,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     }).format(major);
   } catch {
     // Unknown currency code: show the amount with the code beside it.

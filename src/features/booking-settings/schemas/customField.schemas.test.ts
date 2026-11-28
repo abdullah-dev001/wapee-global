@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   canClearSensitive,
+  customFieldFormDefaults,
   customFieldSchema,
   formatOptions,
   parseOptions,
@@ -151,5 +152,51 @@ describe('canClearSensitive', () => {
     // captured were given under that promise.
     expect(canClearSensitive(false)).toBe(true);
     expect(canClearSensitive(true)).toBe(false);
+  });
+});
+
+describe('customFieldFormDefaults (B-011: Edit shows the saved question)', () => {
+  const saved = {
+    label: 'Age',
+    fieldType: 'number' as const,
+    helpText: 'In years',
+    isRequired: true,
+    isSensitive: true,
+    appliesToAllServices: false,
+    serviceIds: ['svc-1'],
+    options: null,
+  };
+
+  it('fills every value from the saved field', () => {
+    expect(customFieldFormDefaults(saved)).toEqual({
+      label: 'Age',
+      fieldType: 'number',
+      helpText: 'In years',
+      isRequired: true,
+      isSensitive: true,
+      appliesToAllServices: false,
+      serviceIds: ['svc-1'],
+      optionsText: '',
+    });
+  });
+
+  it('keeps dropdown options as one per line', () => {
+    const d = customFieldFormDefaults({ ...saved, fieldType: 'dropdown', options: ['A', 'B'] });
+    expect(d.optionsText).toBe(formatOptions(['A', 'B']));
+  });
+
+  it('is empty short text for a new field', () => {
+    expect(customFieldFormDefaults(null)).toMatchObject({ label: '', fieldType: 'short_text' });
+  });
+
+  it('the list remounts the editor on every open (a form reads defaultValues only at mount)', async () => {
+    const { loadNodeFs } = await import('@/test/nodeFs');
+    const fs = await loadNodeFs();
+    const src = fs.readFileSync(
+      fs.join(fs.root, 'src/features/booking-settings/components/CustomFieldList.tsx'),
+      'utf8',
+    );
+    expect(src).toMatch(/<CustomFieldEditor\s+key=\{editorSession\}/);
+    expect(src.match(/setEditorSession\(\(n\) => n \+ 1\)/g)?.length).toBe(2);
   });
 });

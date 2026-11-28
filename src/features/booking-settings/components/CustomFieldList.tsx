@@ -43,6 +43,9 @@ export function CustomFieldList({
 
   const [editing, setEditing] = useState<CustomField | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
+  // Bumped on every open: the editor's form reads its values only when it mounts, so it is
+  // remounted for each Add/Edit and always shows the field being edited (B-011).
+  const [editorSession, setEditorSession] = useState(0);
   const [confirmArchive, setConfirmArchive] = useState<CustomField | null>(null);
 
   const active = (fields.data ?? []).filter((f) => f.isActive);
@@ -50,11 +53,13 @@ export function CustomFieldList({
 
   const openNew = useCallback(() => {
     setEditing(null);
+    setEditorSession((n) => n + 1);
     setEditorOpen(true);
   }, []);
 
   const openEdit = useCallback((field: CustomField) => {
     setEditing(field);
+    setEditorSession((n) => n + 1);
     setEditorOpen(true);
   }, []);
 
@@ -187,6 +192,7 @@ export function CustomFieldList({
       ) : null}
 
       <CustomFieldEditor
+        key={editorSession}
         open={editorOpen}
         onClose={() => setEditorOpen(false)}
         businessId={businessId}

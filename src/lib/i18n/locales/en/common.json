@@ -3663,5 +3663,10 @@
       "title": "Online booking is not available right now",
       "action": "Finish setup"
     }
+  },
+  "money": {
+    "tooManyDecimals_one": "{{currency}} amounts can have at most 1 decimal place.",
+    "tooManyDecimals_other": "{{currency}} amounts can have at most {{count}} decimal places.",
+    "wholeNumbersOnly": "{{currency}} amounts are whole numbers. Remove the decimals."
   }
 }

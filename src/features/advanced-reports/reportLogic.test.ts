@@ -118,8 +118,8 @@ describe('sectionCsv', () => {
     };
     const lines = sectionCsv('revenue', cur, prev, labels).split('\r\n');
     expect(lines[1]).toBe('GBP,2,240.00,0.00,40.00,200.00,100.00,123.45,90.00,5.00');
-    // PKR has no minor unit: 5000 is 5000 rupees, and has no previous row -> 0
-    expect(lines[2]).toBe('PKR,1,5000,0,0,5000,0,0,0,0');
+    // ISO 4217: PKR has 2 decimals, so 5000 minor units are 50.00 rupees (B-003); no previous row -> 0
+    expect(lines[2]).toBe('PKR,1,50.00,0.00,0.00,50.00,0.00,0.00,0.00,0.00');
     expect(lines).toContain('GBP,2027-03-01,200.00,123.45');
     expect(lines).toContain('GBP,cash,123.45');
   });

@@ -11,8 +11,8 @@ import { theme } from '@/lib/theme';
 import { useSaveCustomField, type CustomField } from '../api/useCustomFields';
 import {
   canClearSensitive,
+  customFieldFormDefaults,
   customFieldSchema,
-  formatOptions,
   type CustomFieldFormValues,
   type CustomFieldType,
 } from '../schemas/customField.schemas';
@@ -26,19 +26,6 @@ export type CustomFieldEditorProps = {
   /** Services to choose from when scoping to selected services. */
   services: { id: string; name: string }[];
 };
-
-function defaultsFor(field: CustomField | null): CustomFieldFormValues {
-  return {
-    label: field?.label ?? '',
-    fieldType: field?.fieldType ?? 'short_text',
-    helpText: field?.helpText ?? null,
-    isRequired: field?.isRequired ?? false,
-    isSensitive: field?.isSensitive ?? false,
-    appliesToAllServices: field?.appliesToAllServices ?? true,
-    serviceIds: field?.serviceIds ?? [],
-    optionsText: formatOptions(field?.options ?? null),
-  };
-}
 
 /**
  * Create or edit one custom field.
@@ -72,7 +59,7 @@ export function CustomFieldEditor({
 
   const { control, handleSubmit, setValue, reset } = useForm<CustomFieldFormValues>({
     resolver: zodResolver(customFieldSchema),
-    defaultValues: defaultsFor(field),
+    defaultValues: customFieldFormDefaults(field),
   });
 
   // `useWatch`, never `watch()` — the React Compiler lint rejects `watch()`
@@ -90,7 +77,7 @@ export function CustomFieldEditor({
         {
           onSuccess: () => {
             toast.show({ message: t('bookingFields.saved'), tone: 'success' });
-            reset(defaultsFor(null));
+            reset(customFieldFormDefaults(null));
             onClose();
           },
           onError: () => {

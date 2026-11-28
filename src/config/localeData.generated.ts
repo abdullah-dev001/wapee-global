@@ -62,10 +62,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Aruba',
   },
   {
-    code: 'AC',
-    name: 'Ascension Island',
-  },
-  {
     code: 'AU',
     name: 'Australia',
   },
@@ -107,10 +103,6 @@ export const allCountries: readonly CountryOption[] = [
   },
   {
     code: 'BJ',
-    name: 'Benin',
-  },
-  {
-    code: 'DY',
     name: 'Benin',
   },
   {
@@ -162,10 +154,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Burkina Faso',
   },
   {
-    code: 'HV',
-    name: 'Burkina Faso',
-  },
-  {
     code: 'BI',
     name: 'Burundi',
   },
@@ -180,10 +168,6 @@ export const allCountries: readonly CountryOption[] = [
   {
     code: 'CA',
     name: 'Canada',
-  },
-  {
-    code: 'IC',
-    name: 'Canary Islands',
   },
   {
     code: 'CV',
@@ -202,10 +186,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Central African Republic',
   },
   {
-    code: 'EA',
-    name: 'Ceuta & Melilla',
-  },
-  {
     code: 'TD',
     name: 'Chad',
   },
@@ -220,10 +200,6 @@ export const allCountries: readonly CountryOption[] = [
   {
     code: 'CX',
     name: 'Christmas Island',
-  },
-  {
-    code: 'CP',
-    name: 'Clipperton Island',
   },
   {
     code: 'CC',
@@ -243,10 +219,6 @@ export const allCountries: readonly CountryOption[] = [
   },
   {
     code: 'CD',
-    name: 'Congo - Kinshasa',
-  },
-  {
-    code: 'ZR',
     name: 'Congo - Kinshasa',
   },
   {
@@ -270,10 +242,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Cuba',
   },
   {
-    code: 'AN',
-    name: 'Curaçao',
-  },
-  {
     code: 'CW',
     name: 'Curaçao',
   },
@@ -288,10 +256,6 @@ export const allCountries: readonly CountryOption[] = [
   {
     code: 'DK',
     name: 'Denmark',
-  },
-  {
-    code: 'DG',
-    name: 'Diego Garcia',
   },
   {
     code: 'DJ',
@@ -338,14 +302,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Ethiopia',
   },
   {
-    code: 'EU',
-    name: 'European Union',
-  },
-  {
-    code: 'EZ',
-    name: 'Eurozone',
-  },
-  {
     code: 'FK',
     name: 'Falkland Islands',
   },
@@ -363,10 +319,6 @@ export const allCountries: readonly CountryOption[] = [
   },
   {
     code: 'FR',
-    name: 'France',
-  },
-  {
-    code: 'FX',
     name: 'France',
   },
   {
@@ -392,10 +344,6 @@ export const allCountries: readonly CountryOption[] = [
   {
     code: 'GE',
     name: 'Georgia',
-  },
-  {
-    code: 'DD',
-    name: 'Germany',
   },
   {
     code: 'DE',
@@ -534,10 +482,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Kiribati',
   },
   {
-    code: 'XK',
-    name: 'Kosovo',
-  },
-  {
     code: 'KW',
     name: 'Kuwait',
   },
@@ -666,10 +610,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Mozambique',
   },
   {
-    code: 'BU',
-    name: 'Myanmar (Burma)',
-  },
-  {
     code: 'MM',
     name: 'Myanmar (Burma)',
   },
@@ -738,10 +678,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Oman',
   },
   {
-    code: 'QO',
-    name: 'Outlying Oceania',
-  },
-  {
     code: 'PK',
     name: 'Pakistan',
   },
@@ -786,14 +722,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Portugal',
   },
   {
-    code: 'XA',
-    name: 'Pseudo-Accents',
-  },
-  {
-    code: 'XB',
-    name: 'Pseudo-Bidi',
-  },
-  {
     code: 'PR',
     name: 'Puerto Rico',
   },
@@ -814,10 +742,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Russia',
   },
   {
-    code: 'SU',
-    name: 'Russia',
-  },
-  {
     code: 'RW',
     name: 'Rwanda',
   },
@@ -834,10 +758,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'São Tomé & Príncipe',
   },
   {
-    code: 'CQ',
-    name: 'Sark',
-  },
-  {
     code: 'SA',
     name: 'Saudi Arabia',
   },
@@ -846,15 +766,7 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Senegal',
   },
   {
-    code: 'CS',
-    name: 'Serbia',
-  },
-  {
     code: 'RS',
-    name: 'Serbia',
-  },
-  {
-    code: 'YU',
     name: 'Serbia',
   },
   {
@@ -986,10 +898,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Timor-Leste',
   },
   {
-    code: 'TP',
-    name: 'Timor-Leste',
-  },
-  {
     code: 'TG',
     name: 'Togo',
   },
@@ -1004,10 +912,6 @@ export const allCountries: readonly CountryOption[] = [
   {
     code: 'TT',
     name: 'Trinidad & Tobago',
-  },
-  {
-    code: 'TA',
-    name: 'Tristan da Cunha',
   },
   {
     code: 'TN',
@@ -1054,20 +958,8 @@ export const allCountries: readonly CountryOption[] = [
     name: 'United Kingdom',
   },
   {
-    code: 'UK',
-    name: 'United Kingdom',
-  },
-  {
-    code: 'UN',
-    name: 'United Nations',
-  },
-  {
     code: 'US',
     name: 'United States',
-  },
-  {
-    code: 'ZZ',
-    name: 'Unknown Region',
   },
   {
     code: 'UY',
@@ -1076,10 +968,6 @@ export const allCountries: readonly CountryOption[] = [
   {
     code: 'UZ',
     name: 'Uzbekistan',
-  },
-  {
-    code: 'NH',
-    name: 'Vanuatu',
   },
   {
     code: 'VU',
@@ -1094,10 +982,6 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Venezuela',
   },
   {
-    code: 'VD',
-    name: 'Vietnam',
-  },
-  {
     code: 'VN',
     name: 'Vietnam',
   },
@@ -1110,20 +994,12 @@ export const allCountries: readonly CountryOption[] = [
     name: 'Western Sahara',
   },
   {
-    code: 'YD',
-    name: 'Yemen',
-  },
-  {
     code: 'YE',
     name: 'Yemen',
   },
   {
     code: 'ZM',
     name: 'Zambia',
-  },
-  {
-    code: 'RH',
-    name: 'Zimbabwe',
   },
   {
     code: 'ZW',
