@@ -26,6 +26,10 @@ export async function signup(ctx) {
   await fill(page, 'Your name', 'ZZ Test Owner');
   await fill(page, 'Email', email);
   await fill(page, 'Password', password);
+  // All three must still hold their values just before submitting (hydration can wipe them).
+  for (const [label, v] of [['Your name', 'ZZ Test Owner'], ['Email', email], ['Password', password]]) {
+    if ((await page.getByLabel(label, { exact: true }).first().inputValue()) !== v) await fill(page, label, v);
+  }
   await press(page, 'Create account');
 
   const outcome = await Promise.race([

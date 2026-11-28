@@ -34,9 +34,16 @@ export async function open(page, url) {
 /** Type into the text field whose label is `label`. */
 export async function fill(page, label, value) {
   const field = page.getByLabel(label, { exact: true }).first();
-  await field.click();
-  await field.fill('');
-  await field.fill(value);
+  // A pre-rendered page (signup, login) can still be hydrating — slowest right after a deploy,
+  // while the bundle is cold on the CDN — and hydration wipes what was typed. Retype until it sticks.
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await field.click();
+    await field.fill('');
+    await field.fill(value);
+    await page.waitForTimeout(400);
+    if ((await field.inputValue()) === value) return;
+  }
+  throw new Error(`Field "${label}" kept losing its value (page not hydrated)`);
 }
 
 export async function press(page, name, { exact = true } = {}) {
