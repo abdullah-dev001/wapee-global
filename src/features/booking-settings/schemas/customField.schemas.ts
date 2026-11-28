@@ -129,3 +129,32 @@ export function formatOptions(options: string[] | null): string {
 export function canClearSensitive(wasSensitive: boolean): boolean {
   return !wasSensitive;
 }
+
+/** The saved field's own values, as the editor's form needs them (`null` = a new field). */
+export type CustomFieldFormSource = {
+  label: string;
+  fieldType: CustomFieldType;
+  helpText: string | null;
+  isRequired: boolean;
+  isSensitive: boolean;
+  appliesToAllServices: boolean;
+  serviceIds: string[];
+  options: string[] | null;
+};
+
+/**
+ * Form values for editing `field`, or empty ones for a new field. The editor is remounted for
+ * every open (CustomFieldList keys it), so these are what "Edit" really shows (B-011).
+ */
+export function customFieldFormDefaults(field: CustomFieldFormSource | null): CustomFieldFormValues {
+  return {
+    label: field?.label ?? '',
+    fieldType: field?.fieldType ?? 'short_text',
+    helpText: field?.helpText ?? null,
+    isRequired: field?.isRequired ?? false,
+    isSensitive: field?.isSensitive ?? false,
+    appliesToAllServices: field?.appliesToAllServices ?? true,
+    serviceIds: field?.serviceIds ?? [],
+    optionsText: formatOptions(field?.options ?? null),
+  };
+}
