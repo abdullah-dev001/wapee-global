@@ -7,14 +7,15 @@ import { PageContainer, Screen } from '@/components/layout';
 import { Badge, Button, Card, ErrorState, Skeleton, Text, type BadgeTone } from '@/components/ui';
 import { brand } from '@/config/brand';
 import { launch } from '@/config/launch';
-import { trialCountdown } from '@/features/billing/trialCountdown';
 import { useCurrentScope } from '@/lib/permissions';
 import { theme } from '@/lib/theme';
-import { formatDate, type UtcIso } from '@/lib/time';
 
 import { usePlanUsage, useMyFeatures } from '../api/useMyFeatures';
 import { useBillingInfo } from '../api/useBilling';
+import { useCheckoutReturn } from '../useCheckoutReturn';
 import { BillingCheckoutSection } from './BillingCheckoutSection';
+import { BillingPlanDates } from './BillingPlanDates';
+import { CheckoutReturnNotice } from './CheckoutReturnNotice';
 import {
   ADDON_FEATURE_KEYS,
   isAtCap,
@@ -41,6 +42,7 @@ export function BillingScreen() {
   const features = useMyFeatures(businessId);
   const usage = usePlanUsage(businessId);
   const info = useBillingInfo(businessId);
+  const { billing, wait } = useCheckoutReturn(businessId);
 
   const zone = useMemo(
     () => business?.branches.find((b) => b.id === branchId)?.timezone ?? 'UTC',
@@ -51,14 +53,16 @@ export function BillingScreen() {
     t('plans.billing.emailSubject', { business: business?.name ?? '' }),
   )}`;
 
-  const loading = features.isPending || usage.isPending || info.isPending;
-  const failed = features.isError || usage.isError || info.isError;
+  const loading = features.isPending || usage.isPending || info.isPending || billing.isPending;
+  const failed = features.isError || usage.isError || info.isError || billing.isError;
   const plan = features.data;
+  const polarPlan = billing.data?.billingSource === 'polar' ? billing.data.plan : null;
 
   const retry = () => {
     void features.refetch();
     void usage.refetch();
     void info.refetch();
+    void billing.refetch();
   };
 
   return (
@@ -78,6 +82,7 @@ export function BillingScreen() {
           </View>
         ) : (
           <View style={styles.stack}>
+            {wait !== 'none' ? <CheckoutReturnNotice wait={wait} /> : null}
             <Card>
               <View style={styles.stack}>
                 <View style={styles.rowBetween}>
@@ -93,7 +98,8 @@ export function BillingScreen() {
                       ? (info.data?.planNames[plan.plan] ?? t(`plans.names.${plan.plan}`))
                       : t('plans.billing.noPlan')}
                 </Text>
-                <PlanDates
+                <BillingPlanDates
+                  polarPlan={polarPlan}
                   status={plan.status}
                   trialEndsAt={business?.trial_ends_at ?? null}
                   periodEnd={info.data?.periodEnd ?? null}
@@ -191,49 +197,6 @@ export function BillingScreen() {
       </PageContainer>
     </Screen>
   );
-}
-
-function PlanDates({
-  status,
-  trialEndsAt,
-  periodEnd,
-  zone,
-  locale,
-}: {
-  status: SubscriptionStatus;
-  trialEndsAt: string | null;
-  periodEnd: string | null;
-  zone: string;
-  locale: string;
-}) {
-  const { t } = useTranslation();
-  if (status === 'trialing' && trialEndsAt) {
-    const { daysLeft } = trialCountdown(trialEndsAt, status);
-    const over = new Date(trialEndsAt) <= new Date();
-    return (
-      <Text variant="paragraph" color="textSecondary">
-        {over
-          ? t('plans.billing.trialEnded', {
-              date: formatDate(trialEndsAt as UtcIso, zone, locale, 'medium'),
-            })
-          : t('plans.billing.trialEnds', {
-              date: formatDate(trialEndsAt as UtcIso, zone, locale, 'medium'),
-              count: daysLeft,
-            })}
-      </Text>
-    );
-  }
-  if (status === 'active' && periodEnd) {
-    const over = new Date(periodEnd) <= new Date();
-    return (
-      <Text variant="paragraph" color={over ? 'warning' : 'textSecondary'}>
-        {t(over ? 'plans.billing.periodEndedPast' : 'plans.billing.periodEnds', {
-          date: formatDate(periodEnd as UtcIso, zone, locale, 'medium'),
-        })}
-      </Text>
-    );
-  }
-  return null;
 }
 
 function UsageRow({ label, used, cap }: { label: string; used: number; cap: number | null }) {

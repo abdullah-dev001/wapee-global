@@ -3148,6 +3148,48 @@ export type Database = {
           },
         ]
       }
+      ops_alerts: {
+        Row: {
+          alert_day: string
+          attempts: number
+          created_at: string
+          detail: string | null
+          id: string
+          kind: string
+          last_error: string | null
+          locked_until: string | null
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          alert_day?: string
+          attempts?: number
+          created_at?: string
+          detail?: string | null
+          id?: string
+          kind: string
+          last_error?: string | null
+          locked_until?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          alert_day?: string
+          attempts?: number
+          created_at?: string
+          detail?: string | null
+          id?: string
+          kind?: string
+          last_error?: string | null
+          locked_until?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       package_services: {
         Row: {
           business_id: string
@@ -6419,6 +6461,15 @@ export type Database = {
       notification_next_allowed: {
         Args: { p_appointment_start?: string; p_at: string; p_branch: string }
         Returns: string
+      }
+      ops_alert_claim: { Args: { p_limit?: number }; Returns: Json }
+      ops_alert_finish: {
+        Args: { p_error?: string; p_id: string; p_ok: boolean }
+        Returns: undefined
+      }
+      ops_alert_raise: {
+        Args: { p_detail?: string; p_kind: string }
+        Returns: boolean
       }
       outbox_attach_token: {
         Args: { p_appointment: string; p_token: string }

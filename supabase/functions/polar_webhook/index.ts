@@ -13,11 +13,15 @@
  *   7. billing_finish_event. Any failure in 4-6 -> 500, the delivery stays open and Polar's retry
  *      processes it again; a refusal from the database (e.g. unknown_product) is recorded and
  *      answered 202, since retrying would not change it.
+ *
+ * Operator alerts (ops_alerts, one email per kind per day): missing secrets, a bad signature,
+ * a Polar failure that is ours to fix (401/403, 429, 5xx, network), failed follow-ups.
  */
 
 import { logUnexpected } from '../_shared/response.ts';
 import { serviceClient } from '../_shared/supabase.ts';
-import { applySnapshot, followupDeps, polarFromEnv } from '../_shared/billing/env.ts';
+import { alertKind, polarAlert } from '../_shared/billing/alerts.ts';
+import { applySnapshot, followupDeps, polarFromEnv, raiseAlert } from '../_shared/billing/env.ts';
 import { runFollowups } from '../_shared/billing/followups.ts';
 import { subscriptionIdForEvent, toSnapshot } from '../_shared/billing/snapshot.ts';
 import { verifyWebhook } from '../_shared/billing/webhookSignature.ts';
@@ -39,6 +43,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
       null,
       new Error('POLAR_WEBHOOK_SECRET / POLAR_ACCESS_TOKEN / POLAR_SERVER not set'),
     );
+    await raiseAlert(serviceClient(), {
+      kind: alertKind('polar_webhook', 'not_configured'),
+      detail: 'POLAR_WEBHOOK_SECRET / POLAR_ACCESS_TOKEN / POLAR_SERVER not set',
+    });
     return plain(503, 'not configured');
   }
 
@@ -54,7 +62,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
     body,
     Math.floor(Date.now() / 1000),
   );
-  if (!valid || !webhookId) return plain(401, 'invalid signature');
+  const db = serviceClient();
+  if (!valid || !webhookId) {
+    // One email a day at most (a stranger probing the URL cannot flood the inbox).
+    await raiseAlert(db, {
+      kind: alertKind('polar_webhook', 'signature'),
+      detail: webhookId ? 'invalid signature' : 'missing webhook-id header',
+    });
+    return plain(401, 'invalid signature');
+  }
 
   let event: { type?: unknown; data?: unknown };
   try {
@@ -66,7 +82,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const subscriptionId = subscriptionIdForEvent(type, event.data);
   if (!type || !subscriptionId) return plain(202, 'ignored');
 
-  const db = serviceClient();
   const begin = await db.rpc('billing_begin_event', {
     p_webhook_id: webhookId,
     p_type: type,
@@ -94,6 +109,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         await finish('subscription_not_found', null, null);
         return plain(202, 'ok');
       }
+      await raiseAlert(db, polarAlert('polar_webhook', 'get subscription', sub));
       throw new Error(`polar get subscription: ${sub.status} ${sub.error}`);
     }
     const snapshot = toSnapshot(sub.data);
@@ -127,7 +143,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     const fu = await runFollowups(followupDeps(db, polar), applied.business_id);
-    if (fu.failed > 0) throw new Error(`${fu.failed} follow-up(s) failed`);
+    if (fu.failed > 0) {
+      await raiseAlert(db, {
+        kind: alertKind('polar_webhook', 'followups_failed'),
+        detail: `${fu.failed} follow-up(s) failed for business ${applied.business_id}`,
+      });
+      throw new Error(`${fu.failed} follow-up(s) failed`);
+    }
 
     await finish(applied.code, null, applied.business_id);
     return plain(202, 'ok');
