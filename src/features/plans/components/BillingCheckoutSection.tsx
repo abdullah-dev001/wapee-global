@@ -22,7 +22,7 @@ import { theme } from '@/lib/theme';
 import { formatDate, type UtcIso } from '@/lib/time';
 
 import { BillingActionError, useBillingActions } from '../api/useBillingActions';
-import { useMyBilling, type BillingInterval, type MyBilling } from '../api/useMyBilling';
+import { useMyBilling, type BillingInterval } from '../api/useMyBilling';
 import { usePublicPricing } from '../api/usePublicPricing';
 
 import { BillingAddonsCard } from './BillingAddonsCard';
@@ -153,7 +153,6 @@ export function BillingCheckoutSection({ businessId }: { businessId: string | nu
               {t('plans.billing.checkout.subtitle')}
             </Text>
           ) : null}
-          <StatusLine billing={b} fmtDate={fmtDate} />
           <SegmentedControl
             options={[
               { value: 'monthly', label: t('plans.billing.checkout.monthly') },
@@ -268,39 +267,6 @@ function anyPending(actions: ReturnType<typeof useBillingActions>): boolean {
     actions.uncancel.isPending ||
     actions.removeAddon.isPending ||
     actions.keepAddon.isPending
-  );
-}
-
-function StatusLine({
-  billing,
-  fmtDate,
-}: {
-  billing: MyBilling;
-  fmtDate: (iso: string | null) => string;
-}) {
-  const { t } = useTranslation();
-  const plan = billing.plan;
-  if (!plan) return null;
-  if (plan.polarStatus === 'past_due' && plan.pastDueUntil) {
-    return (
-      <Text variant="paragraph" color="warning">
-        {t('plans.billing.checkout.pastDue', { date: fmtDate(plan.pastDueUntil) })}
-      </Text>
-    );
-  }
-  if (plan.cancelAtPeriodEnd) {
-    return (
-      <Text variant="paragraph" color="warning">
-        {t('plans.billing.checkout.cancelsOn', { date: fmtDate(plan.currentPeriodEnd) })}
-      </Text>
-    );
-  }
-  return (
-    <Text variant="paragraph" color="textSecondary">
-      {plan.polarStatus === 'trialing'
-        ? t('plans.billing.checkout.trialingThenRenews', { date: fmtDate(plan.currentPeriodEnd) })
-        : t('plans.billing.checkout.renewsOn', { date: fmtDate(plan.currentPeriodEnd) })}
-    </Text>
   );
 }
 

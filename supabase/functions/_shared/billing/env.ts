@@ -7,6 +7,8 @@
 
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 
+import { logUnexpected } from '../response.ts';
+import type { Alert } from './alerts.ts';
 import type { FollowupDeps, Followup } from './followups.ts';
 import { polarClient, type PolarClient, type PolarServer } from './polarClient.ts';
 import type { Snapshot } from './snapshot.ts';
@@ -16,6 +18,23 @@ export function polarFromEnv(): PolarClient | null {
   const server = Deno.env.get('POLAR_SERVER');
   if (!token || (server !== 'sandbox' && server !== 'production')) return null;
   return polarClient({ token, server: server as PolarServer });
+}
+
+/**
+ * Queues an operator alert email (ops_alert_raise; at most one per kind per UTC day). Never
+ * throws: a broken alert path is logged and must not change the caller's answer.
+ */
+export async function raiseAlert(db: SupabaseClient, alert: Alert | null): Promise<void> {
+  if (!alert) return;
+  try {
+    const { error } = await db.rpc('ops_alert_raise', {
+      p_kind: alert.kind,
+      p_detail: alert.detail,
+    });
+    if (error) logUnexpected('ops_alert_raise', null, error);
+  } catch (err) {
+    logUnexpected('ops_alert_raise', null, err);
+  }
 }
 
 export type ApplyResult = { ok: boolean; code: string; business_id?: string };

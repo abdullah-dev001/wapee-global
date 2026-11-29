@@ -71,13 +71,21 @@ function mapAddon(v: unknown): MyBillingAddon {
   };
 }
 
-/** The Owner billing screen's live Polar state (`get_my_billing`): plan + add-ons, flags, periods. */
-export function useMyBilling(businessId: string | null) {
+/**
+ * The Owner billing screen's live Polar state (`get_my_billing`): plan + add-ons, flags, periods.
+ * `refetchInterval` is only for the bounded wait after a Polar checkout (`useCheckoutReturn`).
+ */
+export function useMyBilling(
+  businessId: string | null,
+  options: { refetchInterval?: (data: MyBilling | undefined) => number | false } = {},
+) {
   const { isAuthenticated } = useSession();
+  const poll = options.refetchInterval;
   return useQuery<MyBilling>({
     queryKey: myBillingKeys.detail({ businessId: businessId ?? 'none' }, 'state'),
     enabled: isAuthenticated && Boolean(businessId),
     staleTime: staleTimes.list,
+    ...(poll ? { refetchInterval: (query) => poll(query.state.data) } : {}),
     queryFn: async (): Promise<MyBilling> => {
       const { data, error } = await getSupabase().rpc('get_my_billing', {
         p_business_id: businessId ?? '',

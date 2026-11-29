@@ -19,6 +19,11 @@
 import { serviceClient } from '../_shared/supabase.ts';
 import { logUnexpected } from '../_shared/response.ts';
 import { sendAdminAlerts, type AdminAlert } from '../_shared/outbox/adminAlert.ts';
+import {
+  DEFAULT_OPS_ALERT_EMAIL,
+  sendOpsAlerts,
+  type OpsAlert,
+} from '../_shared/outbox/opsAlert.ts';
 import { processJob } from '../_shared/outbox/process.ts';
 import {
   emailConfigured,
@@ -186,7 +191,30 @@ Deno.serve(async (req: Request): Promise<Response> => {
       });
     }
 
-    return new Response(JSON.stringify({ ok: true, claimed, ...counts, adminAlerts }), {
+    // Operator alerts (billing failures; their own queue, one per kind per day).
+    let opsAlerts = 0;
+    if (emailConfigured()) {
+      opsAlerts = await sendOpsAlerts({
+        async claim(limit) {
+          const { data, error } = await db.rpc('ops_alert_claim', { p_limit: limit });
+          if (error) throw error;
+          return (data ?? []) as OpsAlert[];
+        },
+        async finish(id, ok, message) {
+          const { error } = await db.rpc('ops_alert_finish', {
+            p_id: id,
+            p_ok: ok,
+            p_error: message ?? undefined,
+          });
+          if (error) throw error;
+        },
+        sendEmail,
+        to: Deno.env.get('OPS_ALERT_EMAIL')?.trim() || DEFAULT_OPS_ALERT_EMAIL,
+        project: siteUrl,
+      });
+    }
+
+    return new Response(JSON.stringify({ ok: true, claimed, ...counts, adminAlerts, opsAlerts }), {
       status: 200,
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     });

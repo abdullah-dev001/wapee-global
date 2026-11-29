@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Linking } from 'react-native';
 
+import { saveCheckoutPurchase } from '@/features/billing/checkoutReturnStore';
 import { getSupabase } from '@/lib/supabase';
 
 import { myBillingKeys, type BillingInterval } from './useMyBilling';
@@ -75,15 +76,23 @@ export function useBillingActions(businessId: string | null) {
     }
   };
 
-  const openUrl = async (action: BillingAction, args?: Record<string, unknown>) => {
+  const openUrl = async (
+    action: BillingAction,
+    args?: Record<string, unknown>,
+    beforeOpen?: () => void,
+  ) => {
     const data = await callBilling(action, bid, args);
-    if (typeof data.url === 'string') await Linking.openURL(data.url);
+    if (typeof data.url === 'string') {
+      beforeOpen?.();
+      await Linking.openURL(data.url);
+    }
   };
 
   return {
     checkout: useMutation({
       mutationFn: (v: { kind: 'plan' | 'addon'; key: string; interval: BillingInterval }) =>
-        openUrl('checkout', v),
+        // Remembered so the screen knows what to wait for after Polar sends the owner back.
+        openUrl('checkout', v, () => saveCheckoutPurchase({ kind: v.kind, key: v.key })),
     }),
     portal: useMutation({ mutationFn: () => openUrl('portal') }),
     changePlan: useMutation({
@@ -105,13 +114,11 @@ export function useBillingActions(businessId: string | null) {
       onSuccess: invalidate,
     }),
     removeAddon: useMutation({
-      mutationFn: (v: { key: string }) =>
-        callBilling('remove_addon', bid, v).then(() => undefined),
+      mutationFn: (v: { key: string }) => callBilling('remove_addon', bid, v).then(() => undefined),
       onSuccess: invalidate,
     }),
     keepAddon: useMutation({
-      mutationFn: (v: { key: string }) =>
-        callBilling('keep_addon', bid, v).then(() => undefined),
+      mutationFn: (v: { key: string }) => callBilling('keep_addon', bid, v).then(() => undefined),
       onSuccess: invalidate,
     }),
   };
