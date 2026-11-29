@@ -26,7 +26,8 @@ import { corsHeaders, handlePreflight } from '../_shared/cors.ts';
 import { logUnexpected } from '../_shared/response.ts';
 import { siteUrl } from '../_shared/site.ts';
 import { serviceClient } from '../_shared/supabase.ts';
-import { applySnapshot, followupDeps, polarFromEnv } from '../_shared/billing/env.ts';
+import { alertKind, polarAlert } from '../_shared/billing/alerts.ts';
+import { applySnapshot, followupDeps, polarFromEnv, raiseAlert } from '../_shared/billing/env.ts';
 import { runFollowups } from '../_shared/billing/followups.ts';
 import type { PolarResult } from '../_shared/billing/polarClient.ts';
 import {
@@ -97,16 +98,20 @@ function reply(req: Request, status: number, body: Record<string, unknown>): Res
 const fail = (req: Request, code: string, extra: Record<string, unknown> = {}) =>
   reply(req, STATUS[code] ?? 409, { ok: false, code, ...extra });
 
-/** Logs an unexpected Polar failure (status + error name only) and answers with its code. */
-function polarFail(
+/**
+ * Logs an unexpected Polar failure (status + error name only), raises an operator alert when it
+ * is ours to fix (401/403, 429, 5xx, network; never a declined card), answers with its code.
+ */
+async function polarFail(
   req: Request,
   call: string,
   r: PolarFailure,
   code = polarCode(r),
   extra: Record<string, unknown> = {},
-): Response {
+): Promise<Response> {
   if (shouldLogPolarFailure(r))
     logUnexpected('billing', null, new Error(polarFailureMessage(call, r)));
+  await raiseAlert(serviceClient(), polarAlert('billing', call, r));
   return fail(req, code, extra);
 }
 
@@ -117,7 +122,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   try {
     const polar = polarFromEnv();
-    if (!polar) return fail(req, 'not_configured');
+    if (!polar) {
+      await raiseAlert(serviceClient(), {
+        kind: alertKind('billing', 'not_configured'),
+        detail: 'POLAR_ACCESS_TOKEN / POLAR_SERVER not set',
+      });
+      return fail(req, 'not_configured');
+    }
     const authHeader = req.headers.get('Authorization');
     const url = Deno.env.get('SUPABASE_URL');
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY');

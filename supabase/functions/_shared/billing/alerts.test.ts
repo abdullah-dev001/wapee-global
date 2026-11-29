@@ -35,9 +35,22 @@ describe('polarAlert', () => {
     expect(polarAlert('polar_webhook', 'get subscription', fail(404))).toBeNull();
   });
 
+  it('the billing function (checkout / portal) alerts the same way, never on a declined card', () => {
+    expect(polarAlert('billing', 'create checkout', fail(401, 'invalid_token'))).toEqual({
+      kind: 'billing:polar_auth',
+      detail: 'polar create checkout: 401 invalid_token',
+    });
+    expect(polarAlert('billing', 'create customer session', fail(502))).toEqual({
+      kind: 'billing:polar_unavailable',
+      detail: 'polar create customer session: 502 http_502',
+    });
+    expect(polarAlert('billing', 'update subscription (change_plan)', fail(402))).toBeNull();
+    expect(polarAlert('billing', 'get product', fail(404))).toBeNull();
+  });
+
   it('kinds fit the database check (^[a-z0-9_.:-]{1,80}$)', () => {
     for (const type of Object.keys(ALERT_ADVICE) as (keyof typeof ALERT_ADVICE)[]) {
-      for (const source of ['polar_webhook', 'billing_reconcile'] as const) {
+      for (const source of ['polar_webhook', 'billing_reconcile', 'billing'] as const) {
         expect(alertKind(source, type)).toMatch(/^[a-z0-9_.:-]{1,80}$/);
       }
     }

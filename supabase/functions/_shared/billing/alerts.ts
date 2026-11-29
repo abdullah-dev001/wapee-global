@@ -10,7 +10,7 @@
  */
 import type { PolarFailure } from './polarErrors.ts';
 
-export type AlertSource = 'polar_webhook' | 'billing_reconcile';
+export type AlertSource = 'polar_webhook' | 'billing_reconcile' | 'billing';
 
 export type AlertType =
   | 'polar_auth'
