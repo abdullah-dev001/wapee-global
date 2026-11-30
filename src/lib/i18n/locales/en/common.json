@@ -974,6 +974,25 @@
       "viewClient": "View client",
       "reschedule": "Reschedule"
     },
+    "whatsapp": {
+      "open": "Send WhatsApp message",
+      "confirmation": "Send confirmation",
+      "reminder": "Send reminder",
+      "manageLink": "Send manage link (change / cancel)",
+      "copyMessageFor": "Copy message: {{option}}",
+      "copied": "Message copied",
+      "noPhone": "Add a phone number to this client",
+      "invalidPhone": "This client's phone number cannot be used on WhatsApp",
+      "linkFailed": "Could not create the manage link. You can still send the message without it.",
+      "message": {
+        "serviceWithStaff": "{{service}} with {{staff}}",
+        "confirmation": "Hi {{firstName}}, your booking at {{business}} is confirmed: {{what}} on {{when}}. To change or cancel: {{link}}. See you soon!",
+        "confirmationNoLink": "Hi {{firstName}}, your booking at {{business}} is confirmed: {{what}} on {{when}}. See you soon!",
+        "reminder": "Hi {{firstName}}, reminder of your booking at {{business}}: {{what}} on {{when}}. To change or cancel: {{link}}",
+        "reminderNoLink": "Hi {{firstName}}, reminder of your booking at {{business}}: {{what}} on {{when}}.",
+        "manageLink": "Hi {{firstName}}, here is your link to view, change or cancel your booking at {{business}}: {{link}}"
+      }
+    },
     "actions": {
       "approve": "Approve",
       "cancel": "Cancel",

@@ -18,6 +18,7 @@ import {
   staffHours,
 } from './setup.mjs';
 import { signup } from './signup.mjs';
+import { whatsappActions } from './whatsapp.mjs';
 
 export const STEPS = [
   { id: 1, name: 'Signup + email confirmation', critical: true, run: signup },
@@ -43,6 +44,7 @@ export const STEPS = [
   },
   { id: 3, name: 'Public booking (customer, mobile 375)', critical: true, run: publicBooking },
   { id: 4, name: 'Booking in DB + Calendar', critical: true, run: verifyBooking },
+  { id: '4b', name: 'WhatsApp click-to-send (UAE number, 3 options)', run: whatsappActions },
   { id: 5, name: 'Confirmation email', run: confirmationEmail },
   { id: 6, name: 'Manage link: reschedule + cancel + emails', run: manageLink },
   { id: 7, name: 'Invoice: completed visit, issue, cash payment', run: invoiceFlow },

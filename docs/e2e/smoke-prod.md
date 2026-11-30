@@ -14,6 +14,7 @@ Code: `scripts/e2e/smoke/` (Playwright + supabase-js). Reports: `qa-results/` (g
 | 2c | Polar products (needs `SMOKE_POLAR_TOKEN`) | Every product mapped in `billing_products` exists in the token's Polar org, is not archived and charges exactly the DB price (same `checkProductPrice` as the `billing` function). Read-only; skipped without the token. |
 | 3 | Public booking | Fresh mobile browser (375 px), no session: `/<slug>/book` → first free time tomorrow → details → Confirm. Copies the manage link. |
 | 4 | Booking in DB + Calendar | Row is `confirmed` / `online` at the chosen time; visible in the owner's Calendar day view. |
+| 4b | WhatsApp click-to-send | The test client gets `+971501234567`. Owner opens the drawer → "Send WhatsApp message" at 375 and 1440 (screenshots `step4b-whatsapp-*.png`), then each option: `window.open` is stubbed, so nothing is sent; the wa.me number, the exact text (branch time) and "Copy message" = opened text are checked, and the re-issued manage link must open the booking. That revokes step 3's link, so step 6 uses the new one. |
 | 5 | Confirmation email | Outbox row reaches `sent`; with `SMOKE_RESEND_READ_KEY`, Resend reports `delivered` (polls up to 3 min). |
 | 6 | Manage link | Reschedule to the next free time, wait for the `rescheduled` email, then cancel and check the `cancelled` email. |
 | 7 | Invoice | New appointment for yesterday 10:00 from the Calendar → Mark completed → Create invoice → Issue → Add payment (cash). Must be issued, £25.50, paid. |

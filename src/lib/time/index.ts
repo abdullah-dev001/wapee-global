@@ -11,7 +11,7 @@
  *
  * SKELETON: signatures only. Implement each helper in the task that first needs it.
  */
-import { fromZonedTime, toZonedTime } from 'date-fns-tz';
+import { formatInTimeZone, fromZonedTime, toZonedTime } from 'date-fns-tz';
 import * as Localization from 'expo-localization';
 
 /** ISO-8601 timestamp in UTC, e.g. "2026-10-01T09:30:00.000Z". */
@@ -251,6 +251,14 @@ export function formatDateTime(
     minute: '2-digit',
     timeZone: zone,
   }).format(new Date(instant));
+}
+
+/**
+ * Fixed English "Wed 3 Dec, 5:00 PM" in `zone`, for customer messages written in English
+ * (WhatsApp click-to-send). Not locale-aware on purpose: the message text around it is English.
+ */
+export function formatMessageDateTime(instant: UtcIso, zone: IanaTimeZone): string {
+  return formatInTimeZone(new Date(instant), zone, 'EEE d MMM, h:mm a');
 }
 
 /**

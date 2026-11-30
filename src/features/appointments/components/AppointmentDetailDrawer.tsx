@@ -27,6 +27,7 @@ import { showReviewLink } from '@/features/reviews/reviewLinkStore';
 
 import { AppointmentAnswersSection } from './AppointmentAnswersSection';
 import { AppointmentClientContact } from './AppointmentClientContact';
+import { AppointmentWhatsappAction } from './AppointmentWhatsappAction';
 import { DetailRow } from './DetailRow';
 import { RescheduleForm } from './RescheduleForm';
 import { CONFIRM_KEYS, toActionKey } from '../actionKeys';
@@ -186,6 +187,11 @@ export function AppointmentDetailDrawer({
 
             <DetailRow label={t('appointments.detail.client')} value={appointment.clientName} />
             <AppointmentClientContact clientId={appointment.clientId} onNavigate={onClose} />
+            <AppointmentWhatsappAction
+              key={appointment.id}
+              appointment={appointment}
+              timeZone={timeZone}
+            />
             <DetailRow label={t('appointments.detail.service')} value={appointment.serviceName} />
             {appointment.staffName ? (
               <DetailRow label={t('appointments.detail.staff')} value={appointment.staffName} />

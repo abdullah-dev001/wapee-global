@@ -242,8 +242,8 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px}
   <h1>Wapee Product Memory Guide</h1>
   <p>Founder ke liye ek jagah poori yaad-dasht: har feature, har add-on, har plan rule aur har workflow. Sab kuch <b>asal code</b> se check kiya gaya hai, purane planning docs se nahin. Jo cheez kaam nahin karti, wo saaf likhi hai.</p>
   <div class="badges">
-    <span class="badge lime">Last verified: 29 Nov 2026</span>
-    <span class="badge">Commit <span class="mono" style="background:transparent;color:#fff">53b50d9</span> + billing checkout-return, Polar plan dates, billing alerts (branch dev)</span>
+    <span class="badge lime">Last verified: 30 Nov 2026</span>
+    <span class="badge">Commit <span class="mono" style="background:transparent;color:#fff">719a313</span> + WhatsApp click-to-send in appointment drawer (branch dev)</span>
     <span class="badge">Prices dev database se, 11 Oct 2026</span>
   </div>
 </div>
@@ -483,6 +483,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px}
         <li><b>Cancel</b>: <code>appointments.cancel</code> (Staff ke paas nahin). Cancelled hamesha ke liye final.</li>
         <li><b>Reopen</b> (completed/no-show se confirmed): sirf Owner ya Manager, aur sirf jab invoice na bana ho.</li>
         <li>Drawer mein client ka phone/email (Call, WhatsApp, Email, Copy) agar <code>clients.view_contact</code> ho; messages ka status aur fail hone par "Try again".</li>
+        <li><b>Send WhatsApp message</b> (30 Nov 2026): 3 options — confirmation (sirf confirmed par), reminder, manage link (change/cancel). Har option apne WhatsApp mein wa.me link kholta hai (likha hua message ke saath) ya "Copy message". WhatsApp API nahin, business khud bhejta hai. Number: country code na ho to location ka code lagta hai aur shuru ka 0 hat jata hai (050… &rarr; 97150…). Phone na ho to options band ("Add a phone number to this client"). <code>clients.view_contact</code> na ho, ya appointment cancelled/completed/no-show ho, to button nazar nahin aata. Manage link sirf <code>appointments.edit</code> wale bana sakte hain (server check, audit). <b>Naya link purana link (email wala) band kar deta hai.</b> Link na ban sake to message bina link ke ja sakta hai.</li>
         <li><b>Booking form answers</b>: customer ne booking form ke sawalon ke jo jawab diye, wohi sawal ke us waqt ke label ke saath. Sensitive jawab sirf <code>clients.view_sensitive</code> walon ko (lock ke saath "Sensitive"); Staff sirf apni appointments ke.</li>
       </ul></dd>
     </dl></div></details>
@@ -722,7 +723,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px}
         <li>Approval mode par status "pending" (workflow F).</li>
         <li>Manage page: sirf first name, service, staff, local time. <b>Cancel</b> (default 24 ghante pehle tak) aur <b>Reschedule</b> (same staff, free slot). Fail par generic "link not valid".</li>
       </ol>
-      <div class="note">Cancel ke baad page "Cancelled" aur "time free ho gaya" dikhata hai (pehle "link not valid" aata tha). Limits: reschedule hamesha same staff se ("any staff" fallback nahin). Rescheduled / cancelled emails mein manage link nahin hota. Dashboard se manage link dobara bhejne ka button nahin.</div></div>
+      <div class="note">Cancel ke baad page "Cancelled" aur "time free ho gaya" dikhata hai (pehle "link not valid" aata tha). Limits: reschedule hamesha same staff se ("any staff" fallback nahin). Rescheduled / cancelled emails mein manage link nahin hota. Dashboard se manage link dobara bhejna: appointment drawer &gt; Send WhatsApp message &gt; Send manage link (30 Nov 2026).</div></div>
     </div></div></details>
 
     <details class="card"><summary><span class="ct">C. Solo business ka din<small>Owner hi staff hai</small></span><span class="chip live">Live</span></summary><div class="cb"><div class="flow-wrap">
@@ -988,8 +989,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px}
       <tr><td>Email delivery: verified Resend domain + custom SMTP abhi nahin</td><td><span class="chip partial">Partial</span></td><td><a href="#s6">J</a>, <a href="#s11">Go-live</a></td></tr>
       <tr><td>Bina email wale client ko koi confirmation/reminder nahin</td><td><span class="chip partial">Partial</span></td><td><a href="#s6">B, J</a></td></tr>
       <tr><td>Add-by-email: real inbox delivery sabit nahin (Resend domain); business switcher nahin</td><td><span class="chip partial">Partial</span></td><td><a href="#s6">O</a></td></tr>
-      <tr><td>Manage link dobara bhejne ka button</td><td><span class="chip missing">Missing</span></td><td><a href="#s6">B</a></td></tr>
-      <tr><td>Google review link ka setting screen</td><td><span class="chip missing">Missing</span></td><td><a href="#s4">Reviews</a></td></tr>
+            <tr><td>Google review link ka setting screen</td><td><span class="chip missing">Missing</span></td><td><a href="#s4">Reviews</a></td></tr>
       <tr><td>Service category banane ka screen</td><td><span class="chip missing">Missing</span></td><td><a href="#s4">Services</a></td></tr>
       <tr><td>Rooms capacity aur service linking</td><td><span class="chip partial">Partial</span></td><td><a href="#s4">Schedule</a></td></tr>
       <tr><td>Suspend ka Auth hook dashboard mein haath se on</td><td><span class="chip partial">Partial</span></td><td><a href="#s6">M</a></td></tr>
