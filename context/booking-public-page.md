@@ -163,7 +163,7 @@ top-level `phoneInput.*` group for `PhoneInput`.
   caused it.
 
 ## Changelog
-- 2026-12-01: Page title is the BUSINESS name (`BookingPageData.businessName`, from `get_booking_page.business_name`); the line under it is "<location> · <address>" (`bookingPublic.branch.nameAndAddress`). Older response (no `business_name`) falls back to the location name. Slot chips and the confirmation time use `formatClockTime(minute, i18n.language)` (12h in English, like the owner app). Smoke `firstFreeTime` accepts 12h labels (`to24h`).
+- 2026-12-01: Page title is the BUSINESS name (`BookingPageData.businessName`, from `get_booking_page.business_name`); the line under it is "<location> · <address>" (`bookingPublic.branch.nameAndAddress`). Older response (no `business_name`) falls back to the location name. Slot chips and the confirmation time use `formatClockTime(minute, i18n.language)` (12h in English, like the owner app). Smoke `firstFreeTime` accepts 12h labels (`to24h`); smoke calendar helpers accept the compact mobile heading (`compactDayLabel`).
 - 2026-11-30: Sales demos (demo-pages.md): `DemoFrame` banner on `/<slug>/book`; `demo_not_live` → "This is a demo" at the form step (no booking); `demo_expired` → `DemoExpiredPage`; `BookingPageData.demo`.
 
 - 2026-10-18: a server `email_required` now shows "Enter your email." under the email field (was silent: the error had no field id).
