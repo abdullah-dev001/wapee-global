@@ -145,6 +145,16 @@ export async function verifyBooking(ctx) {
   ctx.check('Appointment visible in the Calendar', true, `${booking.day} ${booking.time}`);
 }
 
+/** The Day view heading on narrow screens ("Mon, Dec 14", app locale `en`). */
+export function compactDayLabel(isoDate) {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'UTC',
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date(`${isoDate}T12:00:00Z`));
+}
+
 /** Calendar → Day view, stepping with "Next day" until the heading shows `isoDate`. */
 export async function openCalendarDay(page, isoDate) {
   const label = new Intl.DateTimeFormat('en-US', {
@@ -154,15 +164,19 @@ export async function openCalendarDay(page, isoDate) {
     day: 'numeric',
     year: 'numeric',
   }).format(new Date(`${isoDate}T12:00:00Z`));
+  const compact = compactDayLabel(isoDate);
   await page.getByRole('tab', { name: 'Day', exact: true }).click();
   for (let i = 0; i < 14; i += 1) {
-    if (
-      await page
-        .getByText(label, { exact: true })
-        .isVisible()
-        .catch(() => false)
-    )
-      return;
+    for (const text of [label, compact]) {
+      if (
+        await page
+          .getByText(text, { exact: true })
+          .first()
+          .isVisible()
+          .catch(() => false)
+      )
+        return;
+    }
     await press(page, 'Next day');
     await page.waitForTimeout(400);
   }

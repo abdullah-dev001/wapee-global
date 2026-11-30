@@ -4,7 +4,7 @@
  * records the full amount in cash. The invoice must end issued + paid for 25.50.
  */
 import { open, pick, press, waitForText } from '../browser.mjs';
-import { chooseDate, localDate } from './booking.mjs';
+import { chooseDate, compactDayLabel, localDate } from './booking.mjs';
 
 export async function invoiceFlow(ctx) {
   const { admin, biz } = ctx;
@@ -134,13 +134,16 @@ async function openCalendarDayBack(page, isoDate) {
   await open(page, page.url());
   await page.getByRole('tab', { name: 'Day', exact: true }).click();
   for (let i = 0; i < 7; i += 1) {
-    if (
-      await page
-        .getByText(label, { exact: true })
-        .isVisible()
-        .catch(() => false)
-    )
-      return;
+    for (const text of [label, compactDayLabel(isoDate)]) {
+      if (
+        await page
+          .getByText(text, { exact: true })
+          .first()
+          .isVisible()
+          .catch(() => false)
+      )
+        return;
+    }
     await press(page, 'Previous day');
     await page.waitForTimeout(400);
   }
