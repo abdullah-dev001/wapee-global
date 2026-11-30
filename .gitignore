@@ -62,3 +62,8 @@ docs/prod-test-data-wipe.sql
 
 # Smoke test reports and screenshots (scripts/e2e/smoke)
 qa-results/
+
+# Sales demos: prospect data stays local (only the template and fictional examples are committed)
+demos/*.json
+!demos/_template.json
+!demos/example-*.json

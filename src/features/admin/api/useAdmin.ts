@@ -41,6 +41,9 @@ export type AdminBusinessRow = {
   isActive: boolean;
   branchCount: number;
   staffCount: number;
+  /** A sales demo made by `npm run demo:create` (DEMO badge). */
+  isDemo: boolean;
+  demoExpiresAt: string | null;
 };
 
 export type AdminFilters = { plan: string | null; status: string | null };
@@ -181,6 +184,8 @@ function parseBusinessRow(v: unknown): AdminBusinessRow {
     isActive: r.is_active === true,
     branchCount: num(r.branch_count),
     staffCount: num(r.staff_count),
+    isDemo: r.is_demo === true,
+    demoExpiresAt: strOrNull(r.demo_expires_at),
   };
 }
 

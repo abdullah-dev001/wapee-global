@@ -20,7 +20,7 @@ export function usePublicWebsite(slug: string | undefined): UseQueryResult<Websi
     staleTime: staleTimes.static,
     retry: (failureCount, error) => {
       const code = (error as { code?: string }).code;
-      if (code === 'not_found' || code === 'bad_request') return false;
+      if (code === 'not_found' || code === 'bad_request' || code === 'demo_expired') return false;
       return failureCount < 2;
     },
     queryFn: async () => {

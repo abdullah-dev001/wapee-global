@@ -1,0 +1,33 @@
+{
+  "_help": "Copy to demos/<slug>.json and fill in. Fields starting with _ are ignored. See demos/README.md.",
+  "name": "Business Name",
+  "slug": "",
+  "category": "ladies_salon",
+  "city": "Dubai",
+  "country": "AE",
+  "timezone": "Asia/Dubai",
+  "currency": "AED",
+  "vat_rate": 5,
+  "address": "Shop 1, Example Street, Al Barsha, Dubai",
+  "google_maps_url": "",
+  "phone": "",
+  "whatsapp": "",
+  "instagram": "",
+  "logo": "",
+  "brand_color": "",
+  "hours": {
+    "mon": { "open": "10:00", "close": "22:00" },
+    "tue": { "open": "10:00", "close": "22:00" },
+    "wed": { "open": "10:00", "close": "22:00" },
+    "thu": { "open": "10:00", "close": "22:00" },
+    "fri": { "open": "14:00", "close": "22:00" },
+    "sat": { "open": "10:00", "close": "22:00" },
+    "sun": "closed"
+  },
+  "services": [
+    { "name": "Haircut", "category": "Hair", "duration_min": 45, "price": 80 },
+    { "name": "Blow dry", "category": "Hair", "duration_min": 30, "price": 60 }
+  ],
+  "staff": [],
+  "about": ""
+}

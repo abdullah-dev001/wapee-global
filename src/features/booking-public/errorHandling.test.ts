@@ -72,3 +72,12 @@ describe('actionFor', () => {
     expect(actionFor(code)).toEqual({ kind: 'not_allowed' });
   });
 });
+
+describe('actionFor — sales demos', () => {
+  it('a live demo answers the last step with the "not live" notice', () => {
+    expect(actionFor('demo_not_live')).toEqual({ kind: 'demo_not_live' });
+  });
+  it('an expired demo shows the expired page', () => {
+    expect(actionFor('demo_expired')).toEqual({ kind: 'demo_expired' });
+  });
+});

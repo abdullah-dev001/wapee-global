@@ -24,7 +24,7 @@ type FunctionName =
   | 'sign_form'
   | 'portal';
 
-type FailureBody = { ok: false; code?: string; field_id?: string };
+type FailureBody = { ok: false; code?: string; field_id?: string; business_name?: string };
 type SuccessBody<T> = { ok: true; data: T };
 
 /**
@@ -60,6 +60,7 @@ export async function callPublicFunction<T>(
       throw new PublicApiError(code, {
         fieldId: parsed?.field_id ?? null,
         retryAfterSeconds: retryAfterHeader ? Number(retryAfterHeader) : undefined,
+        businessName: parsed?.business_name ?? null,
       });
     }
     throw new PublicApiError('network_error');
@@ -95,6 +96,8 @@ const KNOWN_CODES: readonly PublicErrorCode[] = [
   'invalid_signature',
   'invalid_session',
   'needs_details',
+  'demo_expired',
+  'demo_not_live',
 ];
 
 function toKnownCode(code: string | undefined): PublicErrorCode {

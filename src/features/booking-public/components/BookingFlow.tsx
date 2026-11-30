@@ -9,7 +9,8 @@ import { useOverlayDismiss } from '@/components/ui/useOverlayDismiss';
 import { useWebStepHistory } from '@/hooks/useWebStepHistory';
 import { brand } from '@/config/brand';
 import { theme, useBreakpoint } from '@/lib/theme';
-import { Calendar as CalendarIcon } from 'lucide-react-native';
+import { Calendar as CalendarIcon, Info } from 'lucide-react-native';
+import { DemoExpiredPage } from '@/features/demo';
 
 import { useBookingPage, useCreateBooking } from '../api';
 import {
@@ -60,6 +61,8 @@ export function BookingFlow({ slug, initialBranch = null }: BookingFlowProps) {
     message: 'missing' | 'invalid';
   } | null>(null);
   const [isRateLimited, setIsRateLimited] = useState(false);
+  // A sales demo: the last step answers "not live yet" and nothing is created.
+  const [demoNotLive, setDemoNotLive] = useState(false);
   // Set by FormStep the moment any field is touched. The form's own values
   // live inside FormStep's react-hook-form instance and are lost if it
   // unmounts, so going back from a dirty form must confirm first rather than
@@ -81,6 +84,7 @@ export function BookingFlow({ slug, initialBranch = null }: BookingFlowProps) {
     // on-screen Back button and Android hardware back did nothing at all.
     setFlow((current) => resetFrom(current, prev));
     setFormDirty(false);
+    setDemoNotLive(false);
   }, [step, staffChoice]);
 
   const goBack = useCallback(() => {
@@ -194,6 +198,13 @@ export function BookingFlow({ slug, initialBranch = null }: BookingFlowProps) {
                 case 'retry_button':
                   toast.show({ message: t('bookingPublic.errors.generic'), tone: 'error' });
                   break;
+                case 'demo_not_live':
+                  setDemoNotLive(true);
+                  break;
+                case 'demo_expired':
+                  // Re-read the page: it answers demo_expired and shows the expired page.
+                  void page.refetch();
+                  break;
               }
             },
           },
@@ -201,7 +212,7 @@ export function BookingFlow({ slug, initialBranch = null }: BookingFlowProps) {
 
       submit(startToken);
     },
-    [ready, flow, startToken, slug, createBooking, toast, t],
+    [ready, flow, startToken, slug, createBooking, toast, t, page],
   );
 
   if (page.isPending) {
@@ -221,6 +232,9 @@ export function BookingFlow({ slug, initialBranch = null }: BookingFlowProps) {
 
   if (page.isError) {
     const code = page.error instanceof PublicApiError ? page.error.code : 'server_error';
+    if (code === 'demo_expired' && page.error instanceof PublicApiError) {
+      return <DemoExpiredPage businessName={page.error.businessName ?? slug} />;
+    }
     if (code === 'not_bookable') {
       return (
         <Screen>
@@ -353,7 +367,13 @@ export function BookingFlow({ slug, initialBranch = null }: BookingFlowProps) {
         ) : null}
 
         {step === 'form' ? (
-          isRateLimited ? (
+          demoNotLive ? (
+            <EmptyState
+              icon={Info}
+              title={t('demo.notLiveTitle')}
+              description={t('demo.notLiveBody')}
+            />
+          ) : isRateLimited ? (
             <EmptyState
               title={t('bookingPublic.errors.rateLimitedTitle')}
               description={t('bookingPublic.errors.rateLimitedBody')}

@@ -152,7 +152,10 @@ await browser.close().catch(() => {});
 if (snap) {
   try {
     snap.after = await snapshot(admin);
-    snap.diff = compareSnapshots(snap.before, snap.after);
+    // The demo step (8b) erases a second business: one more erasure_log row.
+    snap.diff = compareSnapshots(snap.before, snap.after, {
+      erasure_log: 1 + (manifest.data.demoDeleted ? 1 : 0),
+    });
     const cleanRow = results.find((x) => x.id === 9);
     if (cleanRow) {
       const unexpected = snap.diff.diffs.filter((d) => !d.expected);

@@ -40,3 +40,4 @@ Shared files:
 | Account | account.md | done | pre-launch | Change email / password, delete my account (+ public /delete-account page) |
 | Landing page | landing.md | done | pre-launch | Static marketing page at `/` (pre-rendered at build), live prices from `get_public_pricing()`, `/refund` (DRAFT) |
 | Offline screen | offline.md | done | pre-launch | Full-screen "No internet connection" + Retry over the whole app (web + native, public pages too) |
+| Demo pages (sales) | demo-pages.md | done | post-launch | `npm run demo:create/claim/delete/list`: prospect JSON → demo website + booking page (banner, booking blocked, noindex, 30-day expiry), claim with a fresh 14-day trial |

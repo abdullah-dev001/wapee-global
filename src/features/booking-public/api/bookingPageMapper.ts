@@ -1,3 +1,5 @@
+import { mapDemo } from '@/features/demo/demoLogic';
+
 import type { BookingPageData } from '../types';
 
 type RawBranch = {
@@ -46,6 +48,8 @@ export type RawBookingPage = {
     options: string[] | null;
     service_ids: string[];
   }[];
+  /** Live sales demo, or null / absent. */
+  demo?: unknown;
 };
 
 /**
@@ -66,7 +70,7 @@ export function mapBookingPage(raw: RawBookingPage): BookingPageData {
 
   const rawBranch = raw.branch;
   if (raw.needs_branch === true || !rawBranch) {
-    return { needsBranch: true, branches };
+    return { needsBranch: true, branches, demo: mapDemo(raw.demo) };
   }
 
   return {
@@ -112,5 +116,6 @@ export function mapBookingPage(raw: RawBookingPage): BookingPageData {
       appliesToAllServices: f.applies_to_all_services,
       serviceIds: f.service_ids,
     })),
+    demo: mapDemo(raw.demo),
   };
 }

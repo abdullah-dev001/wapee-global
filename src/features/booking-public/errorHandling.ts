@@ -24,7 +24,11 @@ export type ErrorAction =
   /** The manage link is unknown, expired, revoked or replayed — ALWAYS this generic page, no hints. */
   | { kind: 'invalid_link' }
   /** Cancel/reschedule window has passed, or the booking is already finished with. */
-  | { kind: 'not_allowed' };
+  | { kind: 'not_allowed' }
+  /** A live sales demo: show "This is a demo — online bookings are not live yet." */
+  | { kind: 'demo_not_live' }
+  /** The sales demo has expired: show the "demo expired" page. */
+  | { kind: 'demo_expired' };
 
 /** Marks a server error on the built-in email field (not a custom question). */
 export const EMAIL_FIELD_ID = '__email';
@@ -67,5 +71,9 @@ export function actionFor(
     case 'cancel_window_passed':
     case 'not_cancellable':
       return { kind: 'not_allowed' };
+    case 'demo_not_live':
+      return { kind: 'demo_not_live' };
+    case 'demo_expired':
+      return { kind: 'demo_expired' };
   }
 }

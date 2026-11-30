@@ -229,7 +229,8 @@ GestureHandlerRootView → SafeAreaProvider → KeyboardProvider → I18nextProv
 
 ## Scripts
 
-start, web, ios (`expo run:ios`), android (`expo run:android`), lint (0 warnings), typecheck, **test** (`vitest run`), **test:watch**, format, format:check, build:web, manifest.
+start, web, ios (`expo run:ios`), android (`expo run:android`), lint (0 warnings), typecheck, **test** (`vitest run`), **test:watch**, format, format:check, build:web, manifest, backup:prod (`scripts/backup-prod.mjs`, needs `PROD_DB_URL` in `~/.wapee-e2e/prod.env`), demo:create / demo:claim / demo:delete / demo:list (demo-pages.md).
+Vitest also runs `scripts/**/*.test.mjs` (node scripts' pure logic, e.g. `scripts/demo/demoFile.test.mjs`).
 Unit tests live beside the code as `*.test.ts` and cover pure logic only (no RN renderer); tests that read repo files use `src/test/nodeFs.ts` (`loadNodeFs`, `listFiles`: no @types/node here); `vitest.config.mts` stubs `lucide-react-native` so `config/navigation.ts` can be imported in Node.
 `build:web` runs `generate-web-manifest` + `strip-dev-routes` first, then restores the dev routes and runs `scripts/build-landing.mjs` (static landing `/`, `/refund`, robots/sitemap; Expo's index.html moves to `/_app/shell`), so `/_gallery` never ships (Metro does not tree-shake a `__DEV__` branch, so the route file must be absent at build time).
 
@@ -245,6 +246,7 @@ Unit tests live beside the code as `*.test.ts` and cover pure logic only (no RN 
 - Adding a native module (as expo-screen-orientation did) means the dev build must be rebuilt with `npm run ios` / `npm run android`.
 
 ## Changelog
+- 2026-11-30: `src/config/demo.ts` (founder WhatsApp number), `src/features/demo` (DemoBanner / DemoFrame / DemoExpiredPage, reuses `whatsappSendUrl` and `ConsumedInsetsProvider`); vitest includes `scripts/**/*.test.mjs`; demo:* scripts (demo-pages.md).
 - 2026-11-28: B-003 — `lib/money` uses ISO 4217 minor units; `parseMajorAmount`, `displayFractionDigits`; `MoneyInput` decimals message (see services.md).
 - 2026-10-24: Header shows the signed-in user's real identity (initials avatar, name, role label, business/branch replacing the hard-coded "Wapee" text — product name stays only in the sidebar logo) instead of a placeholder "W". New `AccountMenu` (avatar, name, role, business/branch, email, sign out), opened from `Header` on tablet/desktop and from a row at the top of the mobile More screen. `Avatar` takes an optional `email` fallback; its pure `initialsOf()` moved to `initials.ts` so it has a unit test (`initials.test.ts`) without pulling in `react-native` (vitest cannot transform RN's Flow syntax). See [roles.md](roles.md) for the new `my_role_labels()` RPC / `useMyRoleLabel()`.
 - 2026-10-10: Edge Functions type-check: `cd supabase/functions && DENO_NO_PACKAGE_JSON=1 deno check --node-modules-dir=none */index.ts` (Deno via Homebrew; without those flags Deno resolves `npm:` from the app's node_modules and fails). `get_slots` rows typed (`PublicSlot`). First Vercel preview steps: `docs/vercel-setup.md`.

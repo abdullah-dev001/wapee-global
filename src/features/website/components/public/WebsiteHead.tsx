@@ -24,6 +24,8 @@ export function WebsiteHead({ model }: { model: WebsiteModel }) {
       {description ? <meta property="og:description" content={description} /> : null}
       <meta property="og:type" content="website" />
       {canonicalUrl ? <link rel="canonical" href={canonicalUrl} /> : null}
+      {/* A sales demo is not the business's real site: never indexed. */}
+      {model.demo ? <meta name="robots" content="noindex, nofollow" /> : null}
       {canonicalUrl ? <meta property="og:url" content={canonicalUrl} /> : null}
       {model.theme.logoUrl ? <meta property="og:image" content={model.theme.logoUrl} /> : null}
       {model.jsonLd ? <script type="application/ld+json">{safeJsonLd(model.jsonLd)}</script> : null}

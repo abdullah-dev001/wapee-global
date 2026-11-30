@@ -11,7 +11,8 @@
  *           { ok: false, code: 'not_found' | 'rate_limited' | 'bad_request' | 'server_error' }
  *
  * Unknown slug, deleted, inactive, no website and UNPUBLISHED all return the
- * identical `not_found`.
+ * identical `not_found`. A demo business (`demo:create`) adds `demo: { business_name, expires_at }`
+ * (banner + noindex on the page); an EXPIRED demo returns `demo_expired` with the business name.
  */
 
 import { z } from 'npm:zod@3';
@@ -20,6 +21,7 @@ import { jsonError, jsonOk, logUnexpected } from '../_shared/response.ts';
 import { serviceClient } from '../_shared/supabase.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
 import { siteUrl } from '../_shared/site.ts';
+import { loadDemo, publicDemo } from '../_shared/demo.ts';
 
 const RequestSchema = z
   .object({
@@ -147,6 +149,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (!parsed.success) return jsonError(req, 'bad_request');
     slug = parsed.data.slug;
 
+    const demo = await loadDemo(db, slug);
+    if (demo?.expired) return jsonError(req, 'demo_expired', { businessName: demo.businessName });
+
     const { data, error } = await db.rpc('get_website_public', { p_slug: slug });
     if (error) throw error;
     if (!data) return jsonError(req, 'not_found');
@@ -197,6 +202,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       sections: ((Array.isArray(w.sections) ? w.sections : []) as Json[]).map(mapSection),
       booking: { bookable: booking.bookable === true, show_prices: booking.show_prices === true },
       json_ld: jsonLd,
+      demo: publicDemo(demo),
     });
   } catch (err) {
     logUnexpected('get_website', slug, err);

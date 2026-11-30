@@ -34,7 +34,8 @@ export function useBookingPage(
       // A 'not_bookable' slug will never succeed by retrying; a transient
       // network/server error might.
       const code = (error as { code?: string }).code;
-      if (code === 'not_bookable' || code === 'bad_request') return false;
+      if (code === 'not_bookable' || code === 'bad_request' || code === 'demo_expired')
+        return false;
       return failureCount < 2;
     },
     queryFn: async () => {

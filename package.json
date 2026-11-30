@@ -79,7 +79,12 @@
     "smoke:public": "node scripts/smoke-public.mjs",
     "check:migrations": "bash scripts/check-migrations.sh",
     "guide:check": "node scripts/check-guide.mjs",
-    "smoke:prod": "node scripts/e2e/smoke/run.mjs"
+    "smoke:prod": "node scripts/e2e/smoke/run.mjs",
+    "backup:prod": "node scripts/backup-prod.mjs",
+    "demo:create": "node scripts/demo/demo.mjs create",
+    "demo:claim": "node scripts/demo/demo.mjs claim",
+    "demo:delete": "node scripts/demo/demo.mjs delete",
+    "demo:list": "node scripts/demo/demo.mjs list"
   },
   "private": true,
   "engines": {

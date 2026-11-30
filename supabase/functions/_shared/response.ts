@@ -68,6 +68,11 @@ export type PublicErrorCode =
   // --- the client portal ---
   | 'invalid_session'
   | 'needs_details'
+  // --- demo businesses (sales demos) ---
+  // The demo page passed its expiry date; the page shows "this demo has expired".
+  | 'demo_expired'
+  // A live demo: the flow works but no booking is ever created.
+  | 'demo_not_live'
   // something broke on our side
   | 'server_error';
 
@@ -97,6 +102,7 @@ const CODE_MAP: Record<string, PublicErrorCode> = {
   invalid_answer: 'invalid_answer',
   unknown_field: 'invalid_answer',
   too_many_answers: 'bad_request',
+  demo_business: 'demo_not_live',
 };
 
 export function toPublicCode(rpcCode: string | null | undefined): PublicErrorCode {
@@ -137,6 +143,12 @@ function statusFor(code: PublicErrorCode): number {
       // 409: the request was well formed, but the booking's state or the
       // business's rules do not allow it.
       return 409;
+    case 'demo_not_live':
+      // 409: well formed, but this business does not take real bookings.
+      return 409;
+    case 'demo_expired':
+      // 410 Gone: the demo page existed and has ended.
+      return 410;
     case 'slot_unavailable':
       // 409: the request was well-formed but the world moved. The page should
       // refresh the slots and let the customer pick again.
@@ -158,10 +170,14 @@ export function jsonOk(req: Request, data: unknown, status = 200): Response {
 export function jsonError(
   req: Request,
   code: PublicErrorCode,
-  extra?: { fieldId?: string | null; retryAfterSeconds?: number },
+  extra?: { fieldId?: string | null; retryAfterSeconds?: number; businessName?: string | null },
 ): Response {
   const body: Record<string, unknown> = { ok: false, code };
   if (extra?.fieldId) body.field_id = extra.fieldId;
+  // Only for demo codes: the expired page names the business in its WhatsApp text.
+  if (extra?.businessName && (code === 'demo_expired' || code === 'demo_not_live')) {
+    body.business_name = extra.businessName;
+  }
 
   const headers: Record<string, string> = {
     ...corsHeaders(req.headers.get('origin')),

@@ -163,6 +163,7 @@ top-level `phoneInput.*` group for `PhoneInput`.
   caused it.
 
 ## Changelog
+- 2026-11-30: Sales demos (demo-pages.md): `DemoFrame` banner on `/<slug>/book`; `demo_not_live` → "This is a demo" at the form step (no booking); `demo_expired` → `DemoExpiredPage`; `BookingPageData.demo`.
 
 - 2026-10-18: a server `email_required` now shows "Enter your email." under the email field (was silent: the error had no field id).
 
