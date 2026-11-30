@@ -26,9 +26,12 @@ export async function newPage(browser, { mobile = false, timezoneId = 'Europe/Lo
   return page;
 }
 
+/** Page-load limit; raise it on a slow connection with SMOKE_NAV_TIMEOUT_MS (default 45 s). */
+const NAV_TIMEOUT_MS = Number(process.env.SMOKE_NAV_TIMEOUT_MS) || 45000;
+
 /** Load a route and wait until the app has hydrated (typing before hydration gets wiped). */
 export async function open(page, url) {
-  await page.goto(url, { waitUntil: 'networkidle', timeout: 45000 });
+  await page.goto(url, { waitUntil: 'networkidle', timeout: NAV_TIMEOUT_MS });
 }
 
 /** Type into the text field whose label is `label`. */

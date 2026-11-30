@@ -1,7 +1,8 @@
 /**
  * demo:claim, demo:delete, demo:list. Every write goes through the app's own paths:
- *   claim  : the demo owner adds the real owner as Owner (add_member_by_email -> the normal
- *            "you were added" email), the real owner's account joins (claim_pending_memberships),
+ *   claim  : the demo owner adds the real owner as Owner (add_member_by_email; its "you were
+ *            added" email is skipped as stale once the membership is active), the real owner's
+ *            account joins (claim_pending_memberships),
  *            `demo_claim` clears the flag and starts a normal 14-day trial, the normal password-reset
  *            email goes out, and the demo owner deletes their own account (`account` function).
  *   delete : the demo owner erases the business (`gdpr` erase_business) and deletes the account.
@@ -82,7 +83,7 @@ export async function claimDemo(args) {
     note: 'claimed-owner (no password stored)',
   });
 
-  // 2. Added as Owner by the demo owner (normal path + the normal "you were added" email).
+  // 2. Added as Owner by the demo owner (normal path).
   const owners = must(
     'owner role',
     await demoOwner.client.from('roles').select('id').is('business_id', null).eq('key', 'owner'),
