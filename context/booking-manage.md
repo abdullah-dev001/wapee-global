@@ -136,6 +136,8 @@ confirm dialogs, error copy). Reuses `bookingPublic.form.*` and
 
 ## Changelog
 
+- 2026-12-01: The booking time on the manage page uses `formatClockTime` (locale style, 12h in English), same as the booking page.
+
 - 2026-10-18: F23: a guest cancel now also gives back a package session used for that appointment (see packages-sessions.md).
 
 - 2026-10-18: F26 fix (QA run): browser / Android Chrome Back from the Reschedule step returns to the booking view instead of leaving the page (`useWebStepHistory`).

@@ -5,6 +5,7 @@ import {
   blockDetailForHeight,
   blockHeightPx,
   gridHeightPx,
+  gridHoursForDay,
   HOUR_HEIGHT_PX,
   hourLabelOffsets,
   MIN_BLOCK_HEIGHT_PX,
@@ -135,5 +136,36 @@ describe('minuteOfDayFromTime in the business zone', () => {
   });
   it('does not depend on the browser zone and never returns 24:00', () => {
     expect(minuteOfDayFromTime('2026-10-12T04:00:00Z', 'America/New_York')).toBe(0);
+  });
+});
+
+describe('gridHoursForDay', () => {
+  it('follows opening hours (earliest open to latest close)', () => {
+    expect(
+      gridHoursForDay([
+        { startMinute: 10 * 60, endMinute: 14 * 60 },
+        { startMinute: 15 * 60, endMinute: 23 * 60 },
+      ]),
+    ).toEqual({ startHour: 10, endHour: 23 });
+  });
+  it('rounds a half-hour close up and runs to midnight', () => {
+    expect(gridHoursForDay([{ startMinute: 9 * 60 + 30, endMinute: 24 * 60 }])).toEqual({
+      startHour: 9,
+      endHour: 24,
+    });
+  });
+  it('widens for a booking outside the hours, incl. one that ends after midnight', () => {
+    const hours = [{ startMinute: 10 * 60, endMinute: 21 * 60 }];
+    expect(gridHoursForDay(hours, [{ startMinute: 22 * 60, endMinute: 22 * 60 + 45 }])).toEqual({
+      startHour: 10,
+      endHour: 23,
+    });
+    expect(gridHoursForDay(hours, [{ startMinute: 23 * 60 + 30, endMinute: 30 }])).toEqual({
+      startHour: 10,
+      endHour: 24,
+    });
+  });
+  it('falls back to the default with no hours and no bookings', () => {
+    expect(gridHoursForDay([])).toEqual(DEFAULT_GRID_HOURS);
   });
 });

@@ -301,12 +301,22 @@ export function BookingFlow({ slug, initialBranch = null }: BookingFlowProps) {
 
   return (
     <Screen>
-      <PageContainer title={data.branch.name} maxWidth={isDesktop ? DESKTOP_MAX_WIDTH : undefined}>
-        {data.branches.length > 1 || data.branch.address ? (
+      <PageContainer
+        title={data.businessName ?? data.branch.name}
+        maxWidth={isDesktop ? DESKTOP_MAX_WIDTH : undefined}
+      >
+        {data.businessName || data.branches.length > 1 || data.branch.address ? (
           <View style={styles.locationRow}>
-            {data.branch.address ? (
+            {data.businessName || data.branch.address ? (
               <Text variant="helper" color="textSecondary" style={styles.stepTitle}>
-                {data.branch.address}
+                {data.businessName && data.branch.address
+                  ? t('bookingPublic.branch.nameAndAddress', {
+                      name: data.branch.name,
+                      address: data.branch.address,
+                    })
+                  : data.businessName
+                    ? data.branch.name
+                    : data.branch.address}
               </Text>
             ) : (
               <View style={styles.stepTitle} />

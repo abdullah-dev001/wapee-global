@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Badge, Button, Card, Dialog, Text, useToast } from '@/components/ui';
 import { formatMoney, money } from '@/lib/money';
-import { formatMinuteOfDay } from '@/lib/time';
+import { formatClockTime } from '@/lib/time';
 import { theme } from '@/lib/theme';
 
 import { useCancelBooking } from '../api';
@@ -98,7 +98,7 @@ export function ManageView({ token, booking, onReschedule, onCancelled }: Manage
         ) : null}
         <Row
           label={t('bookingPublic.form.time')}
-          value={`${dateLabel} · ${formatMinuteOfDay(booking.localMinute)}`}
+          value={`${dateLabel} · ${formatClockTime(booking.localMinute, i18n.language)}`}
         />
         <Text variant="helper" color="textSecondary" style={styles.timezoneNote}>
           {t('bookingPublic.timezoneNote', { timezone: booking.timezone })}

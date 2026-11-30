@@ -158,8 +158,17 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     const showStaff = branch.settings.staffChoice !== 'hidden';
 
+    // The page title is the business name; the location is the line under it.
+    const { data: biz, error: bizErr } = await db
+      .from('businesses')
+      .select('name')
+      .eq('id', businessId)
+      .maybeSingle();
+    if (bizErr) throw bizErr;
+
     return jsonOk(req, {
       needs_branch: false,
+      business_name: biz?.name ?? null,
       branches: publicBranches,
       branch: {
         id: branch.branchId,

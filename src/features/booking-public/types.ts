@@ -101,6 +101,8 @@ export type BookingPageChoose = {
 
 export type BookingPageReady = {
   needsBranch: false;
+  /** The page title; null on an older deployment (the location name is used instead). */
+  businessName: string | null;
   /** Every bookable location, so the page can offer "change location" when there are two or more. */
   branches: PublicBranch[];
   branch: {
