@@ -46,4 +46,4 @@ Try anything on `--env=dev` first. Example: `npm run demo:create -- --file demos
 
 ## Claim (they said yes)
 
-`demo:claim` creates their account, adds them as Owner (they get the normal "you were added" email and a "set your password" email), starts a normal **14-day trial from today**, keeps services / staff / hours / website, and deletes the demo owner. If the email already has a Wapee account, claim stops and changes nothing.
+`demo:claim` creates their account, adds them as Owner, sends the normal "reset your password" email (that is how they set their password; tell them on WhatsApp to look for it), starts a normal **14-day trial from today**, keeps services / staff / hours / website, and deletes the demo owner. If the email already has a Wapee account, claim stops and changes nothing.

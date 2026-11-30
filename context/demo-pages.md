@@ -9,7 +9,7 @@ The founder turns a prospect's public info (`demos/<slug>.json`) into a real bus
 - Public booking refused server-side: `create_booking` is a thin wrapper that returns `{ok:false, code:'demo_business'}` before any write, then calls `create_booking_core` (the unchanged engine, executable only via the wrapper). `portal_create_booking` goes through it too. The `create_booking` Edge Function checks first (`demo_not_live`, 409, nothing counted or written).
 - No trial lock while live: `demo_mark` keeps the subscription's `trial_ends_at` = `demo_expires_at` (`business_is_active()` unchanged). After expiry the business is inactive and `get_website` / `get_booking_page` / `create_booking` answer `demo_expired` (410, with `business_name`) → "This demo page has expired" + WhatsApp link.
 - `demo_mark` refuses: expiry in the past or > 366 days, a business that is not `trialing` or has a plan, and a non-demo business that already has appointments.
-- Claim: only a NEW account (existing email → stop, nothing changed). Order: create confirmed user (random password, not stored) → demo owner `add_member_by_email` (Owner role; normal `member_added` email) → new user `claim_pending_memberships` → `demo_claim` (flags cleared, `trialing`, no plan, trial = now + 14 days, `default_business_id`, audit `demo.claimed`) → `resetPasswordForEmail` (normal reset email) → demo owner deletes their account via the `account` function.
+- Claim: only a NEW account (existing email → stop, nothing changed). Order: create confirmed user (random password, not stored) → demo owner `add_member_by_email` (Owner role) → new user `claim_pending_memberships` (the queued `member_added` email is then skipped by the outbox as `stale`, because the membership is already active — verified on prod) → `demo_claim` (flags cleared, `trialing`, no plan, trial = now + 14 days, `default_business_id`, audit `demo.claimed`) → `resetPasswordForEmail` (normal reset email) → demo owner deletes their account via the `account` function.
 - Delete: only `is_demo` businesses; demo owner erases via `gdpr` erase_business (works when expired) and deletes the account.
 - Demo owner: `wapeeglobal+demo-<slug>@gmail.com`, created confirmed via Auth admin (no email); each command gives it a fresh password, logged ONLY to `~/.wapee-e2e/demos.log` (mode 600). Demo slugs max 47 chars (email local part ≤ 64).
 - Create is idempotent per slug: refuses an existing slug unless `--force`, which re-applies the file to the SAME demo (services/staff matched by name; removed ones deleted/archived the app's way). Never touches a non-demo slug.
@@ -47,6 +47,7 @@ None in the app: everything privileged is service-role (script). Super admin lis
 `common` → `demo.*`, `admin.businesses.demo`.
 
 ## Known limits / TODO
+- Claim sends only the password-reset email (no "you were added" email: skipped as stale). The founder should tell the owner to look for it.
 - Claim needs a NEW email; an existing Wapee account is refused (hand over manually via add-member if ever needed).
 - On DEV the reset email can hit the built-in mailer rate limit (warning printed); prod uses Resend.
 - Banner/expired copy is English only (like the rest of the public pages).
