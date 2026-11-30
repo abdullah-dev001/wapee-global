@@ -149,6 +149,7 @@ function BusinessRow({ row }: { row: AdminBusinessRow }) {
             {`${row.slug} · ${planLabel} · ${t('admin.businesses.staffCount', { count: row.staffCount })} · ${t('admin.businesses.branchCount', { count: row.branchCount })}`}
           </Text>
         </View>
+        {row.isDemo ? <Badge tone="info">{t('admin.businesses.demo')}</Badge> : null}
         <Badge tone={STATUS_TONE[row.status] ?? 'neutral'}>
           {statusKey(row.status) ? t(statusKey(row.status) ?? 'plans.status.trialing') : row.status}
         </Badge>

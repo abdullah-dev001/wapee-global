@@ -1,0 +1,32 @@
+{
+  "_help": "Fictional example business for testing the demo commands. Not a real shop.",
+  "name": "Test Fade Barbers Demo",
+  "slug": "test-fade-barbers-demo",
+  "category": "barbershop",
+  "city": "Dubai",
+  "country": "AE",
+  "timezone": "Asia/Dubai",
+  "currency": "AED",
+  "vat_rate": 5,
+  "address": "Shop 0, Example Road, Dubai (fictional)",
+  "brand_color": "#1f3a5f",
+  "hours": {
+    "mon": { "open": "10:00", "close": "23:00" },
+    "tue": { "open": "10:00", "close": "23:00" },
+    "wed": { "open": "10:00", "close": "23:00" },
+    "thu": { "open": "10:00", "close": "23:00" },
+    "fri": { "open": "10:00", "close": "23:00" },
+    "sat": { "open": "10:00", "close": "23:00" },
+    "sun": { "open": "10:00", "close": "23:00" }
+  },
+  "services": [
+    { "name": "Haircut", "category": "Hair", "duration_min": 30, "price": 50 },
+    { "name": "Skin fade", "category": "Hair", "duration_min": 45, "price": 70 },
+    { "name": "Beard trim", "category": "Beard", "duration_min": 20, "price": 35 },
+    { "name": "Haircut and beard", "category": "Hair", "duration_min": 60, "price": 95 },
+    { "name": "Kids haircut", "category": "Hair", "duration_min": 30, "price": 40 },
+    { "name": "Hot towel shave", "category": "Beard", "duration_min": 30, "price": 55.5 }
+  ],
+  "staff": [{ "name": "Barber 1" }, { "name": "Barber 2" }, { "name": "Barber 3" }],
+  "about": ""
+}

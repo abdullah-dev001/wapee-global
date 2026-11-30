@@ -1,3 +1,5 @@
+import type { PublicDemo } from '@/features/demo/types';
+
 /**
  * The shapes the public booking components render.
  *
@@ -93,6 +95,8 @@ export type BookingPageData = BookingPageReady | BookingPageChoose;
 export type BookingPageChoose = {
   needsBranch: true;
   branches: PublicBranch[];
+  /** Set when this is a live sales demo (banner; no booking is ever made). */
+  demo?: PublicDemo | null;
 };
 
 export type BookingPageReady = {
@@ -114,6 +118,8 @@ export type BookingPageReady = {
   /** Which staff perform which service, for filtering step 2. */
   serviceStaff: { serviceId: string; staffId: string }[];
   fields: PublicFormFieldSnapshot[];
+  /** Set when this is a live sales demo (banner; no booking is ever made). */
+  demo?: PublicDemo | null;
 };
 
 /** A form field as the published snapshot describes it, with service scoping. */
@@ -151,22 +157,30 @@ export type PublicErrorCode =
   | 'invalid_signature'
   // --- the client portal ---
   | 'invalid_session'
-  | 'needs_details';
+  | 'needs_details'
+  // --- sales demos ---
+  /** The demo page has expired: show the "demo expired" page (with `businessName`). */
+  | 'demo_expired'
+  /** A live demo: the flow works but no booking is ever made. */
+  | 'demo_not_live';
 
 export class PublicApiError extends Error {
   code: PublicErrorCode;
   fieldId?: string | null;
   retryAfterSeconds?: number;
+  /** Only on `demo_expired` / `demo_not_live`: the demo's business name. */
+  businessName?: string | null;
 
   constructor(
     code: PublicErrorCode,
-    opts?: { fieldId?: string | null; retryAfterSeconds?: number },
+    opts?: { fieldId?: string | null; retryAfterSeconds?: number; businessName?: string | null },
   ) {
     super(code);
     this.name = 'PublicApiError';
     this.code = code;
     this.fieldId = opts?.fieldId ?? null;
     this.retryAfterSeconds = opts?.retryAfterSeconds;
+    this.businessName = opts?.businessName ?? null;
   }
 }
 

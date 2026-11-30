@@ -19,3 +19,30 @@ describe('jsonError', () => {
     expect(await res.json()).toEqual({ ok: false, code: 'email_required' });
   });
 });
+
+describe('demo codes', () => {
+  it('maps the RPC demo_business to the public demo_not_live (409)', async () => {
+    expect(toPublicCode('demo_business')).toBe('demo_not_live');
+    const res = jsonError(new Request('https://example.test/'), 'demo_not_live');
+    expect(res.status).toBe(409);
+  });
+
+  it('returns demo_expired as 410 with the business name', async () => {
+    const res = jsonError(new Request('https://example.test/'), 'demo_expired', {
+      businessName: 'Test Fade Barbers Demo',
+    });
+    expect(res.status).toBe(410);
+    expect(await res.json()).toEqual({
+      ok: false,
+      code: 'demo_expired',
+      business_name: 'Test Fade Barbers Demo',
+    });
+  });
+
+  it('never adds a business name to other codes', async () => {
+    const res = jsonError(new Request('https://example.test/'), 'not_found', {
+      businessName: 'Secret',
+    });
+    expect(await res.json()).toEqual({ ok: false, code: 'not_found' });
+  });
+});

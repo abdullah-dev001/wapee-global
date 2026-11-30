@@ -5,7 +5,10 @@ import { useTranslation } from 'react-i18next';
 
 import { PageContainer, Screen } from '@/components/layout';
 import { ErrorState, Skeleton } from '@/components/ui';
+import { DemoExpiredPage, DemoFrame } from '@/features/demo';
 import { theme } from '@/lib/theme';
+
+import { PublicApiError } from '@/features/booking-public/types';
 
 import { usePublicWebsite } from '../../api/usePublicWebsite';
 import { WEBSITE_MAX_WIDTH } from './SectionShell';
@@ -26,6 +29,10 @@ export function PublicWebsitePage({ slug }: { slug: string }) {
   if (site.isError) {
     const code = (site.error as { code?: string }).code;
     if (code === 'not_found' || code === 'bad_request') return <WebsiteNotFound />;
+    if (code === 'demo_expired') {
+      const name = site.error instanceof PublicApiError ? site.error.businessName : null;
+      return <DemoExpiredPage businessName={name ?? slug} />;
+    }
     return (
       <Screen>
         <PageContainer fill>
@@ -43,10 +50,13 @@ export function PublicWebsitePage({ slug }: { slug: string }) {
   return (
     // Default edges (top and bottom): this page is not inside the tab bar, so the
     // bottom safe area is ours to pad.
-    <Screen>
-      <WebsiteHead model={site.data} />
-      <WebsiteView model={site.data} onBook={onBook} />
-    </Screen>
+    // A sales demo gets the WhatsApp banner on top (it takes the top inset).
+    <DemoFrame demo={site.data.demo}>
+      <Screen>
+        <WebsiteHead model={site.data} />
+        <WebsiteView model={site.data} onBook={onBook} />
+      </Screen>
+    </DemoFrame>
   );
 }
 

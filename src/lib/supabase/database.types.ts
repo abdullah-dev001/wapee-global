@@ -1083,8 +1083,10 @@ export type Database = {
           default_currency: string | null
           default_timezone: string | null
           deleted_at: string | null
+          demo_expires_at: string | null
           id: string
           industry: string | null
+          is_demo: boolean
           language: string
           name: string
           plan: Database["public"]["Enums"]["business_plan"] | null
@@ -1103,8 +1105,10 @@ export type Database = {
           default_currency?: string | null
           default_timezone?: string | null
           deleted_at?: string | null
+          demo_expires_at?: string | null
           id?: string
           industry?: string | null
+          is_demo?: boolean
           language?: string
           name: string
           plan?: Database["public"]["Enums"]["business_plan"] | null
@@ -1123,8 +1127,10 @@ export type Database = {
           default_currency?: string | null
           default_timezone?: string | null
           deleted_at?: string | null
+          demo_expires_at?: string | null
           id?: string
           industry?: string | null
+          is_demo?: boolean
           language?: string
           name?: string
           plan?: Database["public"]["Enums"]["business_plan"] | null
@@ -5928,6 +5934,21 @@ export type Database = {
         }
         Returns: Json
       }
+      create_booking_core: {
+        Args: {
+          p_answers?: Json
+          p_branch_id: string
+          p_client_email?: string
+          p_client_name: string
+          p_client_notes?: string
+          p_client_phone: string
+          p_manage_token?: string
+          p_service_id: string
+          p_staff_id: string
+          p_starts_at: string
+        }
+        Returns: Json
+      }
       create_branch: {
         Args: {
           p_address?: string
@@ -6033,6 +6054,14 @@ export type Database = {
       delete_package: { Args: { p_package_id: string }; Returns: Json }
       delete_product: { Args: { p_product_id: string }; Returns: Json }
       delete_report_schedule: { Args: { p_schedule_id: string }; Returns: Json }
+      demo_claim: {
+        Args: { p_business_id: string; p_new_owner: string }
+        Returns: Json
+      }
+      demo_mark: {
+        Args: { p_business_id: string; p_expires_at: string }
+        Returns: Json
+      }
       discard_invoice_draft: { Args: { p_invoice_id: string }; Returns: Json }
       dismiss_setup_checklist: {
         Args: { p_business_id: string }
@@ -6174,6 +6203,7 @@ export type Database = {
         }
         Returns: Json
       }
+      get_demo_public: { Args: { p_slug: string }; Returns: Json }
       get_form_request: { Args: { p_token: string }; Returns: Json }
       get_free_slots: {
         Args: {

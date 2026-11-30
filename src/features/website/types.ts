@@ -1,3 +1,5 @@
+import type { PublicDemo } from '@/features/demo/types';
+
 /**
  * The view model the website section components render. Presentational only:
  * the SAME components serve the public page (fed from `get_website`) and the
@@ -88,4 +90,6 @@ export type WebsiteModel = {
   /** Whether Book buttons are shown (booking settings), and whether prices are. */
   bookable: boolean;
   jsonLd: Record<string, unknown> | null;
+  /** Live sales demo (banner + noindex), or null/absent. */
+  demo?: PublicDemo | null;
 };

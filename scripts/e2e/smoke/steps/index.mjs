@@ -3,6 +3,7 @@
  * `skip(ctx)` returns a reason to skip, or null. Step 10 (the report) is written by run.mjs.
  */
 import { cleanup } from '../cleanup.mjs';
+import { demoPage } from './demo.mjs';
 import { adminSkip, superAdmin } from './admin.mjs';
 import { publicBooking, verifyBooking } from './booking.mjs';
 import { confirmationEmail } from './email.mjs';
@@ -49,6 +50,11 @@ export const STEPS = [
   { id: 6, name: 'Manage link: reschedule + cancel + emails', run: manageLink },
   { id: 7, name: 'Invoice: completed visit, issue, cash payment', run: invoiceFlow },
   { id: 8, name: 'Super admin sees the business', run: superAdmin, skip: adminSkip },
+  {
+    id: '8b',
+    name: 'Demo page (banner, noindex, WhatsApp, booking blocked, delete)',
+    run: demoPage,
+  },
   {
     id: 9,
     name: 'Cleanup',

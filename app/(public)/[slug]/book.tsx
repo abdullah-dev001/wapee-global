@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import { brand } from '@/config/brand';
 import { BookingFlow, useBookingPage } from '@/features/booking-public';
+import { DemoFrame } from '@/features/demo';
 import { EmbedGate } from '@/features/widget/components/EmbedGate';
 
 /**
@@ -50,9 +51,11 @@ export default function PublicBookingScreen() {
           <meta property="og:url" content={canonicalUrl} />
         </Head>
       ) : null}
-      <EmbedGate slug={slug} embedParam={typeof embed === 'string' ? embed : null}>
-        <BookingFlow slug={slug} initialBranch={branchRef} />
-      </EmbedGate>
+      <DemoFrame demo={page.data?.demo}>
+        <EmbedGate slug={slug} embedParam={typeof embed === 'string' ? embed : null}>
+          <BookingFlow slug={slug} initialBranch={branchRef} />
+        </EmbedGate>
+      </DemoFrame>
     </>
   );
 }

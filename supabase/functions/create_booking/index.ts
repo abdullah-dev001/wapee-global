@@ -40,6 +40,7 @@ import { resolveBranch, serviceClient } from '../_shared/supabase.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
 import { honeypotTripped, verifyStartToken } from '../_shared/startToken.ts';
 import { BOT_PROTECTION } from '../_shared/config.ts';
+import { loadDemo } from '../_shared/demo.ts';
 
 const RequestSchema = z
   .object({
@@ -160,6 +161,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
       // quick — please try again" rather than showing a dead end; everything
       // else is a generic bad_request.
       return jsonError(req, startCheck.reason === 'too_fast' ? 'too_fast' : 'bad_request');
+    }
+
+    // A demo business never takes a booking (the RPC refuses it too: `demo_business`).
+    // Checked before the per-business cap and the RPC, so nothing is counted or written.
+    const demo = await loadDemo(db, input.slug);
+    if (demo) {
+      return demo.expired
+        ? jsonError(req, 'demo_expired', { businessName: demo.businessName })
+        : jsonError(req, 'demo_not_live');
     }
 
     const branch = await resolveBranch(db, input.slug, input.branch_id ?? null);

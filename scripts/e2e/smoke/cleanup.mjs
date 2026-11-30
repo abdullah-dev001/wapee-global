@@ -7,7 +7,8 @@
  */
 import { randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
-import { assertTestBusiness, assertTestEmail } from './safety.mjs';
+import { removeDemo } from '../../demo/manage.mjs';
+import { SLUG_PREFIX, assertTestBusiness, assertTestEmail } from './safety.mjs';
 
 /** Tables counted before and after a run. All are tenant tables or ledgers a run touches. */
 export const SNAPSHOT_TABLES = [
@@ -64,14 +65,17 @@ async function countAuthUsers(admin) {
   return total;
 }
 
-/** Compare two snapshots; returns { ok, diffs: [{table, before, after, expected}] }. */
-export function compareSnapshots(before, after) {
+/**
+ * Compare two snapshots; returns { ok, diffs: [{table, before, after, expected}] }.
+ * `overrides` replaces an expected leftover for this run (e.g. erasure_log: 2 when the demo step ran).
+ */
+export function compareSnapshots(before, after, overrides = {}) {
   const diffs = [];
   for (const key of Object.keys(before)) {
     const b = before[key];
     const a = after[key];
     if (a === b) continue;
-    const exp = EXPECTED_LEFTOVERS[key];
+    const exp = key in overrides ? overrides[key] : EXPECTED_LEFTOVERS[key];
     const isExpected =
       typeof a === 'number' && typeof b === 'number' && a > b && (exp === null || a - b === exp);
     diffs.push({ table: key, before: b, after: a, expected: isExpected });
@@ -106,6 +110,19 @@ export async function cleanup(ctx) {
   const { env, admin, manifest } = ctx;
   const m = manifest.data;
   const done = [];
+  // Step 8b's demo, if the run stopped before the step deleted it (zz-test- demos only).
+  if (m.demoSlug && !m.demoDeleted && m.demoSlug.startsWith(SLUG_PREFIX)) {
+    const { data: demoBiz } = await admin
+      .from('businesses')
+      .select('id, is_demo')
+      .eq('slug', m.demoSlug)
+      .maybeSingle();
+    if (demoBiz?.is_demo) {
+      await removeDemo({ env, admin, slug: m.demoSlug });
+      done.push(`demo ${m.demoSlug} deleted`);
+    }
+    manifest.set({ demoDeleted: true });
+  }
   if (!m.userId && m.ownerEmail) {
     // The run stopped before it read the id: look the test account up by its +zz email.
     assertTestEmail(m.ownerEmail, env.emailBase);

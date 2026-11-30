@@ -1,3 +1,5 @@
+import { mapDemo } from '@/features/demo/demoLogic';
+
 import {
   SOCIAL_NETWORKS,
   type SocialNetwork,
@@ -147,5 +149,6 @@ export function mapWebsite(raw: Raw): WebsiteModel {
     }),
     bookable: booking.bookable === true,
     jsonLd: Object.keys(obj(raw.json_ld)).length > 0 ? obj(raw.json_ld) : null,
+    demo: mapDemo(raw.demo),
   };
 }

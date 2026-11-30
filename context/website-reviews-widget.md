@@ -53,6 +53,7 @@ Migrations `20261007090000_phase7_website`, `…100000_phase7_reviews`, `…1100
 - Responses are not cached; `get_website` hits the DB per view (rate limited).
 
 ## Changelog
+- 2026-11-30: Sales demos (demo-pages.md): `get_website` returns `demo` (banner + noindex via `WebsiteHead`) and `demo_expired` (410) after expiry; `WebsiteModel.demo`.
 - 2026-10-08: review request creation/reissue now queue the message in the outbox (Phase 6A).
 - 2026-10-07: **7B UI** built (public website, review page, editor, reviews screen, widget settings, embed gate); `/<slug>` is now the website and the booking flow moved to `/<slug>/book`; `mark_completed` consumers show the review link; `formatDuration` fixed for Hermes.
 - 2026-10-07: Built (7A). 417 SQL assertions; positive+negative HTTP checks against the deployed functions with a throwaway business (deleted).

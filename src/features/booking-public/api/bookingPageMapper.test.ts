@@ -68,3 +68,19 @@ describe('mapBookingPage', () => {
     expect(page.branches).toEqual([]);
   });
 });
+
+describe('mapBookingPage — demo', () => {
+  it('carries a live demo block', () => {
+    const page = mapBookingPage({
+      ...full,
+      demo: { business_name: 'Test Fade Barbers Demo', expires_at: '2026-12-30T10:00:00Z' },
+    });
+    expect(page.demo).toEqual({
+      businessName: 'Test Fade Barbers Demo',
+      expiresAt: '2026-12-30T10:00:00Z',
+    });
+  });
+  it('is null for a normal business', () => {
+    expect(mapBookingPage(full).demo).toBeNull();
+  });
+});

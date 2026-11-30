@@ -2107,7 +2107,8 @@
       "staffCount_one": "{{count}} staff",
       "staffCount_other": "{{count}} staff",
       "branchCount_one": "{{count}} location",
-      "branchCount_other": "{{count}} locations"
+      "branchCount_other": "{{count}} locations",
+      "demo": "DEMO"
     },
     "detail": {
       "title": "Business",
@@ -3695,5 +3696,14 @@
     "tooManyDecimals_one": "{{currency}} amounts can have at most 1 decimal place.",
     "tooManyDecimals_other": "{{currency}} amounts can have at most {{count}} decimal places.",
     "wholeNumbersOnly": "{{currency}} amounts are whole numbers. Remove the decimals."
+  },
+  "demo": {
+    "banner": "This is a free demo page made for {{name}} by {{brand}}. Want it for your business?",
+    "bannerAction": "Message us on WhatsApp",
+    "whatsappText": "Hi, I saw the demo page for {{name}}",
+    "expiredTitle": "This demo page has expired",
+    "expiredBody": "The free demo made for {{name}} by {{brand}} is no longer available. Message us on WhatsApp to get it back for your business.",
+    "notLiveTitle": "This is a demo",
+    "notLiveBody": "Online bookings are not live yet. No appointment was made."
   }
 }

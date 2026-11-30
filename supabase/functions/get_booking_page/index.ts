@@ -23,6 +23,9 @@
  *   { ok: true, data: { needs_branch, branches, branch, settings, services, staff, service_staff, fields } }
  *   { ok: false, code: 'not_bookable' | 'rate_limited' | 'bad_request' | 'server_error' }
  *
+ * Demo businesses (`demo:create`): every `ok` answer carries `demo` ({ business_name, expires_at }
+ * or null) for the banner; an EXPIRED demo returns `demo_expired` with the business name.
+ *
  * Which branch (pure rule in `_shared/branchChoice.ts`): a matching id / code wins; otherwise the
  * only bookable branch, or - with two or more - `needs_branch: true` and just the `branches` list
  * (the page shows a picker). Nothing bookable is the identical `not_bookable`.
@@ -43,6 +46,7 @@ import {
   serviceClient,
 } from '../_shared/supabase.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
+import { loadDemo, publicDemo } from '../_shared/demo.ts';
 
 const RequestSchema = z
   .object({
@@ -91,6 +95,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const input = parsed.data;
     slug = input.slug;
 
+    const demoInfo = await loadDemo(db, input.slug);
+    if (demoInfo?.expired) {
+      return jsonError(req, 'demo_expired', { businessName: demoInfo.businessName });
+    }
+    const demo = publicDemo(demoInfo);
+
     const businessId = await resolveBusinessId(db, input.slug);
     if (!businessId) return jsonError(req, 'not_bookable');
 
@@ -108,7 +118,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }));
 
     if (choice.kind === 'choose') {
-      return jsonOk(req, { needs_branch: true, branches: publicBranches, branch: null });
+      return jsonOk(req, { needs_branch: true, branches: publicBranches, branch: null, demo });
     }
 
     const branch = await loadBranch(db, businessId, choice.branch.id);
@@ -190,6 +200,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         options: f.options,
         service_ids: f.service_ids,
       })),
+      demo,
     });
   } catch (err) {
     logUnexpected('get_booking_page', slug, err);
