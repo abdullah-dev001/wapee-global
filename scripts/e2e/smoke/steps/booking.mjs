@@ -38,14 +38,23 @@ export async function chooseDate(scope, isoDate) {
   await scope.getByRole('button', { name: isoDate, exact: true }).click();
 }
 
-/** First free time on the chosen day; returns its label (e.g. "09:00"). */
+/** A slot label ("5:00 PM" or "17:00") as 24h "HH:MM", the format the DB checks compare. */
+export function to24h(label) {
+  const m = /^(\d{1,2}):(\d\d)(?:\s*([AP])M)?$/i.exec(label.replace(/\s+/g, ' ').trim());
+  if (!m) return label;
+  let h = Number(m[1]) % (m[3] ? 12 : 24);
+  if (m[3] && m[3].toUpperCase() === 'P') h += 12;
+  return `${String(h).padStart(2, '0')}:${m[2]}`;
+}
+
+/** First free time on the chosen day; returns it as 24h "HH:MM" (the label may be 12h). */
 export async function firstFreeTime(page, { skip = 0 } = {}) {
-  const times = page.getByRole('button', { name: /^\d\d:\d\d$/ });
+  const times = page.getByRole('button', { name: /^\d{1,2}:\d\d(\s?[AP]M)?$/ });
   await times.first().waitFor({ state: 'visible' });
   const slot = times.nth(skip);
   const label = (await slot.innerText()).trim();
   await slot.click();
-  return label;
+  return to24h(label);
 }
 
 export async function publicBooking(ctx) {

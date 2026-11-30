@@ -243,7 +243,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px}
   <p>Founder ke liye ek jagah poori yaad-dasht: har feature, har add-on, har plan rule aur har workflow. Sab kuch <b>asal code</b> se check kiya gaya hai, purane planning docs se nahin. Jo cheez kaam nahin karti, wo saaf likhi hai.</p>
   <div class="badges">
     <span class="badge lime">Last verified: 1 Dec 2026</span>
-    <span class="badge">Commit <span class="mono" style="background:transparent;color:#fff">5e2cf57</span> + AED prices on landing (branch dev)</span>
+    <span class="badge">Commit <span class="mono" style="background:transparent;color:#fff">cb008a1</span> + booking page title/12h times, calendar hours (branch dev)</span>
     <span class="badge">Prices dev database se, 11 Oct 2026</span>
   </div>
 </div>
@@ -473,7 +473,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px}
       <dt>Kya karta hai</dt><dd>Day / Week / List view. Day mein har staff ka alag column, band waqt shaded (staff hours, breaks, time off), abhi ke waqt ki line. Week = 7 din ki strip + chuna hua din. List = filters (status, staff, service, search) ke saath paginated list.</dd>
       <dt>Kaun</dt><dd>Owner, Manager, Receptionist sab staff dekhte hain; Staff sirf apna column.</dd>
       <dt>Kahan</dt><dd><b>Calendar</b>. "+ New appointment" ya khaali slot par tap.</dd>
-      <dt>Rules</dt><dd><ul><li>Drag-and-drop nahin (jaan boojh kar).</li><li>Header mein Refresh button; 30 s auto refresh jab screen khuli ho.</li><li>Pending approval ka badge (tab aur header par) sirf approve karne walon ko.</li></ul></dd>
+      <dt>Rules</dt><dd><ul><li>Drag-and-drop nahin (jaan boojh kar).</li><li>Header mein Refresh button; 30 s auto refresh jab screen khuli ho.</li><li>Day view ke ghante location ke opening hours se (pehla open se aakhri close tak, raat 12 tak bhi); is se bahar ki booking ho to grid us tak barh jata hai. Hours na hon to 7 AM–9 PM.</li><li>Mobile par date chhoti: "Wed, Dec 2".</li><li>Pending approval ka badge (tab aur header par) sirf approve karne walon ko.</li></ul></dd>
     </dl></div></details>
 
     <details class="card"><summary><span class="ct">Appointments: create, walk-in, phone booking<small>Calendar &gt; New appointment</small></span><span class="chip live">Live</span></summary><div class="cb"><dl>
@@ -724,6 +724,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px}
       <div><ol class="steps">
         <li>Client link kholta hai (Instagram, website ka Book button, ya <code>?branch=PREFIX</code>).</li>
         <li>2+ bookable locations hon to pehle location picker (naam, address, time zone).</li>
+        <li>Page ka title hamesha <b>business ka naam</b>; neeche chhoti line mein location + address. Times locale ke hisaab se (English mein 12h: "5:00 PM"), owner app jaisa.</li>
         <li>Service → staff (setting par: optional, required ya hidden; "Any staff" mein sirf wo staff jo us waqt asal mein kaam par aur free ho (hours, break, chhutti, closure sab dekhe jate hain), unmein se sab se kam busy) → calendar aur free times (sirf asal engine se).</li>
         <li>Form: naam + phone zaroori (phone hi client ki pehchaan), email optional (jab tak "require email" on na ho), custom sawal. Bot protection: chhupa honeypot, "bohat tez" check, per-IP limits.</li>
         <li>Booking ek transaction mein; purana client phone se match. Account ki zaroorat nahin.</li>

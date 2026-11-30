@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { MINUTES_PER_DAY, formatDuration, formatMinuteOfDay, parseMinuteOfDay } from './index';
+import {
+  MINUTES_PER_DAY,
+  formatClockTime,
+  formatDuration,
+  formatMinuteOfDay,
+  parseMinuteOfDay,
+} from './index';
 
 /**
  * Minute-of-day helpers. The schedule tables store recurring hours as minutes
@@ -76,5 +82,17 @@ describe('formatDuration', () => {
     expect(() => formatDuration(0, 'en-GB')).not.toThrow();
     expect(() => formatDuration(-5, 'en-GB')).not.toThrow();
     expect(() => formatDuration(1440, 'ur-PK')).not.toThrow();
+  });
+});
+
+describe('formatClockTime', () => {
+  it('follows the locale: 12h in English, 24h in German', () => {
+    expect(formatClockTime(17 * 60, 'en').replace(/\s/g, ' ')).toBe('5:00 PM');
+    expect(formatClockTime(9 * 60 + 30, 'en').replace(/\s/g, ' ')).toBe('9:30 AM');
+    expect(formatClockTime(17 * 60, 'de')).toBe('17:00');
+  });
+  it('clamps out-of-range minutes to the same day', () => {
+    expect(formatClockTime(-5, 'en').replace(/\s/g, ' ')).toBe('12:00 AM');
+    expect(formatClockTime(MINUTES_PER_DAY + 10, 'en').replace(/\s/g, ' ')).toBe('11:59 PM');
   });
 });

@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/ui';
-import { formatMinuteOfDay } from '@/lib/time';
+import { formatClockTime } from '@/lib/time';
 import { focusRing, theme } from '@/lib/theme';
 import { useInteractionState } from '@/components/ui/useInteractionState';
 
@@ -83,11 +83,11 @@ function SlotChip({
   readOnly: boolean;
   onPress: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const disabled = !slot.available || readOnly;
   const { handlers, showHover, showFocusRing } = useInteractionState(disabled);
 
-  const label = formatMinuteOfDay(slot.localMinute);
+  const label = formatClockTime(slot.localMinute, i18n.language);
 
   return (
     <Pressable

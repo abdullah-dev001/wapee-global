@@ -12,6 +12,8 @@ type RawBranch = {
 
 export type RawBookingPage = {
   needs_branch: boolean;
+  /** Absent on an older deployment: the page then falls back to the location name. */
+  business_name?: string | null;
   branches: RawBranch[];
   branch: {
     id: string;
@@ -75,6 +77,7 @@ export function mapBookingPage(raw: RawBookingPage): BookingPageData {
 
   return {
     needsBranch: false,
+    businessName: raw.business_name ?? null,
     branches,
     branch: {
       id: rawBranch.id,

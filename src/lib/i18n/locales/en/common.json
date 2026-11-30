@@ -690,7 +690,8 @@
     "branch": {
       "title": "Choose a location",
       "intro": "Pick where you would like to go. Services, prices and times are specific to each location.",
-      "change": "Change location"
+      "change": "Change location",
+      "nameAndAddress": "{{name}} · {{address}}"
     }
   },
   "bookingSettings": {

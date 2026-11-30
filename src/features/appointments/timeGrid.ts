@@ -12,6 +12,31 @@ export type GridHours = { startHour: number; endHour: number };
 
 export const DEFAULT_GRID_HOURS: GridHours = { startHour: 7, endHour: 21 };
 
+/**
+ * The Day view's visible hours: earliest opening to latest closing of the day's working
+ * intervals, widened so every appointment fits (a late booking is never off the grid).
+ * Whole hours, 0..24. Nothing set and no bookings -> `DEFAULT_GRID_HOURS`.
+ * An appointment that runs past midnight (end before start) extends the grid to 24:00.
+ */
+export function gridHoursForDay(
+  intervals: readonly { startMinute: MinuteOfDay; endMinute: MinuteOfDay }[],
+  appointments: readonly { startMinute: MinuteOfDay; endMinute: MinuteOfDay }[] = [],
+): GridHours {
+  const spans = [
+    ...intervals,
+    ...appointments.map((a) => ({
+      startMinute: a.startMinute,
+      endMinute: a.endMinute <= a.startMinute ? 24 * 60 : a.endMinute,
+    })),
+  ];
+  if (spans.length === 0) return DEFAULT_GRID_HOURS;
+  const start = Math.min(...spans.map((s) => s.startMinute));
+  const end = Math.max(...spans.map((s) => s.endMinute));
+  const startHour = Math.max(0, Math.min(23, Math.floor(start / 60)));
+  const endHour = Math.min(24, Math.max(startHour + 1, Math.ceil(end / 60)));
+  return { startHour, endHour };
+}
+
 /** Pixels per hour of the grid. 96 makes a 30-min appointment 48px tall: two readable lines and a 44px touch target. */
 export const HOUR_HEIGHT_PX = 96;
 

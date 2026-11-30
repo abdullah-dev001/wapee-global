@@ -6,7 +6,7 @@ import { Check, Copy } from 'lucide-react-native';
 
 import { Badge, Button, Card, Text, useToast } from '@/components/ui';
 import { formatMoney, money } from '@/lib/money';
-import { formatMinuteOfDay } from '@/lib/time';
+import { formatClockTime } from '@/lib/time';
 import { theme } from '@/lib/theme';
 
 import type { CreateBookingResult } from '../../types';
@@ -124,7 +124,7 @@ export function ConfirmationStep({
           </Text>
           <View style={styles.summaryValue}>
             <Text variant="bodyStrong" style={styles.summaryText} numberOfLines={2}>
-              {dateLabel} · {formatMinuteOfDay(result.localMinute)}
+              {dateLabel} · {formatClockTime(result.localMinute, locale)}
             </Text>
             <Text variant="helper" color="textMuted" style={styles.summaryText}>
               {t('bookingPublic.timezoneNote', { timezone: result.timezone })}

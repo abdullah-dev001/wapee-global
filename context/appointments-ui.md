@@ -160,6 +160,8 @@ Namespace `common`, group `appointments.*` (`appointments.reschedule.*`, `appoin
 
 ## Changelog
 
+- 2026-12-01: Day view hours follow the location's opening hours for that day (plus staff hours and any booking outside them) via `gridHoursForDay` (timeGrid.ts, unit-tested); default 7-21 only with no hours and no bookings; can run to 24:00. Mobile date heading uses the new `compact` date style ("Wed, Dec 2").
+
 - 2026-11-30: WhatsApp click-to-send in the drawer (see Business rules), closes KG-02. No migration. Smoke step 4b (UAE number, all 3 options, re-issued link opens the booking; step 6 then uses that link). Screenshots 375/1440 from the smoke run. Android: reviewed in code, not run.
 - 2026-11-28: B-012 fix. (1) `ReviewLinkDialogHost` mounts its Dialog only while a link is shown: on web every RN-Web Modal creates its portal on `document.body` at MOUNT, all at z-index 9999, so the host (mounted at app start) sat under any drawer opened later and the drawer backdrop took the Done click (regression test `reviews/reviewLinkLayering.test.ts`). (2) The drawer shows the status an action produced (`statusAfterAction`, unit-tested) instead of the screen's snapshot row, until it closes. **Rule for new global dialogs: mount them only while open.** Smoke step 7 checks both.
 - 2026-10-18: F11 fix (QA run): `actionTimeGate` (statusActions.ts, unit-tested): "Mark no-show" is not offered before the start (drawer and Today quick actions); "Mark completed" before the start shows `appointments.confirm.completeEarlyMessage`. New error key `appointments.errors.not_started`.

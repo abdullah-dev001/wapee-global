@@ -13,6 +13,7 @@ const branch = {
 
 const full: RawBookingPage = {
   needs_branch: false,
+  business_name: 'Noor Gents Salon',
   branches: [
     { id: 'b-dt', name: 'Downtown', address: null, timezone: 'Europe/London', code: 'DT' },
     { id: 'b-up', name: 'Uptown', address: '9 Hill Road', timezone: 'Asia/Karachi', code: 'UP' },
@@ -39,6 +40,7 @@ describe('mapBookingPage', () => {
     const page = mapBookingPage(full);
     expect(page.needsBranch).toBe(false);
     if (page.needsBranch) return;
+    expect(page.businessName).toBe('Noor Gents Salon');
     expect(page.branch).toMatchObject({ id: 'b-up', name: 'Uptown', address: '9 Hill Road' });
     expect(page.settings.timezone).toBe('Asia/Karachi');
     expect(page.services[0]).toMatchObject({ priceMinor: 4500000, currency: 'PKR' });
@@ -57,7 +59,7 @@ describe('mapBookingPage', () => {
   });
 
   it('reads a response without the newer fields as a single-location page', () => {
-    const { needs_branch: _n, branches: _b, ...old } = full;
+    const { needs_branch: _n, branches: _b, business_name: _bn, ...old } = full;
     const page = mapBookingPage({
       ...old,
       branch: { ...branch, address: undefined as unknown as null },
@@ -66,6 +68,7 @@ describe('mapBookingPage', () => {
     if (page.needsBranch) return;
     expect(page.branch.address).toBeNull();
     expect(page.branches).toEqual([]);
+    expect(page.businessName).toBeNull();
   });
 });
 

@@ -25,7 +25,8 @@ export type LocalDate = string;
 /** Wall-clock time without date or zone, "HH:mm". */
 export type LocalTime = string;
 
-export type DateFormatStyle = 'short' | 'medium' | 'long' | 'full';
+/** `compact` = short weekday + day + month ("Wed, Dec 2"), for narrow headings. */
+export type DateFormatStyle = 'short' | 'medium' | 'long' | 'full' | 'compact';
 
 /**
  * Minutes from local midnight, 0–1440. The schedule tables store recurring hours
@@ -50,6 +51,20 @@ export function formatMinuteOfDay(minutes: MinuteOfDay): LocalTime {
   const hours = Math.floor(clamped / 60);
   const mins = clamped % 60;
   return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+}
+
+/**
+ * A minute-of-day as a clock label in the locale's own style ("5:00 PM" in English, "17:00" in
+ * de). Same Intl options as `formatTime`, so public pages match the owner app. UTC on a fixed date:
+ * a wall-clock time, never shifted by the device zone.
+ */
+export function formatClockTime(minutes: MinuteOfDay, locale: LocaleTag): string {
+  const clamped = Math.max(0, Math.min(MINUTES_PER_DAY - 1, Math.round(minutes)));
+  return new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(1970, 0, 1, 0, clamped)));
 }
 
 /**
@@ -214,6 +229,7 @@ const DATE_STYLE_OPTIONS: Record<DateFormatStyle, Intl.DateTimeFormatOptions> = 
   medium: { month: 'short', day: 'numeric', year: 'numeric' },
   long: { month: 'long', day: 'numeric', year: 'numeric' },
   full: { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' },
+  compact: { weekday: 'short', month: 'short', day: 'numeric' },
 };
 
 /** Formats a UTC instant as a date in `zone` with the business locale (Intl). */

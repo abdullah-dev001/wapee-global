@@ -25,7 +25,7 @@ import {
 import { calendarAppointmentToRow, useCalendarAppointments } from '../api/useAppointments';
 import { useDayShading } from '../api/useDayShading';
 import { useMyStaffProfile } from '../api/useMyStaffProfile';
-import { minuteOfDayFromTime } from '../timeGrid';
+import { gridHoursForDay, minuteOfDayFromTime } from '../timeGrid';
 import { type AppointmentRow } from '../types';
 import { appointmentErrorKey } from '../appointmentErrorKey';
 import { DateNavButton } from './DateNavButton';
@@ -103,6 +103,21 @@ export function DayView({
   const isToday = date === todayInZone(timeZone);
   const nowMinute = isToday ? minuteOfDayFromTime(new Date().toISOString(), timeZone) : null;
 
+  // Visible hours follow the location's opening hours (plus any staff hours and bookings outside
+  // them), the same for every column so switching staff on mobile never moves the grid.
+  const branchDayIntervals =
+    branchSchedule.data?.hours.filter((hour) => hour.dayOfWeek === dayOfWeek) ?? [];
+  const gridHours = gridHoursForDay(
+    [
+      ...branchDayIntervals,
+      ...visibleStaff.flatMap((member) => dayShading.data?.get(member.id)?.workingIntervals ?? []),
+    ],
+    (calendar.data?.rows ?? []).map((row) => ({
+      startMinute: minuteOfDayFromTime(row.startsAt, timeZone),
+      endMinute: minuteOfDayFromTime(row.endsAt, timeZone),
+    })),
+  );
+
   if (calendar.isError) {
     return (
       <ErrorState
@@ -124,7 +139,12 @@ export function DayView({
             onPress={() => onChangeDate(addDaysToLocalDate(date, -1))}
           />
           <Text variant="bodyStrong" numberOfLines={1} style={styles.dateLabel}>
-            {formatDate(zonedToUtc(date, '12:00', timeZone), timeZone, locale, 'full')}
+            {formatDate(
+              zonedToUtc(date, '12:00', timeZone),
+              timeZone,
+              locale,
+              isMobile ? 'compact' : 'full',
+            )}
           </Text>
           <DateNavButton
             icon={ChevronRight}
@@ -168,6 +188,7 @@ export function DayView({
             locale={locale}
             fillWidth={isMobile}
             columnWidth={220}
+            hours={gridHours}
             columns={columnsStaff.map((member) => {
               const shading = dayShading.data?.get(member.id);
               // A staff member with no individual hours configured for this

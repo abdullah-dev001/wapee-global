@@ -330,6 +330,7 @@ giving 409 · unknown slug giving 404 · the manage view's privacy (exactly one
   but it is a second shape for "bad token" and worth knowing.
 
 ## Changelog
+- 2026-12-01: `get_booking_page` adds `business_name` (businesses.name) for the page title. No migration.
 - 2026-11-30: Demo businesses (demo-pages.md): `get_booking_page` / `get_website` add `demo`; all three return `demo_expired` (410, `business_name`) for an expired demo; `create_booking` returns `demo_not_live` (409) before the per-business cap and the RPC; RPC code `demo_business` maps to it. `create_booking` RPC is now a wrapper over `create_booking_core`.
 - 2026-10-18: `email_required` (branch requires an email, none or an unusable one sent) is now a public code: `create_booking` answers 400 `{code:'email_required'}` instead of falling through `CODE_MAP` to 500 `server_error`. The booking page shows "Enter your email." under the built-in email field (`EMAIL_FIELD_ID` in errorHandling.ts, FormStep). Unit tests `_shared/response.test.ts` + errorHandling; `create_booking` redeployed to dev.
 - 2026-10-18: F5 fix (QA run): one `create_booking` attempt now writes exactly ONE ip row in `public_request_attempts`. The second (business-caps) call passes `skipIp` (`checkRateLimit` option), and `check_rate_limit` writes the business row without the IP and never writes an all-null row (`20261025110000`). Before: ~3 ip rows per attempt, so the 10/hour per-IP cap tripped on the 4th booking. Suite 45 (13/13); 10, 08 green on dev; local HTTP: 10 allowed, 11th 429; `create_booking` redeployed to dev.
