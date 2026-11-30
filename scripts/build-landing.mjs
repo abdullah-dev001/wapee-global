@@ -97,15 +97,17 @@ if (readFileSync(indexPath, 'utf8').includes('id="root"')) {
 // Expo's debug route list (/_sitemap) would publish every route name: not part of the site.
 rmSync(join(out, '_sitemap.html'), { force: true });
 
-// 2. Browser script: pricingModel.ts + landingClient.ts + motionClient.ts, types stripped, one classic script.
+// 2. Browser script: pricingModel.ts + displayCurrency.ts + pricingRender.ts + landingClient.ts
+//    + motionClient.ts, types stripped, one classic script (dependency order; one shared scope).
 const strip = (file) =>
   stripTypeScriptTypes(readFileSync(join(landingSrc, file), 'utf8'), { mode: 'strip' });
 const unexport = (code) => code.replace(/^export\s+(?=(const|function|async|let)\b)/gm, '');
-const model = unexport(strip('pricingModel.ts'));
-const client = unexport(strip('landingClient.ts')).replace(
-  /^import[\s\S]*?from '\.\/pricingModel\.ts';\s*$/m,
-  '',
-);
+// Local imports are satisfied by inlining; type-only imports are already blank after stripping.
+const unimport = (code) => code.replace(/^import[\s\S]*?from '\.\/[\w./-]+';\s*$/gm, '');
+const model = ['pricingModel.ts', 'displayCurrency.ts', 'pricingRender.ts']
+  .map((f) => unimport(unexport(strip(f))))
+  .join('\n');
+const client = unimport(unexport(strip('landingClient.ts')));
 if (/^\s*import\s/m.test(client) || /^\s*import\s/m.test(model))
   fail('landing script still has an import after bundling.');
 const motion = unexport(strip('motionClient.ts'));

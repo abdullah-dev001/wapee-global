@@ -139,6 +139,13 @@
     "ctaSignedIn": "Choose this plan",
     "everythingIn": "Everything in {{plan}}, plus:",
     "fineprint": "No credit card needed for the trial. Cancel by contacting us. Prices in USD, taxes may apply.",
+    "fineprintConverted": "No credit card needed for the trial. Cancel by contacting us. Taxes may apply.",
+    "currency": "Currency shown",
+    "approx": "≈ {{amount}}",
+    "currencyNote": "Billed in {{billing}}. {{display}} shown for reference.",
+    "flatNote": {
+      "team": "One flat price for up to {{count}} staff — no per-staff fees, no commission."
+    },
     "loading": "Loading prices",
     "error": "Prices could not be loaded right now.",
     "retry": "Try again",

@@ -8,6 +8,7 @@ Code: `scripts/e2e/smoke/` (Playwright + supabase-js). Reports: `qa-results/` (g
 
 | # | Step | How |
 |---|---|---|
+| 0 | Landing currency | `/` read-only: Asia/Dubai at 375 opens in AED with "AED 143" on Team and the "Billed in USD" note; Asia/Karachi at 1440 opens in USD, the toggle switches to "AED 143", the Team button still links to `/signup?plan=team&interval=month`. Added 2026-12-01. |
 | 1 | Signup + email confirmation | `/signup` in the browser. Supabase Auth must report the confirmation email as sent (`confirmation_sent_at`). The admin API generates the same confirmation link, which is opened, so no inbox is needed. |
 | 2 | Setup | Onboarding (United Kingdom, GBP, Europe/London), opening hours every day, "Add me as staff", service "Haircut" 30 min at **25.50 → must be stored as 2550**, staff hours, Booking settings "change/cancel until 1 h before". |
 | 2b | Polar checkout (Solo monthly) | Settings → Billing → Monthly → Subscribe on Solo. The `billing` function must answer with a checkout URL on the right Polar server (production on prod, sandbox on DEV). Polar's page is never loaded and nothing is paid; the unpaid checkout expires on its own. Added after B-013. |
