@@ -242,8 +242,8 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px}
   <h1>Wapee Product Memory Guide</h1>
   <p>Founder ke liye ek jagah poori yaad-dasht: har feature, har add-on, har plan rule aur har workflow. Sab kuch <b>asal code</b> se check kiya gaya hai, purane planning docs se nahin. Jo cheez kaam nahin karti, wo saaf likhi hai.</p>
   <div class="badges">
-    <span class="badge lime">Last verified: 30 Nov 2026</span>
-    <span class="badge">Commit <span class="mono" style="background:transparent;color:#fff">56b312c</span> + demo pages for sales (branch dev)</span>
+    <span class="badge lime">Last verified: 1 Dec 2026</span>
+    <span class="badge">Commit <span class="mono" style="background:transparent;color:#fff">5e2cf57</span> + AED prices on landing (branch dev)</span>
     <span class="badge">Prices dev database se, 11 Oct 2026</span>
   </div>
 </div>
@@ -884,6 +884,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px}
   <div class="grid">
     <details class="card"><summary><span class="ct">Landing page (/)<small>Marketing page, prices live</small></span><span class="chip live">Live</span></summary><div class="cb"><dl>
       <dt>Kya</dt><dd>Static, tez page: hero, kis ke liye, kaise kaam karta, features, pricing (plans + add-ons + compare table, monthly/yearly toggle), FAQ, footer (Terms, Privacy, Refund, support email). Signed-in user ko header mein "Dashboard".</dd>
+      <dt>AED prices (1 Dec 2026)</dt><dd>UAE visitor (browser time zone <code>Asia/Dubai</code>) ko prices pehle <b>AED</b> mein dikhte hain: "AED 143 / month" bada, saath "≈ $39" chhota, neeche "Billed in USD. AED shown for reference." Baqi sab ko USD. Pricing ke upar <b>USD / AED</b> toggle; choice browser (localStorage) mein yaad. Rate fixed peg 3.6725 (<code>displayCurrency.ts</code>), poore dirham tak round. Sirf dikhane ke liye: <b>billing, Polar checkout aur database prices USD hi hain</b>. Team card ke neeche dono modes mein: "One flat price for up to 5 staff — no per-staff fees, no commission." Vercel geo header use nahin hota (static page), sirf time zone.</dd>
       <dt>Honesty</dt><dd>Koi price code mein nahin; SMS, widget, online payment, custom domain, testimonials ka dawa nahin (test check karta hai). Sirf English.</dd>
     </dl></div></details>
     <details class="card"><summary><span class="ct">Legal pages: /privacy, /terms, /refund<small>Brand se generate</small></span><span class="chip partial">Partial</span></summary><div class="cb"><dl>

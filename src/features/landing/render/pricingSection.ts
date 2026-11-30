@@ -2,6 +2,7 @@
  * The pricing section SHELL: toggle, skeletons, error box and empty tables. It holds
  * no price at all; `landingClient.ts` fills it from `get_public_pricing()`.
  */
+import { DISPLAY_CURRENCIES } from '../displayCurrency.ts';
 import { attr, tx, type PageContext } from './context.ts';
 
 const SKELETON_PLANS = 3;
@@ -41,6 +42,12 @@ export function pricing(ctx: PageContext): string {
       <button type="button" data-period="monthly" aria-pressed="true">${tx(ctx, p.monthly)}</button>
       <button type="button" data-period="yearly" aria-pressed="false">${tx(ctx, p.yearly)} <span class="save" id="yearly-save" hidden></span></button>
     </div>
+    <div class="toggle toggle-currency" role="group" aria-label="${tx(ctx, p.currency)}">
+      ${DISPLAY_CURRENCIES.map(
+        (c, i) =>
+          `<button type="button" data-currency="${attr(c)}" aria-pressed="${i === 0}">${attr(c)}</button>`,
+      ).join('')}
+    </div>
   </div>
   <div id="pricing-error" class="pricing-error" role="alert" hidden>
     <p><strong>${tx(ctx, p.error)}</strong></p>
@@ -52,7 +59,8 @@ export function pricing(ctx: PageContext): string {
     <p class="sr-only loading-label">${tx(ctx, p.loading)}</p>
     <div class="plans" id="plans">${plansSkeleton}</div>
   </div>
-  <p class="fineprint">${tx(ctx, p.fineprint)}</p>
+  <p class="currency-note" id="currency-note" hidden></p>
+  <p class="fineprint" id="pricing-fineprint">${tx(ctx, p.fineprint)}</p>
 
   <div class="price-dependent">
     <h3 class="subhead" id="pricing-addons">${tx(ctx, a.title)}</h3>

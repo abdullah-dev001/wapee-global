@@ -1,5 +1,5 @@
 # Marketing landing page (+ /refund)
-Status: done · Phase: pre-launch · Last updated: 2026-10-24
+Status: done · Phase: pre-launch · Last updated: 2026-12-01
 
 ## What it does
 - `/` (on the one origin `https://wapee.online`) is a static, pre-rendered marketing page: header, hero, who it's for, how it works, features, pricing (plans + add-ons + compare table), FAQ, CTA band, footer (Terms, Privacy, Refund, support email).
@@ -14,6 +14,7 @@ Status: done · Phase: pre-launch · Last updated: 2026-10-24
 - Plan cards / compare table are built from `plans.features` = the SAME flags `business_has_feature()` gates on. `embed_widget` is never shown (off at launch; `HIDDEN_FEATURES`). Add-on availability: `addons.available_plans` (null = every plan); a plan whose features flag the add-on key includes it (custom roles: Team add-on, included in Business).
 - Yearly toggle shows annual / 12 per month + "Billed X per year"; "N months free" is computed and only shown when every plan agrees. Business shows "per location" when `priced_per_branch`.
 - Honesty: no SMS, widget, online payments, custom domain, waitlist, testimonials, logos, stats or compliance claims (tested on the rendered text).
+- **AED display (2026-12-01)**: display only; billing, Polar checkout and DB prices stay USD. `displayCurrency.ts` (pure): `AED_PER_USD = 3.6725` (peg), `usdMinorToAedMinor` rounds to the nearest whole AED (integer maths); only a USD source price is converted. First currency = stored choice (`localStorage['landing.displayCurrency']`, every read/write in try/catch) else time zone (`Asia/Dubai` → AED, everyone else USD). Decided at boot BEFORE prices load, so prices never flash; the server HTML only ships the USD/AED toggle (USD pressed). No Vercel geo header: the page is static with no middleware. AED mode: "AED 143 / month ≈ $39" (approx tag also on add-ons and yearly), note "Billed in USD. AED shown for reference.", fineprint drops "Prices in USD". JSON-LD offers stay USD. FAQ "Our subscription prices are in USD" kept as is (it is about billing, true in both modes). Team card (any plan key in `pricing.flatNote`) always shows "One flat price for up to {{count}} staff — no per-staff fees, no commission." (count = staff cap).
 - Launch prices (dev, set by the migration; USD/month, yearly = 10x): Solo 15 (1 staff), Team 39 (5 staff/location), Business 79 per location; add-ons Packages 9, Inventory 9, Files & Photos 9, Forms & Consent 12, Client portal 12, Custom roles 10.
 
 ## Files
@@ -23,7 +24,9 @@ Status: done · Phase: pre-launch · Last updated: 2026-10-24
 | scripts/ogImage.mjs | Renders the 1200x630 Open Graph/Twitter share image (brand-style SVG → PNG via `sharp`, a real `dependencies` entry — build-time only, never imported by the shipped app). |
 | src/features/landing/i18n/en.json | All page strings (English base; not loaded into the app bundle) |
 | src/features/landing/pricingModel.ts | Pure, import-free: parse RPC payload, format, yearly maths, plan highlights, compare rows, add-on availability |
-| src/features/landing/landingClient.ts | Browser script: fetch prices, render cards/tables, toggle, mobile menu, JSON-LD offers |
+| src/features/landing/landingClient.ts | Browser script: fetch prices, period + currency toggles, mobile menu, JSON-LD offers |
+| src/features/landing/pricingRender.ts | HTML for plan cards, add-on rows, compare table (in the display currency); `LandingConfig` type |
+| src/features/landing/displayCurrency.ts | Pure, import-free: AED peg, conversion, time-zone detection, safe localStorage; tests `displayCurrency.test.ts` |
 | src/features/landing/authSession.ts | Pure session reader (`readStoredSession`, `readSignedIn`, `truncateName`, max 18 chars), inlined into `<head>`; tests in `authSession.test.ts`, `landingAuth.test.ts` (runs the real head script against a fake browser) |
 | src/features/landing/motionClient.ts | Browser script (inlined after landingClient): header `is-scrolled`, reveal once (`.reveal` > `.is-visible`), `[data-motion].in-view` while on screen, `html.page-hidden` |
 | src/features/landing/render/heroVisual.ts | Hero product visual (HTML/CSS/SVG, sized in em from a container-query font size) + its 8 s timeline CSS |
@@ -65,6 +68,7 @@ Status: done · Phase: pre-launch · Last updated: 2026-10-24
 - Only English; another language = another `i18n/<lang>.json` + a page per language.
 
 ## Changelog
+- 2026-12-01: AED prices for UAE visitors (display only), USD/AED toggle, AED note, Team flat-price line; rendering split into `pricingRender.ts`; build inlines every local import; smoke step 0. Screenshots `docs/screenshots/landing-aed/`.
 - 2026-10-24: Operator line on terms + privacy from `brand.operator` ("Abdullah, Lahore, Pakistan").
 - 2026-10-24: Legal pages ready for the Polar review: DRAFT banners removed, governing law Pakistan, accurate processor list + Seoul region, deletion text matches the code, refund page explains Polar's role and email cancellation, terms mention add-staff-by-email and Polar; `brand.supportEmail` = `wapeeglobal@gmail.com`; tests guard against draft/placeholder wording.
 - 2026-10-12: Full SEO pass (see the new "SEO" section above): robots meta + Twitter card + OG image dimensions on `/`/`/refund`; canonical/robots/OG added to `privacy.html`/`terms.html`; new `Organization`/`WebSite`/`FAQPage` JSON-LD; brand-style 1200x630 OG image (`scripts/ogImage.mjs`, `sharp` added as a real dependency); `robots.txt`/`sitemap.xml` now Disallow every private app route (derived from the route files, not hand-written); `NoIndexHead` on `(app)`/`(admin)`/new `(auth)` layouts + matching `X-Robots-Tag` headers in `vercel.json`; `/<slug>/book`'s title/description now dynamic (branch name) but still noindex by design.

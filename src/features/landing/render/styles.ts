@@ -162,7 +162,7 @@ p { margin: 0; }
 
 /* Pricing */
 .toggle { display: inline-flex; padding: ${px(spacing[4])}; background: var(--bg); border: 1px solid var(--border); border-radius: ${px(radius.full)}; gap: ${px(spacing[4])}; }
-.toggle-row { display: flex; justify-content: center; margin-bottom: ${px(spacing[32])}; }
+.toggle-row { display: flex; flex-wrap: wrap; justify-content: center; gap: ${px(spacing[12])}; margin-bottom: ${px(spacing[32])}; }
 .toggle button { min-height: ${px(layout.minTouchTarget)}; padding: 0 ${px(spacing[20])}; border: 0; border-radius: ${px(radius.full)}; background: transparent; color: var(--text-2); font: inherit; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: ${px(spacing[8])}; }
 .toggle button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
 .save { background: var(--accent); color: var(--primary); border-radius: ${px(radius.full)}; padding: 0 ${px(spacing[8])}; font-size: ${px(fontSize.sm)}; font-weight: 700; line-height: 1.7; }
@@ -179,6 +179,11 @@ p { margin: 0; }
 .plan-amount { font-size: ${px(display.price)}; font-weight: 700; color: var(--primary); letter-spacing: ${letterSpacingEm.tighter}em; line-height: 1; }
 .plan-unit { color: var(--text-2); font-size: ${px(fontSize.lg)}; }
 .plan-billed { color: var(--muted); font-size: ${px(fontSize.base)}; margin: ${px(spacing[6])} 0 ${px(spacing[20])}; }
+.price-approx { color: var(--muted); font-size: ${px(fontSize.base)}; font-weight: 600; white-space: nowrap; }
+.plan-flat { color: var(--text-2); font-size: ${px(fontSize.base)}; font-weight: 600; line-height: ${lineHeight.normal}; margin: -${px(spacing[8])} 0 ${px(spacing[20])}; }
+.currency-note { text-align: center; color: var(--primary); font-weight: 600; margin-top: ${px(spacing[24])}; font-size: ${px(fontSize.lg)}; }
+.currency-note[hidden] { display: none; }
+.currency-note + .fineprint { margin-top: ${px(spacing[6])}; }
 .checks { list-style: none; padding: 0; margin: ${px(spacing[24])} 0 0; display: grid; gap: ${px(spacing[10])}; font-size: ${px(fontSize.lg)}; line-height: ${lineHeight.normal}; }
 .checks li { display: flex; gap: ${px(spacing[10])}; align-items: flex-start; }
 .checks .inherit { font-weight: 600; color: var(--primary); }
