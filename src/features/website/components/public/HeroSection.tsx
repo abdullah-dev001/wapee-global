@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react-native';
 import { ImageBackground, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { theme, useBreakpoint } from '@/lib/theme';
@@ -13,7 +14,7 @@ export type HeroSectionProps = {
   subheadline: string | null;
   ctaLabel: string;
   heroImageUrl: string | null;
-  /** Up to 4 short selling points shown as chips under the text. */
+  /** Up to 4 short selling points, shown as chips in a strip right under the hero. */
   highlights?: string[];
 };
 
@@ -73,33 +74,63 @@ export function HeroSection({
           </View>
         ) : null}
       </View>
-      {highlights.length > 0 ? (
-        <View style={styles.chips}>
+    </View>
+  );
+
+  // Highlights sit in their own strip between the hero and the next section.
+  const strip =
+    highlights.length > 0 ? (
+      <View style={{ backgroundColor: theme.colors.surface }}>
+        <View
+          style={[
+            styles.inner,
+            styles.chips,
+            { paddingHorizontal: gutter, paddingVertical: theme.spacing[24] },
+          ]}
+        >
           {highlights.map((h) => (
-            <View key={h} style={styles.chip}>
-              <WText variant="paragraph" style={{ color: textColor }}>
+            <View
+              key={h}
+              style={[
+                styles.chip,
+                { backgroundColor: site.accentLight, borderRadius: site.cardRadius },
+              ]}
+            >
+              <Check
+                size={theme.iconSize.md}
+                strokeWidth={theme.iconStroke}
+                color={site.accentText}
+              />
+              <WText variant="paragraph" style={{ color: site.accentText }}>
                 {h}
               </WText>
             </View>
           ))}
         </View>
-      ) : null}
-    </View>
-  );
+      </View>
+    ) : null;
 
   if (heroImageUrl) {
     return (
-      <ImageBackground
-        source={{ uri: heroImageUrl }}
-        resizeMode="cover"
-        accessibilityIgnoresInvertColors
-      >
-        <View style={[styles.scrim, isMobile ? styles.scrimEven : GRADIENT_SCRIM]} />
-        {content}
-      </ImageBackground>
+      <>
+        <ImageBackground
+          source={{ uri: heroImageUrl }}
+          resizeMode="cover"
+          accessibilityIgnoresInvertColors
+        >
+          <View style={[styles.scrim, isMobile ? styles.scrimEven : GRADIENT_SCRIM]} />
+          {content}
+        </ImageBackground>
+        {strip}
+      </>
     );
   }
-  return <View style={{ backgroundColor: site.accent }}>{content}</View>;
+  return (
+    <>
+      <View style={{ backgroundColor: site.accent }}>{content}</View>
+      {strip}
+    </>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -113,14 +144,13 @@ const styles = StyleSheet.create({
   copy: { gap: theme.spacing[16] },
   copyNarrow: { maxWidth: theme.spacing[48] * 13 },
   cta: { alignSelf: 'flex-start' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing[8] },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing[12] },
   chip: {
-    backgroundColor: theme.colors.heroChip,
-    borderColor: theme.colors.heroChipBorder,
-    borderWidth: theme.borderWidth.hairline,
-    borderRadius: theme.radius.full,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing[8],
     paddingHorizontal: theme.spacing[16],
-    paddingVertical: theme.spacing[8],
+    paddingVertical: theme.spacing[12],
   },
   scrim: { position: 'absolute', top: 0, start: 0, end: 0, bottom: 0 },
   scrimEven: { backgroundColor: theme.colors.heroScrim },

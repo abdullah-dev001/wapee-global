@@ -61,6 +61,10 @@ function mapSection(s: Json): Json {
         headline: str(c.headline),
         subheadline: str(c.subheadline),
         cta_label: str(c.cta_label),
+        highlights: (Array.isArray(c.highlights) ? c.highlights : [])
+          .map((h) => str(h)?.trim() ?? '')
+          .filter((h) => h.length > 0)
+          .slice(0, 4),
       };
     case 'about':
       return { type, title: str(c.title), body: str(c.body) };
