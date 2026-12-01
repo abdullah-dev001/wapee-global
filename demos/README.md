@@ -23,6 +23,15 @@ Copy `_template.json` to `demos/<slug>.json` and fill it from Google Maps / Inst
 | `staff`                                                                                          | Optional `[{ "name": "Ali" }]`. Empty = two generic people (e.g. "Stylist 1", "Stylist 2") working the opening hours. |
 | `about`                                                                                          | Optional. Empty = a short neutral sentence from the category and city.                                                |
 
+| `hero_image` | Optional. Hero photo: an image URL or a local file (JPEG/PNG/WebP, max 25 MB). Resized to 1920 px wide, JPEG quality 80, shown under a dark teal overlay. Empty = `demos/assets/hero/<category>.jpg` if that file exists, else the brand colour. |
+| `tagline` | Optional. Short line under the business name in the hero (max 300). Empty = "<Category> in <city>". |
+| `about` | Up to 2 paragraphs: separate them with a blank line (`"\n\n"` in JSON). |
+| `highlights` | Optional. 3–4 short texts (max 80 each), shown as chips in the hero, e.g. `["Walk-ins welcome", "Free parking", "Open late"]`. |
+
+Website order: hero (photo, tagline, highlights) → about → services → contact (address, Google Maps link, opening hours, WhatsApp and call buttons).
+
+Default hero photos: put `barbershop.jpg`, `ladies_salon.jpg`, `spa.jpg`, `nail_lash.jpg`, `clinic.jpg` in `demos/assets/hero/`.
+
 Mistakes are listed clearly (all of them at once) and nothing is created.
 
 ## 2. Commands

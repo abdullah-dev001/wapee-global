@@ -27,7 +27,13 @@ export type WebsiteReviewItem = {
 };
 
 export type WebsiteSection =
-  | { type: 'hero'; headline: string | null; subheadline: string | null; ctaLabel: string | null }
+  | {
+      type: 'hero';
+      headline: string | null;
+      subheadline: string | null;
+      ctaLabel: string | null;
+      highlights: string[];
+    }
   | { type: 'about'; title: string | null; body: string | null }
   | { type: 'services'; title: string | null; intro: string | null; services: WebsiteServiceItem[] }
   | {

@@ -90,6 +90,7 @@ function SectionSwitch({ section, model }: { section: WebsiteSection; model: Web
           subheadline={section.subheadline}
           ctaLabel={section.ctaLabel ?? t('website.bookNow')}
           heroImageUrl={model.theme.heroImageUrl}
+          highlights={section.highlights}
         />
       );
     case 'about':

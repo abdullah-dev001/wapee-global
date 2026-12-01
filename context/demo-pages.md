@@ -54,3 +54,4 @@ None in the app: everything privileged is service-role (script). Super admin lis
 
 ## Changelog
 - 2026-11-30: built (migration, 3 Edge Functions, public banner/expired/blocked UI, CLI, smoke step 8b, suite 56).
+- 2026-12-01: premium demo website: hero photo (`hero_image` or `demos/assets/hero/<category>.jpg`, sharp → 1920 px JPEG q80, teal overlay: gradient ≥768, even 0.7 on mobile), `tagline` (hero subheadline), `highlights` (≤4 hero chips, migration `20261201100000`), `about` paragraphs split on blank line. Order hero → about → services → contact. Default hero photos not added yet (source folder missing).

@@ -236,6 +236,37 @@ describe('validateDemoFile — errors are clear and complete', () => {
   });
 });
 
+describe('hero fields', () => {
+  it('passes tagline, hero_image and highlights through', () => {
+    const r = validateDemoFile(
+      minimal({
+        tagline: 'Sharp fades since 2010',
+        hero_image: 'https://example.com/a.jpg',
+        highlights: ['Walk-ins welcome', ' Free parking '],
+      }),
+    );
+    expect(r.errors).toEqual([]);
+    expect(r.demo.tagline).toBe('Sharp fades since 2010');
+    expect(r.demo.heroImage).toBe('https://example.com/a.jpg');
+    expect(r.demo.highlights).toEqual(['Walk-ins welcome', 'Free parking']);
+  });
+  it('defaults: no tagline, no hero image, no highlights', () => {
+    const r = validateDemoFile(minimal({}));
+    expect(r.demo.tagline).toBeNull();
+    expect(r.demo.heroImage).toBeNull();
+    expect(r.demo.highlights).toEqual([]);
+  });
+  it('rejects too many or bad highlights', () => {
+    expect(validateDemoFile(minimal({ highlights: ['a', 'b', 'c', 'd', 'e'] })).errors).toContain(
+      'highlights: at most 4',
+    );
+    expect(validateDemoFile(minimal({ highlights: 'nope' })).errors[0]).toMatch(/^highlights:/);
+    expect(validateDemoFile(minimal({ highlights: [''] })).errors).toContain(
+      'highlights[0]: a short text',
+    );
+  });
+});
+
 describe('repo files', () => {
   it('the template is valid', () => {
     expect(validateDemoFile(read('_template.json')).errors).toEqual([]);
