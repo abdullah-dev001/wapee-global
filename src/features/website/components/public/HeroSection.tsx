@@ -1,4 +1,4 @@
-import { ImageBackground, StyleSheet, View } from 'react-native';
+import { ImageBackground, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { theme, useBreakpoint } from '@/lib/theme';
 
@@ -13,13 +13,33 @@ export type HeroSectionProps = {
   subheadline: string | null;
   ctaLabel: string;
   heroImageUrl: string | null;
+  /** Up to 4 short selling points shown as chips under the text. */
+  highlights?: string[];
 };
 
-/** Top banner: the brand colour (or a photo under a strong brand-colour wash) with a Book button. */
-export function HeroSection({ headline, subheadline, ctaLabel, heroImageUrl }: HeroSectionProps) {
+/**
+ * Wide-screen scrim: a left-to-right teal gradient (strong behind the text, light over the photo).
+ * Web gets the CSS gradient; native uses RN's `experimental_backgroundImage`.
+ */
+const GRADIENT_SCRIM: ViewStyle = Platform.select<ViewStyle>({
+  web: { backgroundImage: theme.colors.heroScrimGradient } as ViewStyle,
+  default: { experimental_backgroundImage: theme.colors.heroScrimGradient },
+});
+
+/** Top banner: the brand colour, or a photo under a dark teal scrim, with a Book button. */
+export function HeroSection({
+  headline,
+  subheadline,
+  ctaLabel,
+  heroImageUrl,
+  highlights = [],
+}: HeroSectionProps) {
   const { theme: site, bookable, onBook } = useWebsiteTheme();
   const { isMobile } = useBreakpoint();
   const gutter = isMobile ? theme.layout.pagePaddingMobile : theme.layout.pagePadding;
+  const onPhoto = Boolean(heroImageUrl);
+  // On a photo the text sits on the teal scrim, so it is always white.
+  const textColor = onPhoto ? theme.colors.textOnPrimary : site.onAccent;
 
   const content = (
     <View
@@ -29,24 +49,40 @@ export function HeroSection({ headline, subheadline, ctaLabel, heroImageUrl }: H
           paddingHorizontal: gutter,
           paddingVertical: isMobile ? theme.spacing[48] : theme.spacing[48] * 2,
         },
+        onPhoto && !isMobile ? styles.photoInner : null,
       ]}
     >
-      <WText
-        variant={isMobile ? 'headlineMobile' : 'headline'}
-        accessibilityRole="header"
-        style={{ color: site.onAccent }}
-      >
-        {headline}
-      </WText>
-      {subheadline ? (
-        <WText variant="paragraph" style={{ color: site.onAccent }}>
-          {subheadline}
+      <View style={[styles.copy, onPhoto && !isMobile ? styles.copyNarrow : null]}>
+        <WText
+          variant={isMobile ? 'headlineMobile' : 'headline'}
+          accessibilityRole="header"
+          style={{ color: textColor }}
+        >
+          {headline}
         </WText>
-      ) : null}
-      {bookable ? (
-        <AccentButton tone="surface" onPress={onBook}>
-          {ctaLabel}
-        </AccentButton>
+        {subheadline ? (
+          <WText variant="paragraph" style={{ color: textColor }}>
+            {subheadline}
+          </WText>
+        ) : null}
+        {bookable ? (
+          <View style={styles.cta}>
+            <AccentButton tone="surface" onPress={onBook}>
+              {ctaLabel}
+            </AccentButton>
+          </View>
+        ) : null}
+      </View>
+      {highlights.length > 0 ? (
+        <View style={styles.chips}>
+          {highlights.map((h) => (
+            <View key={h} style={styles.chip}>
+              <WText variant="paragraph" style={{ color: textColor }}>
+                {h}
+              </WText>
+            </View>
+          ))}
+        </View>
       ) : null}
     </View>
   );
@@ -58,8 +94,7 @@ export function HeroSection({ headline, subheadline, ctaLabel, heroImageUrl }: H
         resizeMode="cover"
         accessibilityIgnoresInvertColors
       >
-        {/* A strong brand-colour wash keeps the text readable whatever photo was chosen. */}
-        <View style={[styles.wash, { backgroundColor: site.accent }]} />
+        <View style={[styles.scrim, isMobile ? styles.scrimEven : GRADIENT_SCRIM]} />
         {content}
       </ImageBackground>
     );
@@ -67,15 +102,26 @@ export function HeroSection({ headline, subheadline, ctaLabel, heroImageUrl }: H
   return <View style={{ backgroundColor: site.accent }}>{content}</View>;
 }
 
-/** How strongly the brand colour covers a hero photo. High on purpose: text contrast must hold on any image. */
-const HERO_WASH_OPACITY = 0.82;
-
 const styles = StyleSheet.create({
   inner: {
     width: '100%',
     maxWidth: WEBSITE_MAX_WIDTH,
     alignSelf: 'center',
-    gap: theme.spacing[16],
+    gap: theme.spacing[24],
   },
-  wash: { position: 'absolute', top: 0, start: 0, end: 0, bottom: 0, opacity: HERO_WASH_OPACITY },
+  photoInner: { minHeight: theme.spacing[48] * 10, justifyContent: 'center' },
+  copy: { gap: theme.spacing[16] },
+  copyNarrow: { maxWidth: theme.spacing[48] * 13 },
+  cta: { alignSelf: 'flex-start' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing[8] },
+  chip: {
+    backgroundColor: theme.colors.heroChip,
+    borderColor: theme.colors.heroChipBorder,
+    borderWidth: theme.borderWidth.hairline,
+    borderRadius: theme.radius.full,
+    paddingHorizontal: theme.spacing[16],
+    paddingVertical: theme.spacing[8],
+  },
+  scrim: { position: 'absolute', top: 0, start: 0, end: 0, bottom: 0 },
+  scrimEven: { backgroundColor: theme.colors.heroScrim },
 });

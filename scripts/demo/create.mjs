@@ -3,19 +3,32 @@
  *
  * Builds the business the way a real owner would, under the DEMO OWNER's own JWT (RLS applies):
  * create_business_with_owner -> update_branch -> replace_branch_hours -> categories / services /
- * prices -> staff + links + hours -> website (ensure, logo upload, settings, sections, publish).
+ * prices -> staff + links + hours -> website (ensure, logo + hero upload, settings, sections, publish).
+ * Website order: hero (photo + tagline + highlight chips) -> about -> services -> contact.
  * The service key is used only for Auth admin (the confirmed demo owner, no email sent), the
  * lookups, and `demo_mark` (the demo flag + expiry; tenants cannot set it).
  * `--force` re-applies the file to an existing DEMO with the same slug (matched by name, no duplicates).
  */
+import { Buffer } from 'node:buffer';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import sharp from 'sharp';
 
 import { CATEGORY_INFO, demoOwnerEmail, validateDemoFile } from './demoFile.mjs';
 import { businessBySlug, ensureDemoOwner, fail, fmtDate, must, setup, signIn } from './lib.mjs';
 
 const MAX_LOGO_BYTES = 5 * 1024 * 1024;
+const MAX_HERO_SOURCE_BYTES = 25 * 1024 * 1024;
+const HERO_WIDTH = 1920;
+const HERO_QUALITY = 80;
+/** Default hero photo per category: demos/assets/hero/<category>.jpg (repo root). */
+const HERO_DEFAULTS_DIR = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../demos/assets/hero',
+);
 const SECTION_TYPES = ['hero', 'about', 'services', 'gallery', 'testimonials', 'faqs', 'contact'];
 
 function loadFile(path) {
@@ -69,6 +82,35 @@ async function uploadLogo(db, businessId, source, warn) {
     return path;
   } catch (e) {
     warn(`logo skipped (${e.message}); the website uses the name instead`);
+    return null;
+  }
+}
+
+/** The file's hero_image, else the category default if it exists, else null (brand-colour hero). */
+function heroSource(demo) {
+  if (demo.heroImage) return demo.heroImage;
+  const fallback = resolve(HERO_DEFAULTS_DIR, `${demo.category}.jpg`);
+  return existsSync(fallback) ? fallback : null;
+}
+
+/** Resize to 1920 px wide (never upscaled), JPEG q80, upload under the business prefix. */
+async function uploadHero(db, businessId, source, warn) {
+  try {
+    const bytes = await loadLogo(source);
+    if (bytes.byteLength > MAX_HERO_SOURCE_BYTES) throw new Error('larger than 25 MB');
+    const jpg = await sharp(Buffer.from(bytes))
+      .rotate()
+      .resize({ width: HERO_WIDTH, withoutEnlargement: true })
+      .jpeg({ quality: HERO_QUALITY, mozjpeg: true })
+      .toBuffer();
+    const path = `${businessId}/${randomUUID()}.jpg`;
+    const { error } = await db.storage
+      .from('website-assets')
+      .upload(path, jpg, { contentType: 'image/jpeg', upsert: false });
+    if (error) throw new Error(error.message);
+    return path;
+  } catch (e) {
+    warn(`hero image skipped (${e.message}); the hero uses the brand colour instead`);
     return null;
   }
 }
@@ -133,18 +175,16 @@ async function syncServices(db, biz, branchId, demo) {
     }
     must(
       `price ${s.name}`,
-      await db
-        .from('service_branches')
-        .upsert(
-          {
-            service_id: id,
-            branch_id: branchId,
-            business_id: biz,
-            price_minor: s.price_minor,
-            enabled: true,
-          },
-          { onConflict: 'service_id,branch_id' },
-        ),
+      await db.from('service_branches').upsert(
+        {
+          service_id: id,
+          branch_id: branchId,
+          business_id: biz,
+          price_minor: s.price_minor,
+          enabled: true,
+        },
+        { onConflict: 'service_id,branch_id' },
+      ),
     );
     ids.push(id);
   }
@@ -225,14 +265,15 @@ async function syncStaff(db, biz, branchId, demo, serviceIds) {
     must('archive old staff', await db.rpc('archive_staff', { p_staff_id: id }));
 }
 
-async function buildWebsite(db, biz, demo, logoPath) {
+async function buildWebsite(db, biz, demo, logoPath, heroPath) {
   must('ensure_website', await db.rpc('ensure_website', { p_business_id: biz }));
   const noun = CATEGORY_INFO[demo.category].noun;
   const settings = {
     brand_color: demo.brandColor,
     seo_title: `${demo.name} — ${demo.city}`.slice(0, 70),
-    seo_description: demo.about.slice(0, 200),
+    seo_description: demo.about.replace(/\s+/g, ' ').slice(0, 200),
     ...(logoPath ? { logo_path: logoPath } : {}),
+    ...(heroPath ? { hero_image_path: heroPath } : {}),
   };
   must(
     'save_website_settings',
@@ -246,8 +287,9 @@ async function buildWebsite(db, biz, demo, logoPath) {
   const content = {
     hero: {
       headline: demo.name.slice(0, 120),
-      subheadline: `${noun[0].toUpperCase()}${noun.slice(1)} in ${demo.city}`,
+      subheadline: demo.tagline ?? `${noun[0].toUpperCase()}${noun.slice(1)} in ${demo.city}`,
       cta_label: 'Book now',
+      ...(demo.highlights.length > 0 ? { highlights: demo.highlights } : {}),
     },
     about: { title: 'About us', body: demo.about },
     services: { title: 'Our services' },
@@ -377,7 +419,9 @@ export async function buildDemo({ env, admin, demo, days = 30, force = false, wa
   await syncStaff(db, biz, branch.id, demo, serviceIds);
 
   const logoPath = demo.logo ? await uploadLogo(db, biz, demo.logo, note) : null;
-  await buildWebsite(db, biz, demo, logoPath);
+  const heroFrom = heroSource(demo);
+  const heroPath = heroFrom ? await uploadHero(db, biz, heroFrom, note) : null;
+  await buildWebsite(db, biz, demo, logoPath, heroPath);
 
   const { data: bookable } = await db.rpc('branch_is_bookable', { p_branch_id: branch.id });
   if (bookable?.bookable !== true)

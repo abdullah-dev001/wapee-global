@@ -52,6 +52,13 @@ export const colors = {
   overlay: 'rgba(0, 0, 0, 0.5)',
   lockedScrimTop: 'rgba(248, 250, 251, 0.72)',
   lockedScrimBottom: 'rgba(248, 250, 251, 0.92)',
+  /** Website hero photo overlay (primary teal): even on mobile, a left-to-right gradient on wider screens. */
+  heroScrim: 'rgba(2, 71, 81, 0.7)',
+  heroScrimGradient:
+    'linear-gradient(90deg, rgba(2, 71, 81, 0.92) 0%, rgba(2, 71, 81, 0.55) 55%, rgba(2, 71, 81, 0.25) 100%)',
+  /** Glass chip on the hero photo (white text stays readable). */
+  heroChip: 'rgba(255, 255, 255, 0.14)',
+  heroChipBorder: 'rgba(255, 255, 255, 0.28)',
   /** Base tint for shadows (#111827), not pure black. */
   shadow: '#111827',
   transparent: 'transparent',

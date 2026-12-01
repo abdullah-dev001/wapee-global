@@ -29,5 +29,8 @@
     { "name": "Blow dry", "category": "Hair", "duration_min": 30, "price": 60 }
   ],
   "staff": [],
-  "about": ""
+  "hero_image": "",
+  "tagline": "",
+  "about": "",
+  "highlights": []
 }

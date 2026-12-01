@@ -23,6 +23,9 @@ function mapSection(s: Raw): WebsiteSection | null {
         headline: str(s.headline),
         subheadline: str(s.subheadline),
         ctaLabel: str(s.cta_label),
+        highlights: Array.isArray(s.highlights)
+          ? s.highlights.flatMap((h) => (str(h) ? [h as string] : [])).slice(0, 4)
+          : [],
       };
     case 'about':
       return { type: 'about', title: str(s.title), body: str(s.body) };

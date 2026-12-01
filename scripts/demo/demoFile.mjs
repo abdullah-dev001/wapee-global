@@ -55,6 +55,9 @@ const KNOWN_KEYS = new Set([
   'services',
   'staff',
   'about',
+  'hero_image',
+  'tagline',
+  'highlights',
 ]);
 
 /**
@@ -337,6 +340,25 @@ export function validateDemoFile(raw) {
   const aboutRaw = str(raw.about);
   if (aboutRaw && aboutRaw.length > 4000) err('about', 'max 4000 characters');
 
+  const heroImage = str(raw.hero_image);
+  if (!blank(raw.hero_image) && !heroImage) err('hero_image', 'an image URL or a local file path');
+
+  const tagline = str(raw.tagline);
+  if (tagline && tagline.length > 300) err('tagline', 'max 300 characters');
+
+  const highlights = [];
+  if (!blank(raw.highlights) && !Array.isArray(raw.highlights)) {
+    err('highlights', 'a list of 3–4 short texts, e.g. ["Walk-ins welcome", "Free parking"]');
+  } else if (Array.isArray(raw.highlights)) {
+    if (raw.highlights.length > 4) err('highlights', 'at most 4');
+    raw.highlights.forEach((h, i) => {
+      const t = str(h);
+      if (!t) err(`highlights[${i}]`, 'a short text');
+      else if (t.length > 80) err(`highlights[${i}]`, 'max 80 characters');
+      else highlights.push(t);
+    });
+  }
+
   if (errors.length > 0) return { ok: false, errors, demo: null };
 
   return {
@@ -363,6 +385,9 @@ export function validateDemoFile(raw) {
       services,
       staff,
       about: aboutRaw ?? defaultAbout(name, category, city),
+      heroImage,
+      tagline,
+      highlights,
     },
   };
 }
