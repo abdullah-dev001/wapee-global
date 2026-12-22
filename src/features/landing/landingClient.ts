@@ -1,6 +1,6 @@
 /**
  * Browser script for the static landing page (/). The build script strips the types,
- * inlines `pricingModel.ts`, `displayCurrency.ts` and `pricingRender.ts` in place of the
+ * inlines `pricingModel.ts`, `pricingRender.ts` in place of the
  * imports and writes one classic script.
  * Keep it dependency-free: no React, no Supabase client (one GET to a public RPC).
  *
@@ -16,14 +16,6 @@ import {
   type Period,
   type PublicPricing,
 } from './pricingModel.ts';
-import {
-  browserTimeZone,
-  displayAmount,
-  initialCurrency,
-  safeLocalStorage,
-  storeCurrency,
-  type DisplayCurrency,
-} from './displayCurrency.ts';
 import { planCard, type LandingConfig } from './pricingRender.ts';
 
 const FETCH_TIMEOUT_MS = 10_000;
@@ -217,32 +209,8 @@ function setupPricing(cfg: LandingConfig): void {
   const region = byId('pricing-region');
   const toggles = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-period]'));
   const saveEl = byId('yearly-save');
-  const currencyToggles = Array.from(
-    document.querySelectorAll<HTMLButtonElement>('[data-currency]'),
-  );
-  const noteEl = byId('currency-note');
-  const fineprintEl = byId('pricing-fineprint');
-  const storage = safeLocalStorage();
   let period: Period = 'monthly';
-  // Decided before the prices arrive, so the first prices drawn are already in this currency.
-  let display: DisplayCurrency = initialCurrency(storage, browserTimeZone());
   let data: PublicPricing | null = null;
-
-  const renderCurrencyChrome = () => {
-    for (const b of currencyToggles)
-      b.setAttribute('aria-pressed', String(b.dataset.currency === display));
-    // Billing currency = the plans' own (USD today). A note only when something was converted.
-    const billing = data?.plans[0]?.currency ?? null;
-    const converted = billing !== null && displayAmount(0, billing, display).converted;
-    if (noteEl) {
-      noteEl.textContent = converted
-        ? interpolate(cfg.strings.currencyNote, { billing: billing ?? '', display })
-        : '';
-      noteEl.hidden = !converted;
-    }
-    if (fineprintEl)
-      fineprintEl.textContent = converted ? cfg.strings.fineprintConverted : cfg.strings.fineprint;
-  };
 
   /** The team price in the number card; the holiday price while the offer runs. */
   const renderTeamPrice = (failed = false) => {
@@ -262,8 +230,7 @@ function setupPricing(cfg: LandingConfig): void {
     const endsAt = Date.parse(card.dataset.ends ?? '');
     const offer = pct > 0 && Number.isFinite(endsAt) && Date.now() < endsAt;
     const fmt = (minor: number) => {
-      const shown = displayAmount(minor, team.currency, display);
-      return formatAmount(shown.amountMinor, shown.currency, cfg.locale);
+      return formatAmount(minor, team.currency, cfg.locale);
     };
     now.classList.remove('n-skel');
     now.textContent = fmt(offer ? Math.round((team.monthlyMinor * (100 - pct)) / 100) : team.monthlyMinor);
@@ -279,9 +246,8 @@ function setupPricing(cfg: LandingConfig): void {
     grid.innerHTML = data.addons
       .map((a, i) => {
         const tone = ADDON_TONES[i % ADDON_TONES.length];
-        const shown = displayAmount(a.monthlyMinor, a.currency, display);
         const price = interpolate(s.perMonth, {
-          amount: formatAmount(shown.amountMinor, shown.currency, cfg.locale),
+          amount: formatAmount(a.monthlyMinor, a.currency, cfg.locale),
         });
         const path = ADDON_ICONS[a.key] ?? ADDON_ICONS.packages;
         return `<div class="n-addon"><span class="n-addon-ic" style="background:${tone?.bg}"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="${tone?.fg}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg></span><div><h3>${escapeHtml(a.name)}</h3><p>${escapeHtml(items[a.key] ?? '')}</p><span class="n-addon-price">${escapeHtml(price)}</span></div></div>`;
@@ -291,17 +257,15 @@ function setupPricing(cfg: LandingConfig): void {
   };
 
   const render = () => {
-    renderCurrencyChrome();
     renderTeamPrice();
     renderAddonGrid();
     if (!data || !plansEl) return;
     plansEl.innerHTML = data.plans
-      .map((_, i) => planCard(data as PublicPricing, i, period, display, cfg))
+      .map((_, i) => planCard(data as PublicPricing, i, period, cfg))
       .join('');
     for (const b of toggles) b.setAttribute('aria-pressed', String(b.dataset.period === period));
   };
   rerenderPricing = render;
-  renderCurrencyChrome();
 
   const load = async () => {
     region?.setAttribute('aria-busy', 'true');
@@ -339,15 +303,6 @@ function setupPricing(cfg: LandingConfig): void {
       const next = b.dataset.period === 'yearly' ? 'yearly' : 'monthly';
       if (next === period) return;
       period = next;
-      render();
-    });
-  }
-  for (const b of currencyToggles) {
-    b.addEventListener('click', () => {
-      const next: DisplayCurrency = b.dataset.currency === 'AED' ? 'AED' : 'USD';
-      if (next === display) return;
-      display = next;
-      storeCurrency(storage, next);
       render();
     });
   }
