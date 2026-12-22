@@ -97,14 +97,14 @@ if (readFileSync(indexPath, 'utf8').includes('id="root"')) {
 // Expo's debug route list (/_sitemap) would publish every route name: not part of the site.
 rmSync(join(out, '_sitemap.html'), { force: true });
 
-// 2. Browser script: pricingModel.ts + displayCurrency.ts + pricingRender.ts + landingClient.ts
+// 2. Browser script: pricingModel.ts + pricingRender.ts + landingClient.ts
 //    + motionClient.ts, types stripped, one classic script (dependency order; one shared scope).
 const strip = (file) =>
   stripTypeScriptTypes(readFileSync(join(landingSrc, file), 'utf8'), { mode: 'strip' });
 const unexport = (code) => code.replace(/^export\s+(?=(const|function|async|let)\b)/gm, '');
 // Local imports are satisfied by inlining; type-only imports are already blank after stripping.
 const unimport = (code) => code.replace(/^import[\s\S]*?from '\.\/[\w./-]+';\s*$/gm, '');
-const model = ['pricingModel.ts', 'displayCurrency.ts', 'pricingRender.ts']
+const model = ['pricingModel.ts', 'pricingRender.ts']
   .map((f) => unimport(unexport(strip(f))))
   .join('\n');
 const client = unimport(unexport(strip('landingClient.ts')));

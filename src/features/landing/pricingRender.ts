@@ -16,7 +16,6 @@ import {
   type PublicPlan,
   type PublicPricing,
 } from './pricingModel.ts';
-import { displayAmount, type DisplayCurrency } from './displayCurrency.ts';
 
 type PricingStrings = (typeof en)['pricing'];
 
@@ -66,24 +65,8 @@ function featureLabel(key: DisplayFeature, s: PricingStrings): string {
   return t(s.feature[key]);
 }
 
-/** A price in the display currency, plus the original ("≈ <USD price>") when it was converted. */
-function money(
-  amountMinor: number,
-  currency: string,
-  display: DisplayCurrency,
-  cfg: LandingConfig,
-): { text: string; approx: string } {
-  const shown = displayAmount(amountMinor, currency, display);
-  return {
-    text: formatAmount(shown.amountMinor, shown.currency, cfg.locale),
-    approx: shown.converted
-      ? t(cfg.strings.approx, { amount: formatAmount(amountMinor, currency, cfg.locale) })
-      : '',
-  };
-}
-
-function approxTag(approx: string): string {
-  return approx ? ` <span class="price-approx">${approx}</span>` : '';
+function money(amountMinor: number, currency: string, cfg: LandingConfig): string {
+  return formatAmount(amountMinor, currency, cfg.locale);
 }
 
 const PLAN_LINES = 4;
@@ -92,39 +75,39 @@ export function planCard(
   data: PublicPricing,
   index: number,
   period: Period,
-  display: DisplayCurrency,
   cfg: LandingConfig,
 ): string {
   const s = cfg.strings;
   const plan = data.plans[index];
   if (!plan) return '';
   const popular = plan.key === POPULAR_PLAN;
-  const price = money(perMonthMinor(plan, period), plan.currency, display, cfg);
+  const price = money(perMonthMinor(plan, period), plan.currency, cfg);
   const offer =
     cfg.offer && period === 'monthly' && Date.now() < Date.parse(cfg.offer.endsAt) ? cfg.offer : null;
   const unit = plan.perBranch ? s.unitMonthBranch : s.unitMonth;
-  let big = escapeHtml(price.text);
+  let big = escapeHtml(price);
   let old = '';
-  let below = `<p class="n-plan-per">${t(unit)}${approxTag(price.approx)}</p><p class="n-plan-billed">${
+  let below = `<p class="n-plan-per">${t(unit)}</p><p class="n-plan-billed">${
     period === 'monthly'
       ? t(s.billedMonthly)
       : t(plan.perBranch ? s.billedYearlyPerBranch : s.billedYearly, {
-          amount: money(plan.annualMinor, plan.currency, display, cfg).text,
+          amount: money(plan.annualMinor, plan.currency, cfg),
         })
   }</p>`;
   if (offer) {
     const disc = money(
       Math.round((plan.monthlyMinor * (100 - offer.percentOff)) / 100),
       plan.currency,
-      display,
       cfg,
     );
-    big = escapeHtml(disc.text);
-    old = `<s class="n-plan-old">${escapeHtml(price.text)}</s>`;
-    below = `<p class="n-plan-per">${t(s.offerThen, { unit: interpolate(unit), months: offer.months, normal: price.text })}${approxTag(disc.approx)}</p><p class="n-plan-code">${t(s.offerCode, { code: offer.code })}</p>`;
+    big = escapeHtml(disc);
+    old = `<s class="n-plan-old">${escapeHtml(price)}</s>`;
+    below = `<p class="n-plan-per">${t(s.offerThen, { unit: interpolate(unit), months: offer.months, normal: price })}</p><p class="n-plan-code">${t(s.offerCode, { code: offer.code })}</p>`;
   }
   const { features } = planHighlights(data.plans, index);
-  const lines = [staffLine(plan, s), locationLine(plan, s), ...features.map((k) => featureLabel(k, s))]
+  const multi = plan.perBranch || plan.maxBranches === null || plan.maxBranches > 1;
+  const featureKeys = multi ? features.filter((k) => k !== 'multi_branch') : features;
+  const lines = [staffLine(plan, s), locationLine(plan, s), ...featureKeys.map((k) => featureLabel(k, s))]
     .slice(0, PLAN_LINES)
     .map((l) => `<li>${CHECK_ICON}<span>${l}</span></li>`)
     .join('');

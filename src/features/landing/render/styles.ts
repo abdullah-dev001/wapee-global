@@ -98,10 +98,6 @@ p { margin: 0; }
 /* Pricing */
 .save { background: var(--accent); color: var(--primary); border-radius: ${px(radius.full)}; padding: 0 ${px(spacing[8])}; font-size: ${px(fontSize.sm)}; font-weight: 700; line-height: 1.7; }
 .save[hidden] { display: none; }
-.price-approx { color: var(--muted); font-size: ${px(fontSize.base)}; font-weight: 600; white-space: nowrap; }
-.currency-note { text-align: center; color: var(--primary); font-weight: 600; margin-top: ${px(spacing[24])}; font-size: ${px(fontSize.lg)}; }
-.currency-note[hidden] { display: none; }
-.currency-note + .fineprint { margin-top: ${px(spacing[6])}; }
 .fineprint { text-align: center; color: var(--text-2); margin-top: ${px(spacing[24])}; font-size: ${px(fontSize.lg)}; }
 .skeleton { background: var(--border); border-radius: var(--r-md); }
 @media (prefers-reduced-motion: no-preference) { .skeleton { animation: shimmer ${duration.skeletonPulse}ms ease-in-out infinite; } }

@@ -126,21 +126,21 @@ describe('plan cards under the offer', () => {
   const past = new Date(Date.now() - 86_400_000).toISOString();
 
   it('monthly: discounted price, the old price and "With code XMAS30" under it', () => {
-    const html = planCard(pricing, 0, 'monthly', 'USD', cfg(future));
+    const html = planCard(pricing, 0, 'monthly', cfg(future));
     expect(text(html)).toContain('$28');
     expect(html).toContain('<s class="n-plan-old">$40</s>');
     expect(html).toContain('<p class="n-plan-code">With code XMAS30</p>');
   });
 
   it('yearly and after endsAt: no discount and no code', () => {
-    expect(planCard(pricing, 0, 'yearly', 'USD', cfg(future))).not.toContain('XMAS30');
-    const after = planCard(pricing, 0, 'monthly', 'USD', cfg(past));
+    expect(planCard(pricing, 0, 'yearly', cfg(future))).not.toContain('XMAS30');
+    const after = planCard(pricing, 0, 'monthly', cfg(past));
     expect(after).not.toContain('XMAS30');
     expect(after).not.toContain('n-plan-old');
   });
 
   it('plan links keep ?plan=&interval= and the signed-in variant goes to billing', () => {
-    const html = planCard(pricing, 0, 'monthly', 'USD', cfg(future));
+    const html = planCard(pricing, 0, 'monthly', cfg(future));
     expect(html).toContain('href="/signup?plan=team&amp;interval=month"');
     expect(html).toContain('auth-in" href="/settings/billing?plan=team&amp;interval=month"');
   });

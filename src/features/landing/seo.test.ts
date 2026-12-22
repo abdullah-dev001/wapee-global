@@ -14,7 +14,7 @@ async function privateTopLevelRoutes(): Promise<string[]> {
   for (const group of ['(app)', '(admin)', '(auth)']) {
     const dir = nodeFs.join(nodeFs.root, 'app', group);
     for (const entry of nodeFs.readdirSync(dir)) {
-      if (entry === '_layout.tsx') continue;
+      if (entry === '_layout.tsx' || entry.startsWith('.')) continue;
       names.add(entry.replace(/\.tsx?$/, ''));
     }
   }
