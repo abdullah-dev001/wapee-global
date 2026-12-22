@@ -23,15 +23,15 @@ Status: done · Phase: pre-launch · Last updated: 2026-12-01
 | scripts/build-landing.mjs | `--check-env` in `prebuild:web` (fails clearly without the Supabase env vars); runs in `postbuild:web`: moves Expo's `dist/index.html` to `dist/_app/shell.html`, writes `index.html`, `refund.html`, `assets/landing/landing.<hash>.js` + DM Sans ttf, `privacy.html` + `terms.html` (from `legal/*.html`), `icons/og-image.png` (via `scripts/ogImage.mjs`), `robots.txt`, `sitemap.xml`. Needs `EXPO_PUBLIC_SUPABASE_URL` / `_ANON_KEY` (reads `.env`). |
 | scripts/ogImage.mjs | Renders the 1200x630 Open Graph/Twitter share image (brand-style SVG → PNG via `sharp`, a real `dependencies` entry — build-time only, never imported by the shipped app). |
 | src/features/landing/i18n/en.json | All page strings (English base; not loaded into the app bundle) |
-| src/features/landing/pricingModel.ts | Pure, import-free: parse RPC payload, format, yearly maths, plan highlights, compare rows, add-on availability |
+| src/features/landing/pricingModel.ts | Pure, import-free: parse RPC payload, format, yearly maths, plan highlights, `addonOffered` (also used by the app's Billing add-ons card) |
 | src/features/landing/landingClient.ts | Browser script: fetch prices, period + currency toggles, mobile menu, JSON-LD offers |
-| src/features/landing/pricingRender.ts | HTML for plan cards, add-on rows, compare table (in the display currency); `LandingConfig` type |
+| src/features/landing/pricingRender.ts | HTML for the plan cards (display currency, holiday price + "With code" line); `LandingConfig` type |
 | src/features/landing/displayCurrency.ts | Pure, import-free: AED peg, conversion, time-zone detection, safe localStorage; tests `displayCurrency.test.ts` |
 | src/features/landing/authSession.ts | Pure session reader (`readStoredSession`, `readSignedIn`, `truncateName`, max 18 chars), inlined into `<head>`; tests in `authSession.test.ts`, `landingAuth.test.ts` (runs the real head script against a fake browser) |
 | src/features/landing/motionClient.ts | Browser script (inlined after landingClient): header `is-scrolled`, reveal once (`.reveal` > `.is-visible`), `[data-motion].in-view` while on screen, `html.page-hidden` |
-| src/features/landing/render/heroVisual.ts | Hero product visual (HTML/CSS/SVG, sized in em from a container-query font size) + its 8 s timeline CSS |
-| src/features/landing/render/motion.ts | Motion + polish CSS: wordmark, header blur, hero glow + dot grid + marker, heading accent, hovers, reveals, step/icon/CTA loops, pause rules |
-| src/features/landing/render/*.ts | String templates: `page.ts` (landing + refund), `chrome.ts` (head/header/footer), `sections.ts`, `pricingSection.ts`, `illustrations.ts` (original SVG), `icons.ts`, `styles.ts` (CSS from theme tokens), `context.ts` |
+| src/features/landing/holiday.ts | The Christmas offer: `on`, `code` (XMAS30), `percentOff`, `months`, `endsAt`. Everything about the offer reads from here; text in `en.json` |
+| src/features/landing/render/motion.ts | Reveal, header-blur and pause-off-screen CSS |
+| src/features/landing/render/*.ts | String templates: `page.ts` (landing + refund), `chrome.ts` (head/header/footer), `heroSection.ts`, `bentoSections.ts`, `moreSections.ts`, `ctaSection.ts`, `faqItems.ts`, `sections.ts` (FAQ), `pricingSection.ts`, `icons.ts`, `styles.ts` (base + legal CSS from theme tokens), `newStyles.ts` (new design CSS), `context.ts` |
 | src/features/landing/*.test.ts | Model tests, rendered-HTML tests (SEO tags, no price, links, honesty, redirect), price-literal guard |
 
 ## Database
@@ -55,10 +55,14 @@ Status: done · Phase: pre-launch · Last updated: 2026-12-01
 - New tests: `landing.test.ts` extended (robots/Twitter/OG dimensions, title/description length with the REAL brand name, JSON-LD block presence + FAQPage text-match, legal template placeholders); new `seo.test.ts` (OG image is a real 1200x630 PNG by reading the PNG header bytes directly — no image-decoding dependency; `vercel.json`'s private-route header list and `build-landing.mjs`'s robots.txt derivation both stay in sync with the real `app/(app)+(admin)+(auth)` route files, same derivation pattern `reservedSlugs.test.ts` already used; every layout mounts `NoIndexHead`; `/book` stays noindex).
 
 ## UI
-- Logo = text-only wordmark (`.wordmark`, bold, -0.03em, lime underline accent); favicon / PWA icons unchanged. Hero: "Fill your calendar, not your inbox." (marker on the first phrase), visual = phone booking (slots appear, 10:30 picked, Booked + check reveal) + calendar block slides in + "New booking" / "Invoice paid" cards; 8 s loop resting on the final frame.
-- Motion rules: only transform / opacity (a test checks every @keyframes); all loops behind `prefers-reduced-motion: no-preference` (base styles = final frame); loops pause off screen and in hidden tabs; reveals gated by `html.js` with a 3 s `reveal-all` safety net in the head script. Lighthouse 2026-10-10: mobile 95/100/100/100, desktop 100s, CLS ~0.002.
-- Responsive 320 → wide desktop, no horizontal scroll (checked 320/375/768/1440). Mobile menu (<1024) with aria-expanded + Escape; FAQ is native `<details>`; toggle buttons use `aria-pressed`; skip link; one h1.
-- Lighthouse (local, uncompressed, 2026-10-10): mobile 96/100/100/100, desktop 100/100/100/100 (perf/a11y/best practices/SEO).
+- New design (2026-12): hero (pill, "Fill your calendar, not your inbox", calendar panel), who strip, numbers (0% / 24/7 / team price / 14 days), bento features, add-ons from `get_public_pricing`, roles, how it works, pricing, FAQ, final scene. Header is the text wordmark; footer uses `n-footer`.
+- Christmas offer: `holiday.ts` (`on: true`, `code: 'XMAS30'`, 30% off first 3 monthly months, ends 2027-01-10). Customers TYPE the code at checkout, so it shows in: offer bar, pricing line, each monthly plan card ("With code XMAS30"), team number card, Christmas FAQ (also in the FAQ JSON-LD, first entry), final scene.
+- All holiday-only parts carry class `n-xmas` (with an `n-normal` twin, hidden). After `endsAt` (or on load when already past) `landingClient.endOffer()` removes every `.n-xmas`, the offer bar and the Christmas JSON-LD entry, and plan cards re-render without the price cut or code. `holiday.on = false` renders none of it (tested in `holiday.test.ts`).
+- Prices are never in the HTML: skeletons are filled from `get_public_pricing()` (team price, plan cards, add-ons). Plan links carry `?plan=&interval=`; signed-in visitors get "Choose this plan" to Billing and "Go to Dashboard".
+- Motion: only transform / opacity (`landing.test.ts` parses every @keyframes), loops behind `prefers-reduced-motion: no-preference`, reveals gated by `html.js` with a 3 s `reveal-all` safety net.
+- Removed with the new design: old hero visual, who/features/how/CTA band renderers, illustrations, their CSS and strings, compare table and add-on rows renderers.
+- Not run in this task: screenshots, Lighthouse. Last Lighthouse numbers (2026-10-10) are from the old design.
+- Pre-existing test failure: `seo.test.ts` fails when a `.DS_Store` sits in `app/` (macOS file, git-ignored); delete it to pass.
 
 ## Known limits / TODO
 - `npm run web` (dev server) still shows the app at `/`; preview the landing with `npm run build:web` and serve `dist` (fallback to `/_app/shell`).
@@ -68,6 +72,7 @@ Status: done · Phase: pre-launch · Last updated: 2026-12-01
 - Only English; another language = another `i18n/<lang>.json` + a page per language.
 
 ## Changelog
+- 2026-12-23: New landing design with the Christmas offer (code XMAS30) released; old design code, CSS and strings removed; tests updated.
 - 2026-12-01: AED prices for UAE visitors (display only), USD/AED toggle, AED note, Team flat-price line; rendering split into `pricingRender.ts`; build inlines every local import; smoke step 0. Screenshots `docs/screenshots/landing-aed/`. On prod 2026-12-01 (`cf4e0f2`), smoke PASS.
 - 2026-10-24: Operator line on terms + privacy from `brand.operator` ("Abdullah, Lahore, Pakistan").
 - 2026-10-24: Legal pages ready for the Polar review: DRAFT banners removed, governing law Pakistan, accurate processor list + Seoul region, deletion text matches the code, refund page explains Polar's role and email cancellation, terms mention add-staff-by-email and Polar; `brand.supportEmail` = `wapeeglobal@gmail.com`; tests guard against draft/placeholder wording.

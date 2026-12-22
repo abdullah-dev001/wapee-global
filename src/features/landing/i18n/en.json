@@ -20,132 +20,34 @@
     "signedInAs": "Signed in as",
     "account": "Your account"
   },
-  "hero": {
-    "eyebrow": "For salons, clinics, studios and every business that takes appointments",
-    "title": "{{highlight}}, not your inbox.",
-    "titleHighlight": "Fill your calendar",
-    "subtitle": "Clients book themselves 24/7 from your own booking page, while your team calendar, client records and invoices stay in one place.",
-    "primary": "Start 14-day free trial",
-    "secondary": "See pricing",
-    "note": "No credit card needed · Set up in minutes",
-    "illustration": "Illustration: on a phone, a client picks a haircut and a 10:30 time and gets a booked confirmation, while the appointment appears in the team calendar.",
-    "visual": {
-      "business": "Your business",
-      "subtitle": "Book online",
-      "service": "Haircut",
-      "duration": "30 min",
-      "pickTime": "Pick a time",
-      "slots": ["9:30", "10:00", "10:30", "11:00", "11:30", "12:00"],
-      "book": "Book",
-      "booked": "Booked",
-      "bookedDetail": "Haircut · 10:30",
-      "today": "Today",
-      "newBooking": "New booking",
-      "newBookingDetail": "Haircut · 10:30",
-      "invoicePaid": "Invoice paid",
-      "invoiceDetail": "Sample invoice"
-    },
-    "dashboard": "Go to Dashboard"
-  },
-  "who": {
-    "title": "Made for businesses that run on appointments",
-    "line": "If customers book a time with you, {{name}} fits.",
-    "items": {
-      "salons": "Salons & barbers",
-      "beauty": "Beauty & spa",
-      "clinics": "Clinics & physio",
-      "fitness": "Fitness & coaching",
-      "tutoring": "Tutoring & lessons",
-      "repair": "Car & repair services"
-    }
-  },
-  "how": {
-    "title": "Up and running in an afternoon",
-    "subtitle": "Three steps, no setup fees, no training needed.",
-    "step": "Step {{n}}",
-    "steps": {
-      "setup": {
-        "title": "Set up services and hours",
-        "body": "Add what you offer, how long it takes, your prices and when each person works."
-      },
-      "share": {
-        "title": "Share your booking link",
-        "body": "Put your link on social media, Google or your website. Customers pick a time that is really free."
-      },
-      "manage": {
-        "title": "Manage it all in one place",
-        "body": "See every booking, keep client notes and history, and send invoices from the same app."
-      }
-    }
-  },
-  "features": {
-    "title": "Everything you need for the day-to-day",
-    "subtitle": "Plain tools that do the job. Each plan shows exactly what it includes.",
-    "items": {
-      "booking": {
-        "title": "24/7 online booking page",
-        "body": "Customers book themselves day or night, without creating an account. They get a link to cancel or move their booking."
-      },
-      "calendar": {
-        "title": "A calendar for your whole team",
-        "body": "Day, week and list views for every staff member. Double bookings are blocked automatically."
-      },
-      "clients": {
-        "title": "Client records",
-        "body": "Contact details, notes and full visit history for every client, searchable in seconds."
-      },
-      "invoices": {
-        "title": "Invoices and payment tracking",
-        "body": "Create invoices with your own numbering and tax, and record the payments you take."
-      },
-      "reports": {
-        "title": "Reports",
-        "body": "See your revenue and payments at a glance. Team and Business add deeper reports with exports."
-      },
-      "website": {
-        "title": "Your own simple website and reviews",
-        "body": "A clean page for your business with services, hours and reviews from real customers after their visit."
-      },
-      "team": {
-        "title": "Roles, permissions and multiple locations",
-        "body": "Give each person the access they need. Run several locations from one account on Business."
-      },
-      "app": {
-        "title": "Install it like an app",
-        "body": "Add it to your phone's home screen. Booking emails and push notifications keep everyone in the loop."
-      }
-    },
-    "addons": "Need more? Add packages and sessions, inventory, files and photos, forms and consent, or a client portal.",
-    "addonsLink": "See add-ons and prices",
-    "promise": {
-      "commission": "No commission on your bookings",
-      "isolated": "Your data is isolated per business"
-    }
+  "holiday": {
+    "text": "{{percent}}% off your first {{months}} months.",
+    "sub": "Our Christmas and New Year offer. Use code {{code}} at checkout.",
+    "endsIn": "Ends in {{time}}",
+    "dayOne": "{{n}} day",
+    "dayOther": "{{n}} days",
+    "hourOne": "{{n}} hour",
+    "hourOther": "{{n}} hours",
+    "minuteOne": "{{n}} minute",
+    "minuteOther": "{{n}} minutes"
   },
   "pricing": {
-    "title": "Simple pricing",
+    "title": "One flat price for your team",
     "subtitle": "Pick the plan that fits your team. Every plan starts with a 14-day free trial.",
     "billing": "Billing period",
     "monthly": "Monthly",
     "yearly": "Yearly",
     "yearlySave": "{{count}} months free",
-    "popular": "Most popular",
-    "perMonth": "/ month",
-    "perBranchMonth": "/ month per location",
     "billedYearly": "Billed {{amount}} per year",
     "billedYearlyPerBranch": "Billed {{amount}} per location per year",
     "billedMonthly": "Billed monthly",
     "cta": "Start 14-day free trial",
     "ctaSignedIn": "Choose this plan",
-    "everythingIn": "Everything in {{plan}}, plus:",
     "fineprint": "No credit card needed for the trial. Cancel by contacting us. Prices in USD, taxes may apply.",
     "fineprintConverted": "No credit card needed for the trial. Cancel by contacting us. Taxes may apply.",
     "currency": "Currency shown",
     "approx": "≈ {{amount}}",
     "currencyNote": "Billed in {{billing}}. {{display}} shown for reference.",
-    "flatNote": {
-      "team": "One flat price for up to {{count}} staff — no per-staff fees, no commission."
-    },
     "loading": "Loading prices",
     "error": "Prices could not be loaded right now.",
     "retry": "Try again",
@@ -176,19 +78,10 @@
       "multi_branch": "Multiple locations",
       "branch_comparison": "Compare locations side by side"
     },
-    "addonFeature": "{{feature}} available as an add-on",
     "addons": {
       "title": "Add-ons",
       "subtitle": "Extra modules you can add when you need them. Ask us to enable one for your business. Billed per business.",
-      "name": "Add-on",
-      "description": "What it does",
-      "price": "Price",
-      "availability": "Available on",
-      "allPlans": "All plans",
-      "onlyOn": "{{plans}} plan",
-      "includedIn": "included in {{plans}}",
       "perMonth": "{{amount}} / month",
-      "perYear": "{{amount}} / year",
       "items": {
         "packages": "Sell packages of sessions and track how many each client has left.",
         "inventory": "Keep track of retail and product stock, with low-stock alerts.",
@@ -198,20 +91,15 @@
         "custom_roles": "Create your own roles and choose exactly what each one can do."
       }
     },
-    "compare": {
-      "title": "Compare plans",
-      "caption": "What each plan includes",
-      "feature": "Feature",
-      "included": "Included",
-      "notIncluded": "Not included",
-      "addon": "Add-on",
-      "staff": "Staff",
-      "locations": "Locations",
-      "unlimited": "Unlimited"
-    }
+    "holidaySubtitle": "Try free for 14 days, then get {{percent}}% off monthly plans for {{months}} months with code {{code}}.",
+    "offerBadge": "{{percent}}% off",
+    "offerCode": "With code {{code}}",
+    "offerThen": "{{unit}} for {{months}} months, then {{normal}}",
+    "unitMonth": "a month",
+    "unitMonthBranch": "a month per location"
   },
   "faq": {
-    "title": "Questions and answers",
+    "title": "Questions, answered",
     "items": {
       "trial": {
         "q": "Is there a free trial?",
@@ -245,23 +133,22 @@
         "q": "How do I get support?",
         "a": "Email us at {{email}} and we will get back to you."
       }
+    },
+    "more": "Something else? Write to us at",
+    "holiday": {
+      "q": "How does the Christmas offer work?",
+      "a": "Start your free trial and choose a monthly plan by {{date}}. Your first {{months}} paid months are {{percent}}% off. Enter the code {{code}} when you pay. After that you pay the normal price."
     }
   },
-  "cta": {
-    "title": "Ready to fill your calendar?",
-    "body": "Set up your booking page today. Free for 14 days, no credit card needed.",
-    "primary": "Start free trial",
-    "secondary": "Log in",
-    "dashboard": "Go to Dashboard"
-  },
   "footer": {
-    "tagline": "Online booking and everyday management for service businesses.",
+    "tagline": "Online booking and daily management for businesses that run on appointments.",
     "legal": "Legal",
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
     "refund": "Refund Policy",
     "contact": "Contact",
-    "copyright": "© {{year}} {{name}}. All rights reserved."
+    "copyright": "© {{year}} {{name}}. Business names and figures shown in the screens are examples.",
+    "product": "Product"
   },
   "refund": {
     "title": "Refund Policy",
@@ -296,5 +183,362 @@
       }
     },
     "resellerPending": "[name to be added]"
+  },
+  "hero2": {
+    "pillOffer": "{{percent}}% off",
+    "pillText": "Your first {{months}} months, until {{date}}",
+    "pillNormal": "Flat price. Up to 5 staff for one monthly price",
+    "title": "Fill your calendar, not your inbox",
+    "lead": "Customers pick a service, a person and a time on your own booking page. You run the whole day from one calendar.",
+    "ctaOffer": "Start free, then {{percent}}% off",
+    "ctaNormal": "Start free trial",
+    "secondary": "See pricing",
+    "note": "14 days free first. No card needed.",
+    "ornament": "{{percent}}% off",
+    "ornamentOff": "off",
+    "calTitle": "Today at Studio Mia",
+    "calCount": "{{count}} bookings",
+    "hours": [
+      "9 AM",
+      "10 AM",
+      "11 AM",
+      "12 PM",
+      "1 PM",
+      "2 PM"
+    ],
+    "staff": [
+      {
+        "name": "Mia",
+        "items": [
+          {
+            "t": 9,
+            "d": 1.5,
+            "who": "Sophie",
+            "what": "Colour",
+            "k": "a"
+          },
+          {
+            "t": 11,
+            "d": 1,
+            "who": "Grace",
+            "what": "Blow dry",
+            "k": "c"
+          },
+          {
+            "t": 12.75,
+            "d": 1.75,
+            "who": "Ella",
+            "what": "Highlights",
+            "k": "a"
+          }
+        ]
+      },
+      {
+        "name": "Noah",
+        "items": [
+          {
+            "t": 9,
+            "d": 0.95,
+            "who": "James",
+            "what": "Haircut",
+            "k": "b"
+          },
+          {
+            "t": 10.8,
+            "d": 0.67,
+            "who": "Leo",
+            "what": "Beard",
+            "k": "c"
+          },
+          {
+            "t": 12.28,
+            "d": 0.69,
+            "who": "Daniel",
+            "what": "Haircut",
+            "k": "b"
+          }
+        ]
+      },
+      {
+        "name": "Chloe",
+        "items": [
+          {
+            "t": 9.5,
+            "d": 1,
+            "who": "Ava",
+            "what": "Manicure",
+            "k": "c"
+          },
+          {
+            "t": 11,
+            "d": 1.25,
+            "who": "Lily",
+            "what": "Gel nails",
+            "k": "a"
+          },
+          {
+            "t": 13.5,
+            "d": 1,
+            "who": "Ruby",
+            "what": "Pedicure",
+            "k": "b"
+          }
+        ]
+      },
+      {
+        "name": "Lucas",
+        "items": [
+          {
+            "t": 10,
+            "d": 1.25,
+            "who": "Henry",
+            "what": "Cut and beard",
+            "k": "a"
+          },
+          {
+            "t": 12,
+            "d": 1,
+            "who": "Oscar",
+            "what": "Haircut",
+            "k": "b"
+          },
+          {
+            "t": 13.75,
+            "d": 0.85,
+            "who": "Max",
+            "what": "Kids cut",
+            "k": "c"
+          }
+        ]
+      }
+    ],
+    "newBookingWho": "Emma",
+    "newBooking": "New booking",
+    "panelLabel": "What your customer sees",
+    "panelService": "Haircut with Noah",
+    "panelMeta": "45 min",
+    "pick": "Pick a time",
+    "slots": [
+      {
+        "v": 10,
+        "label": "10:00 AM"
+      },
+      {
+        "v": 11.5,
+        "label": "11:30 AM"
+      },
+      {
+        "v": 13,
+        "label": "1:00 PM"
+      },
+      {
+        "v": 14,
+        "label": "2:00 PM"
+      }
+    ],
+    "defaultSlot": 11.5,
+    "booked": "Booked for {{time}}",
+    "bookedNote": "It is already in Noah's column."
+  },
+  "numbers": {
+    "titleA": "Your bookings are yours.",
+    "titleB": "We charge one flat price and never take a cut.",
+    "commission": "Commission on your bookings",
+    "always": "Customers can book, even while you sleep",
+    "teamCap": "A month for your whole team",
+    "teamCapOffer": "A month for your whole team, for your first {{months}} months. With code {{code}}",
+    "trialDays": "14",
+    "trial": "Days to try everything for free",
+    "teamFail": "Flat monthly price"
+  },
+  "more": {
+    "arc": {
+      "title": "And everything after the booking",
+      "body": "Client history, tax invoices, staff commission, reviews, reports, team roles and all your locations.",
+      "items": {
+        "clients": "Clients",
+        "invoices": "Invoices",
+        "commission": "Commission",
+        "reviews": "Reviews",
+        "reports": "Reports",
+        "roles": "Team roles",
+        "locations": "Locations"
+      }
+    },
+    "roles": {
+      "title": "Everyone sees just what they need",
+      "items": {
+        "owner": {
+          "name": "Owner",
+          "text": "Everything: revenue, staff, commission, invoices, website and every location in one view."
+        },
+        "reception": {
+          "name": "Reception",
+          "text": "All bookings, clients and invoices. Your revenue reports stay private."
+        },
+        "staff": {
+          "name": "Staff",
+          "text": "Their own calendar and their own commission. Nothing else to get lost in."
+        },
+        "customer": {
+          "name": "Customer",
+          "text": "A simple booking page. No app and no account, just a link to change or cancel."
+        }
+      }
+    },
+    "addons": {
+      "title": "Add only what your business needs",
+      "subtitle": "Extras for any plan. Switch them on when you are ready."
+    },
+    "how": {
+      "title": "Set up once, then share your link",
+      "steps": {
+        "services": {
+          "name": "Add your services and hours",
+          "text": "List what you offer, how long it takes and when each person works. It takes one afternoon.",
+          "panel": "Your services",
+          "rows": [
+            [
+              "Haircut",
+              "45 min"
+            ],
+            [
+              "Colour and blow dry",
+              "2 h"
+            ],
+            [
+              "Beard trim",
+              "20 min"
+            ],
+            [
+              "Opening hours",
+              "Mon to Sat"
+            ]
+          ]
+        },
+        "link": {
+          "name": "Share your booking link",
+          "text": "Put one link on Instagram, Google or WhatsApp. Customers pick a time that is really free.",
+          "panel": "Your booking link",
+          "rows": [
+            [
+              "Link",
+              "wapee.online/studio-mia"
+            ],
+            [
+              "Instagram",
+              "In your bio"
+            ],
+            [
+              "WhatsApp",
+              "In your status"
+            ],
+            [
+              "Google",
+              "On your profile"
+            ]
+          ]
+        },
+        "calendar": {
+          "name": "Run the day from one calendar",
+          "text": "See every booking, move it, and invoice when the visit is done.",
+          "panel": "Today",
+          "rows": [
+            [
+              "10:30 Haircut",
+              "Emma with Noah"
+            ],
+            [
+              "11:30 Colour",
+              "Ava with Mia"
+            ],
+            [
+              "1:00 Beard trim",
+              "Leo with Noah"
+            ],
+            [
+              "Haircut",
+              "Completed, paid"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "cta2": {
+    "xTitle": "Start 2027 fully booked",
+    "xBody": "Try everything free for 14 days, then take {{percent}}% off your first {{months}} months. Offer ends {{date}}. Use code {{code}}.",
+    "xButton": "Start free trial",
+    "nTitle": "Let customers book tonight",
+    "nBody": "Your booking page can be live today. Try every feature free for 14 days.",
+    "nButton": "Start free trial",
+    "dashboard": "Go to Dashboard"
+  },
+  "hero": {
+    "dashboard": "Go to Dashboard",
+    "title": "{{highlight}}, not your inbox.",
+    "titleHighlight": "Fill your calendar"
+  },
+  "who": {
+    "intro": "For any business that runs on appointments",
+    "items": {
+      "salons": "Salons & barbers",
+      "beauty": "Beauty & spa",
+      "clinics": "Clinics & physio",
+      "fitness": "Fitness & coaching",
+      "tutoring": "Tutoring & lessons",
+      "repair": "Car & repair services"
+    }
+  },
+  "features": {
+    "bento": {
+      "title": "One place to run the whole day",
+      "subtitle": "From the first booking to the last invoice, without the notebook.",
+      "page": {
+        "url": "wapee.online/studio-mia",
+        "name": "Studio Mia",
+        "tagline": "Hair and colour, open until 7 PM",
+        "book": "Book now",
+        "services": [
+          {
+            "name": "Haircut",
+            "time": "45 min"
+          },
+          {
+            "name": "Colour and blow dry",
+            "time": "2 h"
+          },
+          {
+            "name": "Beard trim",
+            "time": "20 min"
+          }
+        ],
+        "title": "Booking page and website",
+        "body": "Your own page with services, reviews and a Book button. Put the link on Instagram, Google or WhatsApp."
+      },
+      "reports": {
+        "title": "Reports",
+        "body": "See what you earned, which services sell and who is busy. Compare any period with the one before.",
+        "chart": "Bookings this week",
+        "days": {
+          "mon": "Mon",
+          "tue": "Tue",
+          "wed": "Wed",
+          "thu": "Thu",
+          "fri": "Fri",
+          "sat": "Sat",
+          "sun": "Sun"
+        }
+      },
+      "whatsapp": {
+        "title": "WhatsApp in one tap",
+        "body": "Confirmations and reminders open already written. You press send.",
+        "message": "Hi Emma, a reminder of your haircut with Noah tomorrow at 11:30 AM. Need to change it? Use this link."
+      },
+      "double": {
+        "title": "No double bookings",
+        "body": "Once a time is taken, nobody else can book it."
+      }
+    }
   }
 }

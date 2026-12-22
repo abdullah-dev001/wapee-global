@@ -67,3 +67,7 @@ qa-results/
 demos/*.json
 !demos/_template.json
 !demos/example-*.json
+
+# New landing design: local preview output and the design files
+.landing/
+design 2/

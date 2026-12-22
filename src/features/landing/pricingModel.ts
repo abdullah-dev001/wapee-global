@@ -226,48 +226,6 @@ export function addonOffered(addon: PublicAddon, plan: PublicPlan): boolean {
   return addon.availablePlans === null || addon.availablePlans.includes(plan.key);
 }
 
-export type CompareCell = 'yes' | 'no' | 'addon';
-export type CompareRow = { key: string; label: string | null; cells: CompareCell[] };
-
-/**
- * Compare-table rows. Feature rows use the display features (label = null: the page
- * looks up its own text); add-on rows use the add-on name from the data. A row that
- * no plan offers in any form is left out.
- */
-export function compareRows(
-  plans: readonly PublicPlan[],
-  addons: readonly PublicAddon[],
-): CompareRow[] {
-  const byKey = new Map(addons.map((a) => [a.key, a]));
-  const cell = (plan: PublicPlan, key: string): CompareCell => {
-    if (hasFeature(plan, key)) return 'yes';
-    const addon = byKey.get(key);
-    return addon && addonOffered(addon, plan) ? 'addon' : 'no';
-  };
-  const rows: CompareRow[] = [];
-  for (const key of DISPLAY_FEATURES) {
-    const cells = plans.map((p) => cell(p, key));
-    if (cells.some((c) => c !== 'no')) rows.push({ key, label: null, cells });
-  }
-  for (const addon of addons) {
-    if ((DISPLAY_FEATURES as readonly string[]).includes(addon.key)) continue;
-    const cells = plans.map((p) => cell(p, addon.key));
-    if (cells.some((c) => c !== 'no')) rows.push({ key: addon.key, label: addon.name, cells });
-  }
-  return rows;
-}
-
-/** Names of the plans an add-on can be bought on (null = every plan) and that include it. */
-export function addonAvailability(
-  addon: PublicAddon,
-  plans: readonly PublicPlan[],
-): { onlyOn: string[] | null; includedIn: string[] } {
-  const includedIn = plans.filter((p) => hasFeature(p, addon.key)).map((p) => p.name);
-  if (addon.availablePlans === null) return { onlyOn: null, includedIn };
-  const onlyOn = plans.filter((p) => addon.availablePlans?.includes(p.key)).map((p) => p.name);
-  return { onlyOn, includedIn };
-}
-
 /** Replaces `{{name}}` placeholders. Values are inserted as-is (escape for HTML afterwards). */
 export function interpolate(template: string, vars: Record<string, string | number> = {}): string {
   return template.replace(/\{\{(\w+)\}\}/g, (match, key: string) =>

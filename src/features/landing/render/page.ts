@@ -5,12 +5,15 @@
  */
 import { interpolate } from '../pricingModel.ts';
 import { attr, inlineJson, tx, type PageContext } from './context.ts';
-import { footer, head, header, logo } from './chrome.ts';
+import { footer, head, header, logo, offerBar } from './chrome.ts';
 import { pricing } from './pricingSection.ts';
-import { ctaBand, faq, features, hero, how, who } from './sections.ts';
-import { heroVisualCss } from './heroVisual.ts';
+import { ctaBand, faq, features, hero, who } from './sections.ts';
 import { motionCss } from './motion.ts';
 import { landingCss, legalCss } from './styles.ts';
+import { newCss } from './newStyles.ts';
+import { more } from './moreSections.ts';
+import { faqItems } from './faqItems.ts';
+import { holiday } from '../holiday.ts';
 
 /** Plain text (no HTML escaping) for JSON-LD: `inlineJson` already makes the script tag safe. */
 function plain(ctx: PageContext, template: string, vars: Record<string, string | number> = {}) {
@@ -101,7 +104,7 @@ export function websiteJsonLd(ctx: PageContext): Record<string, unknown> {
  * so the two can never drift apart. Order follows `Object.values`, same as the rendered list.
  */
 export function faqJsonLd(ctx: PageContext): Record<string, unknown> {
-  const items = Object.values(ctx.s.faq.items).map((item) => ({
+  const items = faqItems(ctx).map((item) => ({
     '@type': 'Question',
     name: plain(ctx, item.q),
     acceptedAnswer: { '@type': 'Answer', text: plain(ctx, item.a) },
@@ -124,6 +127,9 @@ export function renderLanding(ctx: PageContext, assets: LandingAssets): string {
     signupPath: ctx.paths.signup,
     billingPath: ctx.paths.billing,
     jsonLd,
+    offer: holiday.on
+      ? { code: holiday.code, percentOff: holiday.percentOff, months: holiday.months, endsAt: holiday.endsAt }
+      : undefined,
     strings: ctx.s.pricing,
   };
   const extra = [
@@ -136,7 +142,7 @@ export function renderLanding(ctx: PageContext, assets: LandingAssets): string {
     `<script type="application/ld+json" id="ld-json">${inlineJson(jsonLd)}</script>`,
     `<script type="application/ld+json">${inlineJson(organizationJsonLd(ctx))}</script>`,
     `<script type="application/ld+json">${inlineJson(websiteJsonLd(ctx))}</script>`,
-    `<script type="application/ld+json">${inlineJson(faqJsonLd(ctx))}</script>`,
+    `<script type="application/ld+json" id="ld-faq"${holiday.on ? ' data-xmas="1"' : ''}>${inlineJson(faqJsonLd(ctx))}</script>`,
   ].join('\n');
   return `<!doctype html>
 <html lang="en" dir="ltr" class="no-js">
@@ -144,17 +150,18 @@ ${head(ctx, {
   title: tx(ctx, ctx.s.meta.title),
   description: tx(ctx, ctx.s.meta.description),
   path: '/',
-  css: assets.fontCss + landingCss + heroVisualCss + motionCss,
+  css: assets.fontCss + landingCss + newCss + motionCss,
   extra,
 })}
 <body>
 <a class="skip" href="#main">${tx(ctx, ctx.s.skip)}</a>
+${offerBar(ctx)}
 ${header(ctx)}
 <main id="main">
 ${hero(ctx)}
 ${who(ctx)}
-${how(ctx)}
 ${features(ctx)}
+${more(ctx)}
 ${pricing(ctx)}
 ${faq(ctx)}
 ${ctaBand(ctx)}
@@ -184,7 +191,7 @@ ${head(ctx, {
   title: `${tx(ctx, r.title)} - ${attr(ctx.brandName)}`,
   description: tx(ctx, r.metaDescription),
   path: ctx.paths.refund,
-  css: o.fontCss + landingCss + motionCss + legalCss,
+  css: o.fontCss + landingCss + newCss + motionCss + legalCss,
 })}
 <body class="legal">
 <header class="site-header"><div class="wrap header-row">${logo(ctx)}</div></header>

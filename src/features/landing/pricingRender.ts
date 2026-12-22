@@ -4,9 +4,6 @@
  */
 import type en from './i18n/en.json';
 import {
-  addonAvailability,
-  addonOffered,
-  compareRows,
   escapeHtml,
   formatAmount,
   interpolate,
@@ -32,11 +29,13 @@ export type LandingConfig = {
   /** Where a signed-in visitor's plan button goes (the app's Billing screen). */
   billingPath: string;
   jsonLd: Record<string, unknown>;
+  /** Holiday discount on monthly plans; absent when no offer runs. */
+  offer?: { code: string; percentOff: number; months: number; endsAt: string };
   strings: PricingStrings;
 };
 
 const CHECK_ICON =
-  '<svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>';
+  '<svg class="n-ck" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>';
 
 // ---------------------------------------------------------------------------
 // Rendering
@@ -87,12 +86,7 @@ function approxTag(approx: string): string {
   return approx ? ` <span class="price-approx">${approx}</span>` : '';
 }
 
-function flatNote(plan: PublicPlan, s: PricingStrings): string {
-  const notes: Record<string, string> = s.flatNote;
-  const note = notes[plan.key];
-  if (!note || plan.staffCap === null) return '';
-  return `<p class="plan-flat">${t(note, { count: plan.staffCap })}</p>`;
-}
+const PLAN_LINES = 4;
 
 export function planCard(
   data: PublicPricing,
@@ -106,100 +100,44 @@ export function planCard(
   if (!plan) return '';
   const popular = plan.key === POPULAR_PLAN;
   const price = money(perMonthMinor(plan, period), plan.currency, display, cfg);
-  const amount = price.text;
-  const yearly = money(plan.annualMinor, plan.currency, display, cfg).text;
-  const billed =
+  const offer =
+    cfg.offer && period === 'monthly' && Date.now() < Date.parse(cfg.offer.endsAt) ? cfg.offer : null;
+  const unit = plan.perBranch ? s.unitMonthBranch : s.unitMonth;
+  let big = escapeHtml(price.text);
+  let old = '';
+  let below = `<p class="n-plan-per">${t(unit)}${approxTag(price.approx)}</p><p class="n-plan-billed">${
     period === 'monthly'
       ? t(s.billedMonthly)
-      : t(plan.perBranch ? s.billedYearlyPerBranch : s.billedYearly, { amount: yearly });
-  const { inheritsFrom, features } = planHighlights(data.plans, index);
-  const extras = data.addons
-    .filter((a) => a.key in s.feature && addonOffered(a, plan))
-    .map(
-      (a) =>
-        `<li class="addon-line">${t(s.addonFeature, { feature: interpolate(s.feature[a.key as DisplayFeature]) })}</li>`,
+      : t(plan.perBranch ? s.billedYearlyPerBranch : s.billedYearly, {
+          amount: money(plan.annualMinor, plan.currency, display, cfg).text,
+        })
+  }</p>`;
+  if (offer) {
+    const disc = money(
+      Math.round((plan.monthlyMinor * (100 - offer.percentOff)) / 100),
+      plan.currency,
+      display,
+      cfg,
     );
-  const checks = [
-    `<li>${CHECK_ICON}<span>${staffLine(plan, s)}</span></li>`,
-    `<li>${CHECK_ICON}<span>${locationLine(plan, s)}</span></li>`,
-    inheritsFrom ? `<li class="inherit">${t(s.everythingIn, { plan: inheritsFrom })}</li>` : '',
-    ...features.map((k) => `<li>${CHECK_ICON}<span>${featureLabel(k, s)}</span></li>`),
-    ...extras,
-  ].join('');
+    big = escapeHtml(disc.text);
+    old = `<s class="n-plan-old">${escapeHtml(price.text)}</s>`;
+    below = `<p class="n-plan-per">${t(s.offerThen, { unit: interpolate(unit), months: offer.months, normal: price.text })}${approxTag(disc.approx)}</p><p class="n-plan-code">${t(s.offerCode, { code: offer.code })}</p>`;
+  }
+  const { features } = planHighlights(data.plans, index);
+  const lines = [staffLine(plan, s), locationLine(plan, s), ...features.map((k) => featureLabel(k, s))]
+    .slice(0, PLAN_LINES)
+    .map((l) => `<li>${CHECK_ICON}<span>${l}</span></li>`)
+    .join('');
   const id = `plan-${escapeHtml(plan.key)}`;
-  return `<article class="plan${popular ? ' plan-popular' : ''}" aria-labelledby="${id}">
-  ${popular ? `<p class="plan-badge">${t(s.popular)}</p>` : ''}
-  <h3 id="${id}" class="plan-name">${escapeHtml(plan.name)}</h3>
-  <p class="plan-for">${forLine(plan, s)}</p>
-  <p class="plan-price"><span class="plan-amount">${escapeHtml(amount)}</span> <span class="plan-unit">${t(plan.perBranch ? s.perBranchMonth : s.perMonth)}</span>${approxTag(price.approx)}</p>
-  <p class="plan-billed">${billed}</p>
-  ${flatNote(plan, s)}
-  <a class="btn ${popular ? 'btn-primary' : 'btn-outline'} btn-block auth-out" href="${escapeHtml(planChoiceHref(cfg.signupPath, plan.key, period))}">${t(s.cta)}</a>
-  <a class="btn ${popular ? 'btn-primary' : 'btn-outline'} btn-block auth-in" href="${escapeHtml(planChoiceHref(cfg.billingPath, plan.key, period))}">${t(s.ctaSignedIn)}</a>
-  <ul class="checks">${checks}</ul>
+  const btn = popular ? 'n-btn-lime' : 'n-btn';
+  return `<article class="n-plan${popular ? ' n-plan-dark' : ''}" aria-labelledby="${id}">
+  <h3 id="${id}" class="n-plan-name">${escapeHtml(plan.name)}</h3>
+  ${offer ? `<span class="n-plan-badge">${t(s.offerBadge, { percent: offer.percentOff })}</span>` : ''}
+  <p class="n-plan-for">${forLine(plan, s)}</p>
+  <p class="n-plan-price"><span class="n-plan-amount">${big}</span>${old}</p>
+  ${below}
+  <ul class="n-plan-list">${lines}</ul>
+  <a class="${btn} n-plan-cta auth-out" href="${escapeHtml(planChoiceHref(cfg.signupPath, plan.key, period))}">${t(s.cta)}</a>
+  <a class="${btn} n-plan-cta auth-in" href="${escapeHtml(planChoiceHref(cfg.billingPath, plan.key, period))}">${t(s.ctaSignedIn)}</a>
 </article>`;
-}
-
-export function addonsRows(
-  data: PublicPricing,
-  period: Period,
-  display: DisplayCurrency,
-  cfg: LandingConfig,
-): string {
-  const s = cfg.strings.addons;
-  const descriptions: Record<string, string> = s.items;
-  return data.addons
-    .map((a) => {
-      const { onlyOn, includedIn } = addonAvailability(a, data.plans);
-      let where = onlyOn ? t(s.onlyOn, { plans: onlyOn.join(', ') }) : t(s.allPlans);
-      if (includedIn.length > 0) where += `; ${t(s.includedIn, { plans: includedIn.join(', ') })}`;
-      const m = money(
-        period === 'monthly' ? a.monthlyMinor : a.annualMinor,
-        a.currency,
-        display,
-        cfg,
-      );
-      const price =
-        t(period === 'monthly' ? s.perMonth : s.perYear, { amount: m.text }) + approxTag(m.approx);
-      return `<tr>
-  <th scope="row" data-label="${t(s.name)}">${escapeHtml(a.name)}</th>
-  <td data-label="${t(s.description)}">${descriptions[a.key] ? t(descriptions[a.key] ?? '') : ''}</td>
-  <td data-label="${t(s.price)}" class="nowrap">${price}</td>
-  <td data-label="${t(s.availability)}">${where}</td>
-</tr>`;
-    })
-    .join('');
-}
-
-export function compareTable(data: PublicPricing, cfg: LandingConfig): string {
-  const s = cfg.strings;
-  const c = s.compare;
-  const cell = (v: 'yes' | 'no' | 'addon'): string =>
-    v === 'yes'
-      ? `<td class="cell-yes">${CHECK_ICON}<span class="sr-only">${t(c.included)}</span></td>`
-      : v === 'addon'
-        ? `<td class="cell-addon">${t(c.addon)}</td>`
-        : `<td class="cell-no"><span aria-hidden="true">–</span><span class="sr-only">${t(c.notIncluded)}</span></td>`;
-  const head = data.plans.map((p) => `<th scope="col">${escapeHtml(p.name)}</th>`).join('');
-  const staff = data.plans
-    .map((p) => `<td>${p.staffCap === null ? t(c.unlimited) : String(p.staffCap)}</td>`)
-    .join('');
-  const locations = data.plans
-    .map((p) => `<td>${p.maxBranches === null ? t(c.unlimited) : String(p.maxBranches)}</td>`)
-    .join('');
-  const rows = compareRows(data.plans, data.addons)
-    .map((r) => {
-      const label = r.label ? escapeHtml(r.label) : featureLabel(r.key as DisplayFeature, s);
-      return `<tr><th scope="row">${label}</th>${r.cells.map(cell).join('')}</tr>`;
-    })
-    .join('');
-  return `<table class="compare-table">
-  <caption class="sr-only">${t(c.caption)}</caption>
-  <thead><tr><th scope="col">${t(c.feature)}</th>${head}</tr></thead>
-  <tbody>
-    <tr><th scope="row">${t(c.staff)}</th>${staff}</tr>
-    <tr><th scope="row">${t(c.locations)}</th>${locations}</tr>
-    ${rows}
-  </tbody>
-</table>`;
 }

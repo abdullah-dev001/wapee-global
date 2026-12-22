@@ -74,6 +74,7 @@
     "prebuild:web": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/build-landing.mjs --check-env && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-web-manifest.mjs && node scripts/strip-dev-routes.mjs",
     "manifest": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-web-manifest.mjs",
     "postbuild:web": "node scripts/strip-dev-routes.mjs --restore && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/build-landing.mjs",
+    "landing:preview": "mkdir -p .landing/_app && ([ -f .landing/_app/shell.html ] || printf %s '<!doctype html><html><body><div id=\"root\"></div></body></html>' > .landing/index.html) && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --env-file-if-exists=.env scripts/build-landing.mjs --out .landing && python3 -m http.server 4321 -d .landing",
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke:public": "node scripts/smoke-public.mjs",
