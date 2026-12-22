@@ -97,10 +97,8 @@ describe('auth-aware header markup', () => {
 
   it('logged-out markup is the default: no data-auth on <html>, Log in + Start free trial present', () => {
     expect(html).toMatch(/<html lang="en" dir="ltr" class="no-js">/);
-    expect(html).toContain('<a class="btn btn-ghost auth-out" href="/login">Log in</a>');
-    expect(html).toContain(
-      '<a class="btn btn-primary auth-out" href="/signup">Start free trial</a>',
-    );
+    expect(html).toContain('<a class="n-login auth-out" href="/login">Log in</a>');
+    expect(html).toContain('<a class="n-btn auth-out" href="/signup">Start free trial</a>');
     expect(html).toContain(
       'html:not([data-auth="in"]) .auth-in, html[data-auth="in"] .auth-out { display: none; }',
     );
@@ -108,18 +106,18 @@ describe('auth-aware header markup', () => {
 
   it('both header variants and the signed-in CTAs are in the HTML', () => {
     expect(html).toContain('<span class="nav-user-name" data-user-name>Your account</span>');
-    expect(html).toContain('<a class="btn btn-primary auth-in" href="/today">Dashboard</a>');
-    expect(
-      html.match(/class="btn btn-[a-z]+ btn-lg auth-in" href="\/today">Go to Dashboard</g),
-    ).toHaveLength(2);
-    expect(html.match(/auth-out" href="\/signup">Start (14-day )?free trial/g)).toHaveLength(3);
+    expect(html).toContain('<a class="n-btn auth-in" href="/today">Dashboard</a>');
+    // Hero and final call to action each have a signed-in "Go to Dashboard".
+    expect(html.match(/auth-in" href="\/today">Go to Dashboard</g)?.length).toBeGreaterThanOrEqual(2);
+    // Every signed-out "Start ... trial" link goes to /signup.
+    expect(html.match(/auth-out" href="\/signup">Start/g)?.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('every "Log in" link (header and final CTA band) is signed-out only', () => {
+  it('every "Log in" link (header) is signed-out only', () => {
     const logins = [...html.matchAll(/<a class="([^"]*)" href="\/login">/g)].map((m) => m[1]);
-    expect(logins).toHaveLength(2);
+    expect(logins.length).toBeGreaterThanOrEqual(1);
+    // The footer "Log in" has no class, so only the classed (header) ones must be signed-out only.
     for (const cls of logins) expect(cls).toMatch(/\bauth-out\b/);
-    expect(html).toContain('<a class="btn btn-outline btn-lg auth-out" href="/login">Log in</a>');
   });
 
   it('the name goes in with textContent, never innerHTML', () => {

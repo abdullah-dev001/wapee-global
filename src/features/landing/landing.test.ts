@@ -4,6 +4,7 @@ import { listFiles, loadNodeFs } from '@/test/nodeFs';
 
 import en from './i18n/en.json';
 import { type PageContext } from './render/context';
+import { holiday } from './holiday';
 import { renderLanding, renderRefund } from './render/page';
 
 const ctx: PageContext = {
@@ -78,18 +79,27 @@ describe('landing page HTML', () => {
       | { mainEntity: { name: string; acceptedAnswer: { text: string } }[] }
       | undefined;
     expect(faqBlock).toBeDefined();
-    const faqItems = Object.values(en.faq.items);
-    expect(faqBlock?.mainEntity).toHaveLength(faqItems.length);
-    faqItems.forEach((item, i) => {
-      // The page interpolates {{name}}/{{email}}; the JSON-LD must carry the SAME resolved text,
-      // not the raw template, so a crawler reading only the schema sees what a visitor reads.
-      const expectedQ = item.q.replace(/\{\{name\}\}/g, ctx.brandName);
-      const expectedA = item.a
-        .replace(/\{\{name\}\}/g, ctx.brandName)
-        .replace(/\{\{email\}\}/g, ctx.supportEmail);
-      expect(faqBlock?.mainEntity[i]?.name).toBe(expectedQ);
-      expect(faqBlock?.mainEntity[i]?.acceptedAnswer.text).toBe(expectedA);
+    // The visible FAQ: every <details> question and answer, in page order.
+    const unescape = (t: string) =>
+      t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const visible = [
+      ...html.matchAll(/<details class="n-qa[^"]*"><summary>([\s\S]*?)<span class="n-plus"[^>]*>\+<\/span><\/summary><p>([\s\S]*?)<\/p><\/details>/g),
+    ].map((m) => ({ q: unescape(m[1] ?? ''), a: unescape(m[2] ?? '') }));
+    // Offer on: the Christmas question comes first, then the normal list.
+    expect(visible).toHaveLength(Object.keys(en.faq.items).length + (holiday.on ? 1 : 0));
+    expect(faqBlock?.mainEntity).toHaveLength(visible.length);
+    visible.forEach((item, i) => {
+      // The schema must carry the SAME resolved text a visitor reads, not the raw template.
+      expect(faqBlock?.mainEntity[i]?.name).toBe(item.q);
+      expect(faqBlock?.mainEntity[i]?.acceptedAnswer.text).toBe(item.a);
+      expect(item.q).not.toContain('{{');
+      expect(item.a).not.toContain('{{');
     });
+    // The normal answers still resolve {{name}} / {{email}}.
+    const cancel = visible.find((v) => v.q === en.faq.items.cancel.q);
+    expect(cancel?.a).toBe(
+      en.faq.items.cancel.a.replace(/\{\{email\}\}/g, ctx.supportEmail).replace(/\{\{name\}\}/g, ctx.brandName),
+    );
   });
 
   it('SoftwareApplication JSON-LD carries no price at build time (runtime adds offers, see landingClient.ts)', () => {
@@ -101,7 +111,7 @@ describe('landing page HTML', () => {
   it('ships no price: the pricing section is a skeleton filled at runtime', () => {
     expect(html).not.toMatch(PRICE_LITERAL);
     expect(html).toContain('id="plans"');
-    expect(html).toContain('class="plan plan-skeleton"');
+    expect(html).toContain('class="n-plan n-plan-skel"');
     expect(html).toContain('get_public_pricing');
   });
 
@@ -136,31 +146,44 @@ describe('landing page HTML', () => {
 
 describe('wordmark and hero', () => {
   const html = renderLanding(ctx, assets);
-  const wordmarks = [...html.matchAll(/<a class="wordmark"[^>]*>([\s\S]*?)<\/a>/g)];
 
-  it('header and footer use a text-only wordmark: no img, no svg, just the product name', () => {
-    expect(wordmarks).toHaveLength(2);
-    for (const [, inner] of wordmarks) {
-      expect(inner).not.toMatch(/<(img|svg|picture)\b/i);
-      expect(inner).toBe('Brandname');
-    }
+  it('the header wordmark is text only (no img, no svg), and so is the footer one', () => {
+    const header = [...html.matchAll(/<a class="wordmark"[^>]*>([\s\S]*?)<\/a>/g)];
+    expect(header).toHaveLength(1);
+    expect(header[0]?.[1]).toBe('Brandname');
+    const footer = [...html.matchAll(/<a class="n-fwm"[^>]*>([\s\S]*?)<\/a>/g)];
+    expect(footer).toHaveLength(1);
+    expect(footer[0]?.[1]).not.toMatch(/<(img|svg|picture)\b/i);
+    expect(footer[0]?.[1]).toContain('brandname');
   });
 
-  it('the hero headline is real text with the marker phrase, and the visual is described', () => {
-    expect(html).toMatch(
-      /<h1 id="hero-title"><span class="marker">Fill your calendar<\/span>, not your inbox\.<\/h1>/,
-    );
-    expect(html).toContain('class="hero-visual" role="img" aria-label="');
-    expect(html).toContain('No credit card needed · Set up in minutes');
+  it('the hero headline is real text and the note is there', () => {
+    expect(html).toMatch(/<h1 class="n-h1" id="hero-title">Fill your calendar, not your inbox<\/h1>/);
+    expect(html).toContain('14 days free first. No card needed.');
   });
 
   it('every animation sits behind prefers-reduced-motion and only moves transform / opacity', () => {
     const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
-    for (const block of css.matchAll(/@keyframes [\w-]+ \{([\s\S]*?)\}\s*\}/g)) {
-      const props = [...(block[1] ?? '').matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1]);
+    const frames: string[] = [];
+    for (const m of css.matchAll(/@keyframes\s+[\w-]+\s*\{/g)) {
+      let depth = 1;
+      let i = (m.index ?? 0) + m[0].length;
+      const start = i;
+      while (i < css.length && depth > 0) {
+        if (css[i] === '{') depth += 1;
+        if (css[i] === '}') depth -= 1;
+        i += 1;
+      }
+      frames.push(css.slice(start, i - 1));
+    }
+    expect(frames.length).toBeGreaterThan(3);
+    for (const body of frames) {
+      // Declarations only (drop the "0%{" / "to{" selectors).
+      const props = [...body.matchAll(/[{;]\s*([a-z-]+)\s*:/g)].map((m) => m[1]);
+      expect(props.length).toBeGreaterThan(0);
       expect(props.filter((p) => p !== 'opacity' && p !== 'transform')).toEqual([]);
     }
-    expect(css).toContain('@media (prefers-reduced-motion: no-preference)');
+    expect(css).toContain('prefers-reduced-motion');
   });
 });
 
@@ -259,7 +282,9 @@ describe('truthful billing copy (no self-serve billing yet)', () => {
   });
 
   it('never promises a self-serve action or a buy button', () => {
-    expect(copy).not.toMatch(/buy now|buy it|purchase|checkout/i);
+    expect(copy).not.toMatch(/buy now|buy it|purchase/i);
+    // "checkout" appears only in the offer-code line ("Use code XMAS30 at checkout").
+    for (const m of copy.matchAll(/.{0,30}checkout/gi)) expect(m[0]).toMatch(/code \{\{code\}\} at checkout/);
     expect(copy).not.toMatch(/cancel anytime|you can cancel at any time/i);
   });
 

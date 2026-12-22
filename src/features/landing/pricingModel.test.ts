@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  addonAvailability,
   addonOffered,
-  compareRows,
   formatAmount,
   interpolate,
   parsePublicPricing,
@@ -195,32 +193,13 @@ describe('what each plan includes (from the gating flags)', () => {
     const d = data();
     const all = d.plans.flatMap((_, i) => planHighlights(d.plans, i).features as string[]);
     expect(all).not.toContain('embed_widget');
-    expect(compareRows(d.plans, d.addons).map((r) => r.key)).not.toContain('embed_widget');
   });
 
   it('custom roles: not on Solo, add-on on Team, included in Business', () => {
     const d = data();
-    const row = compareRows(d.plans, d.addons).find((r) => r.key === 'custom_roles');
-    expect(row?.cells).toEqual(['no', 'addon', 'yes']);
     const addon = d.addons[1];
     if (!addon) throw new Error('no addon');
     expect(d.plans.map((p) => addonOffered(addon, p))).toEqual([false, true, false]);
-    expect(addonAvailability(addon, d.plans)).toEqual({
-      onlyOn: ['Team'],
-      includedIn: ['Business'],
-    });
-  });
-
-  it('an add-on on every plan is an add-on row everywhere', () => {
-    const d = data();
-    expect(compareRows(d.plans, d.addons).find((r) => r.key === 'packages')).toEqual({
-      key: 'packages',
-      label: 'Packages',
-      cells: ['addon', 'addon', 'addon'],
-    });
-    const packages = d.addons[0];
-    if (!packages) throw new Error('no addon');
-    expect(addonAvailability(packages, d.plans)).toEqual({ onlyOn: null, includedIn: [] });
   });
 });
 

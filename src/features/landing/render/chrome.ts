@@ -2,17 +2,37 @@
 import { colors } from '../../../lib/theme/colors.ts';
 import { attr, tx, type PageContext } from './context.ts';
 import { icon } from './icons.ts';
+import { holiday } from '../holiday.ts';
 
 /** Text-only wordmark (no icon): bold DM Sans, tight tracking, a small lime underline accent (CSS). */
 export function logo(ctx: PageContext): string {
   return `<a class="wordmark" href="/" aria-label="${tx(ctx, ctx.s.nav.home)}">${attr(ctx.brandName)}</a>`;
 }
 
+/** Offer bar above the header (home page only). The countdown and removal at the end date run in landingClient. */
+export function offerBar(ctx: PageContext): string {
+  if (!holiday.on) return '';
+  const h = ctx.s.holiday;
+  const strings = {
+    endsIn: h.endsIn,
+    dayOne: h.dayOne,
+    dayOther: h.dayOther,
+    hourOne: h.hourOne,
+    hourOther: h.hourOther,
+    minuteOne: h.minuteOne,
+    minuteOther: h.minuteOther,
+  };
+  return `<a class="n-offer" id="offer-bar" href="#pricing" data-ends="${attr(holiday.endsAt)}" data-strings="${attr(JSON.stringify(strings))}">
+  <span class="n-offer-text"><strong>${tx(ctx, h.text, { percent: holiday.percentOff, months: holiday.months })}</strong> ${tx(ctx, h.sub, { code: holiday.code })}</span>
+  <span class="n-offer-pill" id="offer-countdown" hidden></span>
+</a>`;
+}
+
 export function header(ctx: PageContext): string {
   const n = ctx.s.nav;
   const link = (href: string, label: string) => `<li><a href="${href}">${tx(ctx, label)}</a></li>`;
-  return `<header class="site-header">
-<div class="wrap header-row">
+  return `<header class="site-header n-header">
+<div class="n-wrap header-row">
   ${logo(ctx)}
   <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">
     <span class="sr-only">${tx(ctx, n.menu)}</span>${icon('menu', 'icon icon-menu')}${icon('close', 'icon icon-close')}
@@ -22,10 +42,10 @@ export function header(ctx: PageContext): string {
       ${link('#features', n.features)}${link('#how', n.how)}${link('#pricing', n.pricing)}${link('#faq', n.faq)}
     </ul>
     <div class="nav-actions">
-      <a class="btn btn-ghost auth-out" href="${attr(ctx.paths.login)}">${tx(ctx, n.login)}</a>
-      <a class="btn btn-primary auth-out" href="${attr(ctx.paths.signup)}">${tx(ctx, n.trial)}</a>
+      <a class="n-login auth-out" href="${attr(ctx.paths.login)}">${tx(ctx, n.login)}</a>
+      <a class="n-btn auth-out" href="${attr(ctx.paths.signup)}">${tx(ctx, n.trial)}</a>
       <span class="nav-user auth-in"><span class="sr-only">${tx(ctx, n.signedInAs)} </span><span class="nav-user-name" data-user-name>${tx(ctx, n.account)}</span></span>
-      <a class="btn btn-primary auth-in" href="${attr(ctx.paths.dashboard)}">${tx(ctx, n.dashboard)}</a>
+      <a class="n-btn auth-in" href="${attr(ctx.paths.dashboard)}">${tx(ctx, n.dashboard)}</a>
     </div>
   </nav>
 </div>
@@ -43,25 +63,18 @@ function fillUserName(): string {
 
 export function footer(ctx: PageContext): string {
   const f = ctx.s.footer;
-  return `<footer class="site-footer">
-<div class="wrap">
-  <div class="footer-grid">
-    <div>${logo(ctx)}<p class="footer-tagline">${tx(ctx, f.tagline)}</p></div>
-    <div>
-      <h2>${tx(ctx, f.legal)}</h2>
-      <ul>
-        <li><a href="${attr(ctx.paths.terms)}">${tx(ctx, f.terms)}</a></li>
-        <li><a href="${attr(ctx.paths.privacy)}">${tx(ctx, f.privacy)}</a></li>
-        <li><a href="${attr(ctx.paths.refund)}">${tx(ctx, f.refund)}</a></li>
-      </ul>
-    </div>
-    <div>
-      <h2>${tx(ctx, f.contact)}</h2>
-      <ul><li><a href="mailto:${attr(ctx.supportEmail)}">${attr(ctx.supportEmail)}</a></li></ul>
-    </div>
-  </div>
-  <p class="copyright">${tx(ctx, f.copyright, { year: ctx.year })}</p>
+  const n = ctx.s.nav;
+  const col = (title: string, links: string) =>
+    `<div class="n-fcol"><strong>${tx(ctx, title)}</strong>${links}</div>`;
+  const a = (href: string, label: string) => `<a href="${attr(href)}">${tx(ctx, label)}</a>`;
+  return `<footer class="n-footer">
+<div class="n-footer-in">
+  <div class="n-fbrand"><a class="n-fwm" href="/" aria-label="${tx(ctx, n.home)}">${attr(ctx.brandName.toLowerCase())}<span>.</span></a><p>${tx(ctx, f.tagline)}</p></div>
+  ${col(f.product, a('/#features', n.features) + a('/#how', n.how) + a('/#pricing', n.pricing) + a('/#faq', n.faq))}
+  ${col(f.legal, a(ctx.paths.terms, f.terms) + a(ctx.paths.privacy, f.privacy) + a(ctx.paths.refund, f.refund))}
+  ${col(f.contact, `<a href="mailto:${attr(ctx.supportEmail)}">${attr(ctx.supportEmail)}</a>` + a(ctx.paths.login, n.login))}
 </div>
+<p class="n-copy">${tx(ctx, f.copyright, { year: ctx.year })}</p>
 </footer>`;
 }
 

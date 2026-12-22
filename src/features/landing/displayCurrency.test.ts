@@ -12,7 +12,7 @@ import {
 } from './displayCurrency';
 import en from './i18n/en.json';
 import { parsePublicPricing, perMonthMinor } from './pricingModel';
-import { addonsRows, planCard, type LandingConfig } from './pricingRender';
+import { planCard, type LandingConfig } from './pricingRender';
 
 const usd = (major: number) => major * 100;
 const aed = (minor: number) => minor / 100;
@@ -164,29 +164,14 @@ describe('rendered prices', () => {
     plain(planCard(pricing, 1, period, display, cfg));
 
   it('AED mode: big AED amount with the USD price next to it', () => {
-    expect(team('AED')).toMatch(/AED\s143 \/ month ≈ \$39 /);
+    expect(team('AED')).toMatch(/AED\s143 a month ≈ \$39 /);
     expect(team('AED', 'yearly')).toMatch(
-      /AED\s119 \/ month ≈ \$32\.50 .*Billed AED\s1,432 per year/,
+      /AED\s119 a month ≈ \$32\.50 .*Billed AED\s1,432 per year/,
     );
   });
 
   it('USD mode: no AED and no approximation', () => {
-    expect(team('USD')).toMatch(/\$39 \/ month/);
+    expect(team('USD')).toMatch(/\$39 a month/);
     expect(team('USD')).not.toMatch(/AED|≈/);
-  });
-
-  it('the Team plan carries the flat-price line in both modes; the others do not', () => {
-    const line = 'One flat price for up to 5 staff — no per-staff fees, no commission.';
-    expect(team('USD')).toContain(line);
-    expect(team('AED')).toContain(line);
-    expect(plain(planCard(pricing, 0, 'monthly', 'AED', cfg))).not.toContain('flat price');
-    expect(plain(planCard(pricing, 2, 'monthly', 'AED', cfg))).not.toContain('flat price');
-  });
-
-  it('add-ons follow the currency', () => {
-    const rows = plain(addonsRows(pricing, 'monthly', 'AED', cfg));
-    expect(rows).toMatch(/AED\s44 \/ month ≈ \$12 /);
-    expect(plain(addonsRows(pricing, 'yearly', 'AED', cfg))).toMatch(/AED\s331 \/ year ≈ \$90 /);
-    expect(plain(addonsRows(pricing, 'monthly', 'USD', cfg))).not.toMatch(/AED/);
   });
 });

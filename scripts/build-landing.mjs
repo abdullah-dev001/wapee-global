@@ -125,6 +125,7 @@ writeFileSync(join(assetDir, `landing.${hash}.js`), script);
 // 3. Fonts (DM Sans, the app font), self-hosted next to the script.
 const fonts = [
   ['400Regular', 400],
+  ['500Medium', 500],
   ['600SemiBold', 600],
   ['700Bold', 700],
 ];
