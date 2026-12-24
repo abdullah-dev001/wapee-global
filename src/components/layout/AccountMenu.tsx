@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Dialog } from '@/components/ui/Dialog';
 import { Text } from '@/components/ui/Text';
 import { Avatar } from '@/components/shared/Avatar';
-import { useSignOut } from '@/features/auth';
+import { useSignOut } from '@/features/auth/api/useAuthMutations';
 import { useCurrentScope, useMyProfile, useMyRoleLabel } from '@/lib/permissions';
 import { theme } from '@/lib/theme';
 
@@ -60,9 +60,7 @@ export function AccountMenu({ open, onClose }: AccountMenuProps) {
       </View>
 
       <View style={styles.rows}>
-        {business ? (
-          <MenuRow label={t('accountMenu.business')} value={business.name} />
-        ) : null}
+        {business ? <MenuRow label={t('accountMenu.business')} value={business.name} /> : null}
         {showBranch && branch ? (
           <MenuRow label={t('accountMenu.branch')} value={branch.name} />
         ) : null}

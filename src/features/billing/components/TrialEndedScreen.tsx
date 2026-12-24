@@ -5,11 +5,12 @@ import Mail from 'lucide-react-native/icons/mail';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { Button, Card, Text } from '@/components/ui';
 import { brand } from '@/config/brand';
 import { launch } from '@/config/launch';
-import { useSignOut } from '@/features/auth';
+import { useSignOut } from '@/features/auth/api/useAuthMutations';
 import { useCurrentScope, usePermission } from '@/lib/permissions';
 import { theme } from '@/lib/theme';
 

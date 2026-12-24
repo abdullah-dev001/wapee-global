@@ -9,8 +9,8 @@ import { Text } from '@/components/ui/Text';
 import { useInteractionState } from '@/components/ui/useInteractionState';
 import { brand } from '@/config/brand';
 import { navLabelKey, type NavItem } from '@/config/navigation';
-import { AdminEntry } from '@/features/admin/components';
-import { useSignOut } from '@/features/auth';
+import { AdminEntry } from '@/features/admin/components/AdminEntry';
+import { useSignOut } from '@/features/auth/api/useAuthMutations';
 import { useVisibleNav } from '@/lib/permissions';
 import { focusRing, theme } from '@/lib/theme';
 

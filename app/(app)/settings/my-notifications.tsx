@@ -1,10 +1,3 @@
-import { RouteGuard } from '@/features/auth';
-import { MyNotificationsScreen } from '@/features/notifications/components';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function MyNotificationsRoute() {
-  return (
-    <RouteGuard>
-      <MyNotificationsScreen />
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/settings/my-notifications');

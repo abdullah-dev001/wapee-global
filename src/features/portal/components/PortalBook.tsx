@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Calendar } from '@/components/shared';
+import { Calendar } from '@/components/shared/Calendar';
 import {
   Button,
   EmptyState,

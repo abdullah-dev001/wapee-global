@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { LegalLinks } from '@/components/shared/LegalLinks';
-import { SignaturePad } from '@/components/shared';
+import { SignaturePad } from '@/components/shared/SignaturePad';
 import { Button, Card, EmptyState, ErrorState, Input, Skeleton, Text } from '@/components/ui';
 import { useTokenFromUrl } from '@/features/booking-manage/useTokenFromUrl';
 import { HoneypotField } from '@/features/booking-public/components/HoneypotField';

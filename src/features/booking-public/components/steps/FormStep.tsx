@@ -4,7 +4,8 @@ import { useForm, useController, useWatch, type Control, type FieldErrors } from
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 
-import { FormField, PhoneInput } from '@/components/shared';
+import { FormField } from '@/components/shared/FormField';
+import { PhoneInput } from '@/components/shared/PhoneInput';
 import { Button, Select, Text, Toggle } from '@/components/ui';
 import { useRevealField } from '@/hooks/useRevealField';
 import { theme } from '@/lib/theme';

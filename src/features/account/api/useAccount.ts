@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { redirectTo, useSession } from '@/features/auth';
+import { redirectTo } from '@/features/auth/api/useAuthMutations';
+import { useSession } from '@/features/auth/SessionProvider';
 import { staleTimes } from '@/lib/query';
 import { getSupabase, verifyPassword } from '@/lib/supabase';
 

@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { Skeleton } from '@/components/ui';
 import { type FeatureKey } from '@/features/plans/featureLogic';
 import { useFeatureFlag } from '@/lib/permissions';

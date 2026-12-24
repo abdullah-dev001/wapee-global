@@ -1,12 +1,3 @@
-import { RouteGuard } from '@/features/auth';
-import { MessagesLogScreen, RequirePermission } from '@/features/notifications/components';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function MessagesLogScreenRoute() {
-  return (
-    <RouteGuard>
-      <RequirePermission permission="settings.booking">
-        <MessagesLogScreen />
-      </RequirePermission>
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/settings/messages');

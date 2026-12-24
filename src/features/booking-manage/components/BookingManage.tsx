@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import LinkIcon from 'lucide-react-native/icons/link';
 
-import { Screen, PageContainer } from '@/components/layout';
+import { Screen } from '@/components/layout/Screen';
+import { PageContainer } from '@/components/layout/PageContainer';
 import { LegalLinks } from '@/components/shared/LegalLinks';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui';
 import { useOverlayDismiss } from '@/components/ui/useOverlayDismiss';

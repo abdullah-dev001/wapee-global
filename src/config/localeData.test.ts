@@ -21,7 +21,23 @@ describe('allCountries', () => {
 
   it('has no reserved, withdrawn or test codes', () => {
     const codes = new Set(allCountries.map((c) => c.code));
-    for (const bad of ['UK', 'EU', 'EZ', 'UN', 'AC', 'IC', 'SU', 'YU', 'ZR', 'DD', 'XA', 'XB', 'XK', 'QO', 'ZZ']) {
+    for (const bad of [
+      'UK',
+      'EU',
+      'EZ',
+      'UN',
+      'AC',
+      'IC',
+      'SU',
+      'YU',
+      'ZR',
+      'DD',
+      'XA',
+      'XB',
+      'XK',
+      'QO',
+      'ZZ',
+    ]) {
       expect(codes.has(bad)).toBe(false);
     }
   });

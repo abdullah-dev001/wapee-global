@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 
 import { callPublicFunction } from '@/features/booking-public/api/client';
-import { useSession } from '@/features/auth';
+import { useSession } from '@/features/auth/SessionProvider';
 import { createQueryKeys, staleTimes } from '@/lib/query';
 import { getSupabase } from '@/lib/supabase';
 import { rpcNull, unwrapRpc } from '@/lib/supabase/rpcResult';

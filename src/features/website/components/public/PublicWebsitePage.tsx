@@ -3,10 +3,12 @@ import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { ErrorState, Skeleton } from '@/components/ui';
 import { BookingChat } from '@/features/booking-chat';
-import { DemoExpiredPage, DemoFrame } from '@/features/demo';
+import { DemoExpiredPage } from '@/features/demo/components/DemoExpiredPage';
+import { DemoFrame } from '@/features/demo/components/DemoFrame';
 import { theme } from '@/lib/theme';
 
 import { PublicApiError } from '@/features/booking-public/types';

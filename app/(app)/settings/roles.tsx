@@ -1,16 +1,3 @@
-import { RouteGuard } from '@/features/auth';
-import { RequirePermission } from '@/features/notifications/components';
-import { RequireFeature } from '@/features/plans/components';
-import { RolesScreen } from '@/features/roles/components';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function RolesRoute() {
-  return (
-    <RouteGuard>
-      <RequirePermission permission="roles.manage">
-        <RequireFeature feature="custom_roles">
-          <RolesScreen />
-        </RequireFeature>
-      </RequirePermission>
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/settings/roles');

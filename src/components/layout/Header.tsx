@@ -11,7 +11,7 @@ import { Text } from '@/components/ui/Text';
 import { useInteractionState } from '@/components/ui/useInteractionState';
 import { LowStockBadge } from '@/features/inventory/components/LowStockBadge';
 import { usePendingApprovalCount } from '@/features/appointments/api/usePendingApprovalCount';
-import { BranchSwitcher } from '@/features/branches/components';
+import { BranchSwitcher } from '@/features/branches/components/BranchSwitcher';
 import { useCurrentScope, useMyProfile, useMyRoleLabel, usePermission } from '@/lib/permissions';
 import { focusRing, theme } from '@/lib/theme';
 

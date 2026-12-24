@@ -1,7 +1,7 @@
 import Head from 'expo-router/head';
 import { Platform } from 'react-native';
 
-import { PublicDeleteAccountPage } from '@/features/account';
+import { PublicDeleteAccountPage } from '@/features/account/components/PublicDeleteAccountPage';
 
 /**
  * `/delete-account` — public, static explanation of how a person deletes their account (store data-deletion

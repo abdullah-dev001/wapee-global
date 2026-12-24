@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Screen } from '@/components/layout';
+import { Screen } from '@/components/layout/Screen';
 import { Card, Text } from '@/components/ui';
 import { brand } from '@/config/brand';
 import { shadow, theme } from '@/lib/theme';

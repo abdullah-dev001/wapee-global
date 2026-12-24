@@ -60,3 +60,12 @@ describe('vercel.json headers', () => {
     }
   });
 });
+
+describe('vercel.json rewrites', () => {
+  const rewritten = (path) => config.rewrites.some((r) => toRegExp(r.source).test(path));
+
+  it('a missing build file is a 404, not the app shell', () => {
+    expect(rewritten('/_expo/static/js/web/gone-123.js')).toBe(false);
+    for (const path of ['/glow', '/glow/book', '/login']) expect(rewritten(path)).toBe(true);
+  });
+});

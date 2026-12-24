@@ -1,10 +1,3 @@
-import { RouteGuard } from '@/features/auth';
-import { WebsiteEditorScreen } from '@/features/website/components/editor/WebsiteEditorScreen';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function WebsiteRoute() {
-  return (
-    <RouteGuard>
-      <WebsiteEditorScreen />
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/website');

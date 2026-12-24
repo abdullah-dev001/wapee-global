@@ -1,6 +1,6 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 
-import { useSession } from '@/features/auth';
+import { useSession } from '@/features/auth/SessionProvider';
 import { useMyFeatures } from '@/features/plans/api/useMyFeatures';
 import { staleTimes } from '@/lib/query';
 import { getSupabase } from '@/lib/supabase';

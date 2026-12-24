@@ -1,10 +1,3 @@
-import { ClientsScreen } from '@/features/clients/components/ClientsScreen';
-import { RouteGuard } from '@/features/auth';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function Clients() {
-  return (
-    <RouteGuard>
-      <ClientsScreen />
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/clients/index');

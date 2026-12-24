@@ -3,7 +3,7 @@ import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Spinner } from '@/components/ui';
-import { useSession } from '@/features/auth';
+import { useSession } from '@/features/auth/SessionProvider';
 import { isEmbedPath, useGateSpinner } from '@/features/auth/gateSettled';
 import { useMyBusinesses } from '@/features/onboarding/api/useBusiness';
 import { isSupabaseConfigured } from '@/lib/supabase';

@@ -2,7 +2,7 @@ import * as NavigationBar from 'expo-navigation-bar';
 import { StatusBar, type StatusBarStyle } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
 import { Platform, RefreshControl, StyleSheet, View, type ViewStyle } from 'react-native';
-import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
+import { KeyboardAwareScrollView, KeyboardStickyView } from '@/lib/keyboard';
 import { useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
 import { theme } from '@/lib/theme';

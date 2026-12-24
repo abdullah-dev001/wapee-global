@@ -194,14 +194,7 @@
     "ornamentOff": "off",
     "calTitle": "Today at Studio Mia",
     "calCount": "{{count}} bookings",
-    "hours": [
-      "9 AM",
-      "10 AM",
-      "11 AM",
-      "12 PM",
-      "1 PM",
-      "2 PM"
-    ],
+    "hours": ["9 AM", "10 AM", "11 AM", "12 PM", "1 PM", "2 PM"],
     "staff": [
       {
         "name": "Mia",
@@ -394,22 +387,10 @@
           "text": "List what you offer, how long it takes and when each person works. It takes one afternoon.",
           "panel": "Your services",
           "rows": [
-            [
-              "Haircut",
-              "45 min"
-            ],
-            [
-              "Colour and blow dry",
-              "2 h"
-            ],
-            [
-              "Beard trim",
-              "20 min"
-            ],
-            [
-              "Opening hours",
-              "Mon to Sat"
-            ]
+            ["Haircut", "45 min"],
+            ["Colour and blow dry", "2 h"],
+            ["Beard trim", "20 min"],
+            ["Opening hours", "Mon to Sat"]
           ]
         },
         "link": {
@@ -417,22 +398,10 @@
           "text": "Put one link on Instagram, Google or WhatsApp. Customers pick a time that is really free.",
           "panel": "Your booking link",
           "rows": [
-            [
-              "Link",
-              "wapee.online/studio-mia"
-            ],
-            [
-              "Instagram",
-              "In your bio"
-            ],
-            [
-              "WhatsApp",
-              "In your status"
-            ],
-            [
-              "Google",
-              "On your profile"
-            ]
+            ["Link", "wapee.online/studio-mia"],
+            ["Instagram", "In your bio"],
+            ["WhatsApp", "In your status"],
+            ["Google", "On your profile"]
           ]
         },
         "calendar": {
@@ -440,22 +409,10 @@
           "text": "See every booking, move it, and invoice when the visit is done.",
           "panel": "Today",
           "rows": [
-            [
-              "10:30 Haircut",
-              "Emma with Noah"
-            ],
-            [
-              "11:30 Colour",
-              "Ava with Mia"
-            ],
-            [
-              "1:00 Beard trim",
-              "Leo with Noah"
-            ],
-            [
-              "Haircut",
-              "Completed, paid"
-            ]
+            ["10:30 Haircut", "Emma with Noah"],
+            ["11:30 Colour", "Ava with Mia"],
+            ["1:00 Beard trim", "Leo with Noah"],
+            ["Haircut", "Completed, paid"]
           ]
         }
       }

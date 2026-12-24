@@ -1,16 +1,9 @@
-import { useEffect } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import Animated, {
-  Easing,
-  cancelAnimation,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withTiming,
-} from 'react-native-reanimated';
 
 import { theme } from '@/lib/theme';
 import { type ColorToken } from '@/lib/theme/colors';
+
+import { SpinView } from './motion';
 
 export type SpinnerProps = {
   /** Diameter in px. Default 16. */
@@ -30,27 +23,12 @@ export type SpinnerProps = {
  * small inline waits.
  */
 export function Spinner({ size = 16, color = 'primary', tint, trackColor, style }: SpinnerProps) {
-  const rotation = useSharedValue(0);
-
-  useEffect(() => {
-    rotation.value = withRepeat(
-      withTiming(360, { duration: theme.duration.spinner, easing: Easing.linear }),
-      -1,
-      false,
-    );
-    return () => cancelAnimation(rotation);
-  }, [rotation]);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${rotation.value}deg` }],
-  }));
-
   return (
     <View
       style={[styles.container, { width: size, height: size }, style]}
       accessibilityRole="progressbar"
     >
-      <Animated.View
+      <SpinView
         style={[
           styles.ring,
           {
@@ -61,7 +39,6 @@ export function Spinner({ size = 16, color = 'primary', tint, trackColor, style 
             borderColor: trackColor ? theme.colors[trackColor] : 'transparent',
             borderTopColor: tint ?? theme.colors[color],
           },
-          animatedStyle,
         ]}
       />
     </View>

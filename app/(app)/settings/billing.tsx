@@ -1,13 +1,3 @@
-import { RouteGuard } from '@/features/auth';
-import { RequirePermission } from '@/features/notifications/components';
-import { BillingScreen } from '@/features/plans/components/BillingScreen';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function BillingScreenRoute() {
-  return (
-    <RouteGuard>
-      <RequirePermission permission="settings.billing">
-        <BillingScreen />
-      </RequirePermission>
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/settings/billing');

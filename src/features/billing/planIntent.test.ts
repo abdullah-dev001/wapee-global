@@ -19,13 +19,22 @@ function stored(over: Record<string, unknown> = {}): string {
 describe('parsePlanParams', () => {
   it('reads a plan and interval', () => {
     expect(parsePlanParams('?plan=team&interval=year')).toEqual({ plan: 'team', interval: 'year' });
-    expect(parsePlanParams('plan=solo&interval=month')).toEqual({ plan: 'solo', interval: 'month' });
+    expect(parsePlanParams('plan=solo&interval=month')).toEqual({
+      plan: 'solo',
+      interval: 'month',
+    });
   });
 
   it('defaults a missing or unknown interval to monthly', () => {
     expect(parsePlanParams('?plan=business')).toEqual({ plan: 'business', interval: 'month' });
-    expect(parsePlanParams('?plan=team&interval=week')).toEqual({ plan: 'team', interval: 'month' });
-    expect(parsePlanParams('?plan=team&interval=YEAR')).toEqual({ plan: 'team', interval: 'month' });
+    expect(parsePlanParams('?plan=team&interval=week')).toEqual({
+      plan: 'team',
+      interval: 'month',
+    });
+    expect(parsePlanParams('?plan=team&interval=YEAR')).toEqual({
+      plan: 'team',
+      interval: 'month',
+    });
   });
 
   it('ignores a missing or malformed plan', () => {

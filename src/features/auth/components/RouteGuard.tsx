@@ -4,9 +4,10 @@ import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { EmptyState, Skeleton } from '@/components/ui';
-import { NotIncludedState } from '@/features/plans/components';
+import { NotIncludedState } from '@/features/plans/components/NotIncludedState';
 import { ActiveBusinessGate } from '@/features/billing/components/ActiveBusinessGate';
 import { useVisibleNav } from '@/lib/permissions';
 import { theme } from '@/lib/theme';

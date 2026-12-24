@@ -1,12 +1,3 @@
-import { RouteGuard } from '@/features/auth';
-import { NotificationSettingsScreen, RequirePermission } from '@/features/notifications/components';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function NotificationSettingsScreenRoute() {
-  return (
-    <RouteGuard>
-      <RequirePermission permission="settings.booking">
-        <NotificationSettingsScreen />
-      </RequirePermission>
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/settings/notifications');

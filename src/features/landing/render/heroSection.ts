@@ -19,7 +19,14 @@ const TILE_ICONS = {
   car: 'M5 17H3v-5l2-5h11l4 5h1v5h-2M9 17h6M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM3.5 12H20',
 } as const;
 
-const TILES: readonly { icon: keyof typeof TILE_ICONS; side: 'l' | 'r'; x: string; top: string; w: string; o: number }[] = [
+const TILES: readonly {
+  icon: keyof typeof TILE_ICONS;
+  side: 'l' | 'r';
+  x: string;
+  top: string;
+  w: string;
+  o: number;
+}[] = [
   { icon: 'spa', side: 'l', x: '6%', top: '56px', w: '96px', o: 0.5 },
   { icon: 'scissors', side: 'l', x: '2%', top: '208px', w: '132px', o: 0.8 },
   { icon: 'book', side: 'r', x: '6%', top: '56px', w: '96px', o: 0.5 },

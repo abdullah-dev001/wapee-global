@@ -8,7 +8,14 @@ import { formatDateTime, type UtcIso } from '@/lib/time';
 import { theme } from '@/lib/theme';
 
 import { useAppointmentMessages, useRetryMessage } from '../api/useAppointmentMessages';
-import { channelKey, codeKey, eventKey, failureHintKey, statusKey, statusTone } from '../messageLogic';
+import {
+  channelKey,
+  codeKey,
+  eventKey,
+  failureHintKey,
+  statusKey,
+  statusTone,
+} from '../messageLogic';
 
 type Props = { appointmentId: string; timezone: string; enabled: boolean };
 
@@ -72,7 +79,10 @@ export function AppointmentMessages({ appointmentId, timezone, enabled }: Props)
                       onPress={() => {
                         retry.mutate(m.outboxId as string, {
                           onSuccess: () =>
-                            toast.show({ message: t('notifications.retry.queued'), tone: 'success' }),
+                            toast.show({
+                              message: t('notifications.retry.queued'),
+                              tone: 'success',
+                            }),
                           onError: () =>
                             toast.show({ message: t('notifications.retry.failed'), tone: 'error' }),
                         });

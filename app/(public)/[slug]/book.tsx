@@ -5,7 +5,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { brand } from '@/config/brand';
 import { BookingChat } from '@/features/booking-chat';
 import { BookingFlow, useBookingPage } from '@/features/booking-public';
-import { DemoFrame } from '@/features/demo';
+import { DemoFrame } from '@/features/demo/components/DemoFrame';
 import { EmbedGate } from '@/features/widget/components/EmbedGate';
 
 /**

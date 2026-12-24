@@ -15,7 +15,8 @@ export function faq(ctx: PageContext): string {
   const q = ctx.s.faq;
   const items = faqItems(ctx)
     .map(
-      (item) => `<details class="n-qa${item.xmas ? ' n-xmas' : ''}"><summary>${tx(ctx, item.q)}<span class="n-plus" aria-hidden="true">+</span></summary><p>${tx(ctx, item.a)}</p></details>`,
+      (item) =>
+        `<details class="n-qa${item.xmas ? ' n-xmas' : ''}"><summary>${tx(ctx, item.q)}<span class="n-plus" aria-hidden="true">+</span></summary><p>${tx(ctx, item.a)}</p></details>`,
     )
     .join('');
   const mail = attr(ctx.supportEmail);

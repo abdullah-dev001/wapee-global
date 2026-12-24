@@ -53,8 +53,10 @@ export function useBranchSchedule(
           .order('starts_on'),
       ]);
 
-      if (hours.error) throw Object.assign(new Error(hours.error.message), { code: hours.error.code });
-      if (closures.error) throw Object.assign(new Error(closures.error.message), { code: closures.error.code });
+      if (hours.error)
+        throw Object.assign(new Error(hours.error.message), { code: hours.error.code });
+      if (closures.error)
+        throw Object.assign(new Error(closures.error.message), { code: closures.error.code });
 
       return {
         hours: (hours.data ?? []).map((row) => ({

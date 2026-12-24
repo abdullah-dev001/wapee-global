@@ -4,7 +4,8 @@ import MessageCircle from 'lucide-react-native/icons/message-circle';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform } from 'react-native';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { EmptyState } from '@/components/ui';
 import { brand } from '@/config/brand';
 

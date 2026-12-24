@@ -1,13 +1,3 @@
-import { RouteGuard } from '@/features/auth';
-import { DataRequestsScreen } from '@/features/data-rights/components/DataRequestsScreen';
-import { RequirePermission } from '@/features/notifications/components';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function DataRequestsRoute() {
-  return (
-    <RouteGuard>
-      <RequirePermission permission="clients.export">
-        <DataRequestsScreen />
-      </RequirePermission>
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/settings/data-requests');

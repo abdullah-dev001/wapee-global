@@ -16,12 +16,12 @@ import {
   type ReactNode,
 } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { shadow, theme, useBreakpoint } from '@/lib/theme';
 import { type ColorToken } from '@/lib/theme/colors';
 
+import { ToastMotion } from './motion';
 import { Text } from './Text';
 import { useInteractionState } from './useInteractionState';
 
@@ -173,9 +173,7 @@ function ToastRow({ toast, onDismiss }: { toast: ToastEntry; onDismiss: () => vo
   const { handlers, showHover } = useInteractionState(false);
 
   return (
-    <Animated.View
-      entering={FadeInDown.duration(theme.duration.base)}
-      exiting={FadeOutUp.duration(theme.duration.fast)}
+    <ToastMotion
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
       style={[
@@ -218,7 +216,7 @@ function ToastRow({ toast, onDismiss }: { toast: ToastEntry; onDismiss: () => vo
       >
         <X size={theme.iconSize.xs} strokeWidth={2} color={theme.colors[palette.color]} />
       </Pressable>
-    </Animated.View>
+    </ToastMotion>
   );
 }
 

@@ -26,9 +26,7 @@ function numbers(ctx: PageContext): string {
   const cap = on
     ? `<span class="n-xmas">${tx(ctx, n.teamCapOffer, { months: holiday.months, code: holiday.code })}</span><span class="n-normal" hidden>${tx(ctx, n.teamCap)}</span>`
     : `<span class="n-normal">${tx(ctx, n.teamCap)}</span>`;
-  const offerAttrs = on
-    ? ` data-pct="${holiday.percentOff}" data-ends="${holiday.endsAt}"`
-    : '';
+  const offerAttrs = on ? ` data-pct="${holiday.percentOff}" data-ends="${holiday.endsAt}"` : '';
   return `<section class="n-nums" aria-labelledby="nums-title">
 <div class="n-grid-lines" aria-hidden="true"></div>
 <div class="n-nums-row">
@@ -54,7 +52,10 @@ function isoDrawing(): string {
 export function newFeatures(ctx: PageContext): string {
   const b = ctx.s.features.bento;
   const services = b.page.services
-    .map((s) => `<div class="n-svc"><span>${tx(ctx, s.name)}</span><span>${tx(ctx, s.time)}</span></div>`)
+    .map(
+      (s) =>
+        `<div class="n-svc"><span>${tx(ctx, s.name)}</span><span>${tx(ctx, s.time)}</span></div>`,
+    )
     .join('');
   const days = b.reports.days;
   const bars = [days.mon, days.tue, days.wed, days.thu, days.fri, days.sat, days.sun]

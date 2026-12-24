@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 
-import { NoIndexHead } from '@/components/shared';
+import { NoIndexHead } from '@/components/shared/NoIndexHead';
 
 /**
  * Auth area (login, signup, onboarding, password reset, invite accept, email verify).

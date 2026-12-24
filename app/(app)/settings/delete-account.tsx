@@ -1,10 +1,3 @@
-import { DeleteAccountScreen } from '@/features/account';
-import { RouteGuard } from '@/features/auth';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function DeleteAccountRoute() {
-  return (
-    <RouteGuard>
-      <DeleteAccountScreen />
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/settings/delete-account');

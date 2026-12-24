@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { Badge, Button, Card, ErrorState, Skeleton, Text } from '@/components/ui';
 import { useCurrentScope } from '@/lib/permissions';
 import { rpcCode } from '@/lib/supabase';

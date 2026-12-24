@@ -6,7 +6,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { LegalLinks } from '@/components/shared/LegalLinks';
 import { StarRatingInput } from '@/components/shared/StarRating';
 import { Button, Card, EmptyState, ErrorState, Input, Skeleton, Text } from '@/components/ui';
