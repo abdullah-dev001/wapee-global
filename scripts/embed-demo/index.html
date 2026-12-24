@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Rosewood Salon (embed demo)</title>
+    <!-- A deliberately rude website: the chat must look right anyway. DEV only. -->
+    <style>
+      * { box-sizing: content-box; margin: 6px; font-family: Georgia, serif !important; color: #5b2a3c; }
+      html { scroll-behavior: smooth; }
+      body { background: #fbf3ee; }
+      header { position: fixed; top: 0; left: 0; right: 0; z-index: 9999; background: #5b2a3c; padding: 14px; }
+      header * { color: #fff; }
+      main { padding-top: 90px; }
+      div { border: 1px dashed #c99; }
+      button, a.cta {
+        display: inline-block; font-size: 26px !important; padding: 22px 40px !important;
+        background: #d4376e !important; color: #fff !important; border: 4px solid #000 !important;
+        border-radius: 0 !important; text-transform: uppercase; width: auto; min-width: 240px;
+      }
+      svg { width: 90px; height: 90px; }
+      iframe { border: 12px solid lime !important; width: 50px; }
+      .filler { height: 1400px; }
+    </style>
+    <script
+      src="http://localhost:8081/chat.js"
+      data-business="e2e-team"
+      data-api="https://rfuovquhultjydtswtqf.supabase.co"
+      async
+    ></script>
+  </head>
+  <body>
+    <header><strong>Rosewood Salon</strong></header>
+    <main>
+      <h1>Hair, nails and calm</h1>
+      <p><a class="cta" href="https://wapee.online/e2e-team/book">Book an appointment</a></p>
+      <p><button type="button" data-wapee-book><span>Reserve my chair</span></button></p>
+      <p id="later">A third button appears after 3 seconds.</p>
+      <div class="filler">Scroll down to check the page stays put while the chat is open.</div>
+    </main>
+    <script>
+      setTimeout(function () {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('data-wapee-book', '');
+        button.textContent = 'Added later: book now';
+        document.getElementById('later').replaceWith(button);
+      }, 3000);
+    </script>
+  </body>
+</html>

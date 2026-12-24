@@ -27,7 +27,12 @@ export type ChatPanelProps = {
    */
   anchor: { y: number } | null;
   followEnd: boolean;
-  onClose: () => void;
+  /** Null = no close button. */
+  onClose: (() => void) | null;
+  /** Fills the page instead of floating (the embed page). */
+  fill?: boolean;
+  /** Each increase moves focus into the panel. */
+  focusSignal?: number;
   /** The text box, under the list and above the keyboard. Null = none. */
   footer: ReactNode;
   children: ReactNode;
@@ -41,6 +46,8 @@ export function ChatPanel({
   anchor,
   followEnd,
   onClose,
+  fill = false,
+  focusSignal = 0,
   footer,
   children,
 }: ChatPanelProps) {
@@ -52,6 +59,11 @@ export function ChatPanel({
   const scrolledFor = useRef(0);
   const { handlers, showHover, showFocusRing } = useInteractionState();
 
+  const closeRef = useRef<View>(null);
+  useEffect(() => {
+    if (focusSignal > 0) closeRef.current?.focus();
+  }, [focusSignal]);
+
   useEffect(() => {
     if (!anchor || followEnd) return;
     // Next frame: the content has its new height by then.
@@ -62,17 +74,18 @@ export function ChatPanel({
   }, [anchor, followEnd]);
 
   const margin = theme.spacing[16];
-  const frame = isMobile
-    ? styles.full
-    : [
-        styles.floating,
-        shadow('lg'),
-        {
-          bottom: insets.bottom + margin,
-          end: insets.right + margin,
-          height: Math.min(PANEL_HEIGHT, height - insets.top - insets.bottom - margin * 2),
-        },
-      ];
+  const frame =
+    isMobile || fill
+      ? styles.full
+      : [
+          styles.floating,
+          shadow('lg'),
+          {
+            bottom: insets.bottom + margin,
+            end: insets.right + margin,
+            height: Math.min(PANEL_HEIGHT, height - insets.top - insets.bottom - margin * 2),
+          },
+        ];
 
   return (
     <View
@@ -97,19 +110,22 @@ export function ChatPanel({
             {t('bookingChat.subtitle')}
           </Text>
         </View>
-        <Pressable
-          {...handlers}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t('bookingChat.close')}
-          style={[
-            styles.close,
-            showHover ? { backgroundColor: site.accentHover } : null,
-            showFocusRing ? focusRing() : null,
-          ]}
-        >
-          <X size={theme.iconSize.lg} strokeWidth={theme.iconStroke} color={site.onAccent} />
-        </Pressable>
+        {onClose ? (
+          <Pressable
+            {...handlers}
+            ref={closeRef}
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel={t('bookingChat.close')}
+            style={[
+              styles.close,
+              showHover ? { backgroundColor: site.accentHover } : null,
+              showFocusRing ? focusRing() : null,
+            ]}
+          >
+            <X size={theme.iconSize.lg} strokeWidth={theme.iconStroke} color={site.onAccent} />
+          </Pressable>
+        ) : null}
       </View>
 
       <KeyboardAvoidingView

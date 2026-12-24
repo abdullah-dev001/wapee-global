@@ -14,6 +14,7 @@ import {
   toPage,
   utcMonthStart,
   whatsappUrl,
+  websiteLines,
 } from './logic';
 import { chatSettingsSchema, emptyChatSettings } from './settingsForm.schema';
 
@@ -125,5 +126,14 @@ describe('list mapping', () => {
     expect(parseTab('messages')).toBe('messages');
     expect(parseTab(['x'])).toBe('settings');
     expect(whatsappUrl('+92 300 1234567')).toBe('https://wa.me/923001234567');
+  });
+});
+
+describe('websiteLines', () => {
+  it('builds the script line and the booking link', () => {
+    expect(websiteLines('https://wapee.online', 'glow')).toEqual({
+      snippet: '<script src="https://wapee.online/chat.js" data-business="glow" async></script>',
+      link: 'https://wapee.online/glow/book',
+    });
   });
 });

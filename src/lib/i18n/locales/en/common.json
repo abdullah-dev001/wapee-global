@@ -3789,6 +3789,11 @@
       "useOptions": "Please use the options below.",
       "wait": "Please wait a moment and try again.",
       "failed": "Sorry, I didn't get that. Please try again or use the options below."
+    },
+    "embed": {
+      "off": "The chat is not available right now.",
+      "error": "The chat could not load.",
+      "openBooking": "Open the booking page"
     }
   },
   "bookingChatAdmin": {
@@ -3899,6 +3904,26 @@
       "empty": "No chats yet",
       "emptyHint": "Conversations customers have with the assistant show up here.",
       "loadError": "Could not load chats."
+    },
+    "website": {
+      "title": "Add to your website",
+      "mustBeOn": "Turn on “Show chat on my page” and save first. Until then the button does not appear on your website.",
+      "intro": "Paste this line into your website, just before </body>.",
+      "copy": "Copy",
+      "copied": "Copied.",
+      "copyFailed": "Could not copy. Select the text and copy it yourself.",
+      "steps": {
+        "wordpress": "WordPress: add a footer code plugin such as WPCode, paste the line under Footer, and save.",
+        "wix": "Wix: Settings > Custom code > Add code. Paste the line, choose “Body - end” and all pages.",
+        "squarespace": "Squarespace: Settings > Advanced > Code injection. Paste the line under Footer and save.",
+        "shopify": "Shopify: Online Store > Themes > Edit code > theme.liquid. Paste the line just before </body> and save.",
+        "other": "Other: paste the line just before </body> on every page."
+      },
+      "bookTitle": "Already have a Book button? Link it to:",
+      "send": "Send to my web developer",
+      "mailSubject": "Please add our booking chat to the website",
+      "mailBody": "Hi,\n\nPlease add this line to our website, just before </body> on every page:\n\n{{snippet}}\n\nIf there is already a Book button, please link it to:\n{{link}}\n\nThank you.",
+      "mailFailed": "Could not open your email app. Copy the line instead."
     }
   }
 }

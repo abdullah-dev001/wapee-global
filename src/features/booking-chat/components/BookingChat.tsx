@@ -1,5 +1,5 @@
 import { MessageCircle } from 'lucide-react-native';
-import { useCallback, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +41,23 @@ export function BookingChat({ slug }: { slug: string }) {
   );
 }
 
-function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
+export type ChatEmbed = {
+  /** Null outside a frame: there is nothing to close into. */
+  onClose: (() => void) | null;
+  /** Each increase (above 0) starts a booking. */
+  bookingSignal: number;
+  /** Each increase moves focus into the panel. */
+  focusSignal: number;
+};
+
+type ChatProps = {
+  slug: string;
+  config: EnabledChatConfig;
+  /** Set on `/<slug>/embed`: the panel fills the page, always open, no launcher. */
+  embed?: ChatEmbed;
+};
+
+export function Chat({ slug, config, embed }: ChatProps) {
   const { t } = useTranslation();
   const { isMobile } = useBreakpoint();
   const insets = useSafeAreaInsets();
@@ -51,9 +67,13 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
   const { handlers, showHover, showFocusRing } = useInteractionState();
   const site = resolveWebsiteTheme({ brandColor: config.brandColor });
 
-  const close = useCallback(() => setOpen(false), []);
+  const closeOwn = useCallback(() => setOpen(false), []);
+  const close = embed ? embed.onClose : closeOwn;
+  const shown = embed ? true : open;
   // The floating panel leaves the page scrollable; the full-screen one does not.
-  useOverlayDismiss(open, close, { lockScroll: isMobile });
+  useOverlayDismiss(shown && close !== null, () => close?.(), {
+    lockScroll: isMobile && !embed,
+  });
 
   const [anchor, setAnchor] = useState<{ y: number } | null>(null);
   const onAnchor = useCallback((y: number) => setAnchor({ y }), []);
@@ -63,6 +83,11 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
   const onSubmitting = useCallback((value: boolean) => {
     submitting.current = value;
   }, []);
+  const bookingSignal = embed?.bookingSignal ?? 0;
+  useEffect(() => {
+    // Ignored by the reducer while a booking is already open.
+    if (bookingSignal > 0) dispatch({ type: 'startBooking', label: t('bookingChat.book') });
+  }, [bookingSignal, t]);
   const ai = useChatAi({ slug, config, state, dispatch, submitting });
   // The confirmation and typed messages are anchored once; nothing later moves the view.
   const anchoredItem = useRef(0);
@@ -70,7 +95,7 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
 
   return (
     <View style={styles.layer}>
-      {open ? null : (
+      {shown ? null : (
         <Pressable
           {...handlers}
           onPress={() => {
@@ -97,12 +122,14 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
           />
         </Pressable>
       )}
-      {opened ? (
+      {opened || embed ? (
         <MinInputFontProvider
           value={Platform.OS === 'web' && isMobile ? MOBILE_WEB_INPUT_FONT : null}
         >
           <ChatPanel
-            visible={open}
+            visible={shown}
+            fill={Boolean(embed)}
+            focusSignal={embed?.focusSignal}
             title={config.businessName}
             site={site}
             itemCount={state.items.length + (ai.waiting ? 0.5 : 0)}

@@ -2,9 +2,12 @@
  * POST /functions/v1/booking_chat
  *
  * Request
+ *   { slug, action: 'launcher' }   the chat button on the business's own website (chat.js)
  *   { slug, action: 'config' }
  *   { slug, action: 'leave_message', name, phone, message, company_website?: honeypot }
  * Response
+ *   launcher:      { ok: true, data: { enabled: false } }
+ *                  { ok: true, data: { enabled: true, business_name, brand_color } }
  *   config:        { ok: true, data: { enabled: false } }
  *                  { ok: true, data: { enabled: true, business_name, brand_color, greeting, faqs,
  *                    handover_phone, locations, demo, ai } }
@@ -13,11 +16,13 @@
  *     'demo_not_live' | 'demo_expired' | 'rate_limited' | 'server_error' }
  *
  * Unknown slug, chat off and no feature give the identical `{ enabled: false }`.
+ * CORS: `launcher` alone is callable from any site (`?action=launcher` marks it for the
+ * preflight, which cannot see a body). Everything else keeps the origin allow-list.
  * The RPCs return {ok:false,code} and never raise, so the rate-limit counters survive.
  */
 
 import { z } from 'npm:zod@3';
-import { handlePreflight } from '../_shared/cors.ts';
+import { handlePreflight, openCorsHeaders } from '../_shared/cors.ts';
 import { jsonError, jsonOk, logUnexpected } from '../_shared/response.ts';
 import { resolveBusinessId, serviceClient } from '../_shared/supabase.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
@@ -33,6 +38,7 @@ const Slug = z
   .regex(/^[a-z0-9][a-z0-9-]*$/, 'invalid slug');
 
 const RequestSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('launcher'), slug: Slug }).strict(),
   z.object({ action: z.literal('config'), slug: Slug }).strict(),
   z
     .object({
@@ -61,9 +67,28 @@ type PublicData = {
   }>;
 };
 
+/** The same response, readable by whichever site asked. */
+function forAnySite(req: Request, res: Response): Response {
+  const headers = new Headers(res.headers);
+  for (const [name, value] of Object.entries(openCorsHeaders(req.headers.get('origin')))) {
+    headers.set(name, value);
+  }
+  return new Response(res.body, { status: res.status, headers });
+}
+
 Deno.serve(async (req: Request): Promise<Response> => {
+  const launcher = new URL(req.url).searchParams.get('action') === 'launcher';
+  if (req.method === 'OPTIONS' && launcher) {
+    return forAnySite(req, new Response(null, { status: 204 }));
+  }
   const preflight = handlePreflight(req);
   if (preflight) return preflight;
+
+  const res = await handle(req, launcher);
+  return launcher ? forAnySite(req, res) : res;
+});
+
+async function handle(req: Request, launcher: boolean): Promise<Response> {
   if (req.method !== 'POST') return jsonError(req, 'bad_request');
 
   let slug: string | null = null;
@@ -90,9 +115,28 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const parsed = RequestSchema.safeParse(body);
     if (!parsed.success) return jsonError(req, 'bad_request');
     const input = parsed.data;
+    // The open-CORS address answers `launcher` and nothing else.
+    if (launcher && input.action !== 'launcher') return jsonError(req, 'bad_request');
     slug = input.slug;
 
     const demoInfo = await loadDemo(db, input.slug);
+
+    if (input.action === 'launcher') {
+      if (demoInfo?.expired) return jsonOk(req, { enabled: false });
+      const businessId = await resolveBusinessId(db, input.slug);
+      if (!businessId) return jsonOk(req, { enabled: false });
+      const { data, error } = await db.rpc('get_booking_chat_public', {
+        p_business_id: businessId,
+      });
+      if (error) throw error;
+      if (!data) return jsonOk(req, { enabled: false });
+      const d = data as PublicData;
+      return jsonOk(req, {
+        enabled: true,
+        business_name: d.business_name,
+        brand_color: d.brand_color,
+      });
+    }
 
     if (input.action === 'config') {
       if (demoInfo?.expired) {
@@ -172,4 +216,4 @@ Deno.serve(async (req: Request): Promise<Response> => {
     logUnexpected('booking_chat', slug, err);
     return jsonError(req, 'server_error');
   }
-});
+}

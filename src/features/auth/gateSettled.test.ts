@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { authGateDecision, shouldWaitForRejoin, showGateSpinner } from './gateSettled';
+import { authGateDecision, isEmbedPath, shouldWaitForRejoin, showGateSpinner } from './gateSettled';
 
 describe('showGateSpinner', () => {
   it('shows the spinner on the first load of a user', () => {
@@ -332,5 +332,32 @@ describe('authGateDecision', () => {
         }),
       ).toEqual({ kind: 'redirect', href: '/reset-password' });
     });
+  });
+});
+
+describe('the embed page', () => {
+  const segments = ['(public)', '[slug]', 'embed'];
+  const input = {
+    isSupabaseConfigured: true,
+    loading: true,
+    isAuthenticated: true,
+    isEmailVerified: false,
+    isPasswordRecovery: false,
+    segments,
+    hasBusiness: false,
+    waitForBusinesses: true,
+    waitForRejoin: false,
+    waitForClaim: true,
+  };
+
+  it('is never covered or redirected', () => {
+    expect(authGateDecision(input)).toEqual({ kind: 'render' });
+    expect(authGateDecision({ ...input, loading: false })).toEqual({ kind: 'render' });
+  });
+
+  it('is recognised by path', () => {
+    expect(isEmbedPath('/glow/embed')).toBe(true);
+    expect(isEmbedPath('/glow/book')).toBe(false);
+    expect(isEmbedPath('/a/b/embed')).toBe(false);
   });
 });

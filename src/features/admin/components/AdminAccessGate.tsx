@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Spinner } from '@/components/ui';
 import { useSession } from '@/features/auth';
-import { useGateSpinner } from '@/features/auth/gateSettled';
+import { isEmbedPath, useGateSpinner } from '@/features/auth/gateSettled';
 import { useMyBusinesses } from '@/features/onboarding/api/useBusiness';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { theme } from '@/lib/theme';
@@ -32,7 +32,8 @@ export function AdminAccessGate({ children }: { children: ReactNode }) {
   const pending = access === 'loading' || (access === 'granted' && businesses.isPending);
   const waiting = useGateSpinner(pending, user?.id ?? null);
 
-  if (!isSupabaseConfigured || loading || !isAuthenticated || !isEmailVerified) {
+  const skip = !isSupabaseConfigured || loading || !isAuthenticated || !isEmailVerified;
+  if (skip || isEmbedPath(pathname)) {
     return <>{children}</>;
   }
 

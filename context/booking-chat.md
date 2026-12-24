@@ -1,6 +1,6 @@
 # Booking chat
 
-Status: step 3B (owner alerts). **On DEV, not on prod.**
+Status: step 4 (chat on other websites). **On DEV, not on prod.**
 
 ## Data (migration `20261224090000_booking_chat.sql`)
 - Add-on `booking_chat`, 1500 / 15000, `active = false` until step 5. Trial businesses already have the
@@ -114,14 +114,36 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
 - Toggle "Email me new messages" = `booking_chat_settings.email_messages` (default on, business-wide);
   `save_booking_chat_settings` has `p_email_messages` (null keeps it). Push switch: see notifications.md.
 
+## Chat on other websites (step 4)
+`<script src="https://wapee.online/chat.js" data-business="SLUG" async></script>`. The old widget
+(`widget.js`, `EmbedGate`) is separate, off and unchanged.
+- `booking_chat` action `launcher` {slug} -> `{enabled, business_name, brand_color}`, open CORS. chat.js calls
+  `?action=launcher` (the preflight cannot see a body; that address answers nothing else). Same `booking_chat` limit.
+- `public/chat.js` (no dependencies): shadow DOM button, iframe made on the first click, 400x640 or full screen
+  below 768 (scroll lock, safe areas, visual viewport), 15 s fallback link. Takes over links to
+  `/<slug>/book` and `[data-wapee-book]`. Optional `data-position="left"`, `data-api` (Supabase URL, testing).
+  The app address is the script's own origin.
+- The web build writes the Supabase URL into `dist/chat.js` (`scripts/chatScript.mjs`, strips comments and
+  indentation; fails without the URL).
+- postMessage (`embedMessages.ts`): `{wapee: ready|close}` out, `{wapee: open|startBooking}` in; origin and
+  source checked on both sides; the site's origin comes as `?host=`.
+- Route `/<slug>/embed` (`EmbeddedChat`): panel fills the page, `?start=book`, no close button outside a frame.
+  `AuthGate` and `AdminAccessGate` never redirect it (`isEmbedPath`).
+- `vercel.json`: only `/:slug/embed` has `frame-ancestors *` (+ noindex); `chat.js` cached 1 h.
+  Any site can therefore frame the chat of any business (by design).
+- Owner: Settings > "Add to your website" (`WebsiteCard`); warns while the SAVED switch is off.
+- Test page: `python3 -m http.server 5500 --directory scripts/embed-demo` with the app on 8081 against DEV.
+- Not checked in a browser or on a device (chat.js run against a stubbed DOM only).
+
 ## Tests
-`aiPrefill.test.ts`, `supabase/tests/57_booking_chat.sql` (108), `admin/draftStore.test.ts`, `_shared/outbox/chatMessage.test.ts`, `_shared/chatAi/*.test.ts`, `chatState.test.ts`, `bookingDays.test.ts`, `admin/logic.test.ts`, `components/ui/overlayStack.test.ts`.
+`aiPrefill.test.ts`, `supabase/tests/57_booking_chat.sql` (108), `admin/draftStore.test.ts`, `_shared/outbox/chatMessage.test.ts`, `_shared/chatAi/*.test.ts`, `chatState.test.ts`, `bookingDays.test.ts`, `admin/logic.test.ts`, `components/ui/overlayStack.test.ts`, `embedMessages.test.ts`,
+`scripts/vercelHeaders.test.mjs`, `scripts/chatScript.test.mjs`.
 
 ## Pending
 - Chat alert email on DEV is refused by Resend (`resend_403: validation_error`, a DEV sender setting).
 - The business push cap (100 a day) is shared with booking pushes; many chat messages could use it up.
 - Native push tap does not open the Messages tab (web does), like the other alerts.
-- Rest of step 3 to step 5.
+- Step 5. Check step 4 in real browsers (iOS keyboard, scroll lock, blocked storage, host CSS).
 - Check the owner screens at 375px and desktop.
 - Third eval (2026-12-24): no wrong answers. Cancel question showed the FAQ card with the right text.
 - The neutral guard line is English only. Customer-typed names are not masked.
@@ -132,6 +154,8 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
   brand colour `#7C3AED` (not committed).
 
 ## Changelog
+- 2026-12-24: chat on other websites (step 4): `launcher`, `chat.js`, `/<slug>/embed`, headers, owner card.
+  `booking_chat` deployed to DEV.
 - 2026-12-24: owner alerts by email and push (3B); unsaved settings are kept; FAQ answers without the card.
   `send_outbox` and `booking_chat_ai` deployed to DEV.
 - 2026-12-24: owner screens (3A); prompt: cancel or change always uses card `contact`, function redeployed to DEV.

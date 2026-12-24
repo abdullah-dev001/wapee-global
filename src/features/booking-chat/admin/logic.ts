@@ -6,6 +6,14 @@ export const ANSWER_MAX = 1000;
 export const MAX_FAQS = 30;
 export const PAGE_SIZE = 20;
 
+/** What a business pastes into its own website, and the link for its Book button. */
+export function websiteLines(siteUrl: string, slug: string): { snippet: string; link: string } {
+  return {
+    snippet: `<script src="${siteUrl}/chat.js" data-business="${slug}" async></script>`,
+    link: `${siteUrl}/${slug}/book`,
+  };
+}
+
 export const ADMIN_TABS = ['settings', 'messages', 'chats'] as const;
 export type AdminTab = (typeof ADMIN_TABS)[number];
 export const parseTab = (value: unknown): AdminTab =>

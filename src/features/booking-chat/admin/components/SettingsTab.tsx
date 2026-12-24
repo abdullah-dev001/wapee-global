@@ -27,6 +27,7 @@ import { draftKey, readDraft, sameSettings, useSettingsDraft } from '../draftSto
 import { fieldForCode, firstInvalidField, GREETING_MAX, monthlyChatLimit } from '../logic';
 import { chatSettingsSchema, type ChatSettingsValues } from '../settingsForm.schema';
 import { FaqEditor } from './FaqEditor';
+import { WebsiteCard } from './WebsiteCard';
 
 export function SettingsTab() {
   const { t } = useTranslation();
@@ -264,6 +265,8 @@ function SettingsForm({ saved }: { saved: ChatSettingsValues }) {
       <Button fullWidth disabled={!isDirty} loading={save.isPending} onPress={() => void submit()}>
         {t('actions.save')}
       </Button>
+
+      {business?.slug ? <WebsiteCard slug={business.slug} enabled={saved.enabled} /> : null}
     </KeyboardAwareScrollView>
   );
 }
