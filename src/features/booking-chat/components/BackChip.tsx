@@ -1,11 +1,9 @@
 import { Pressable, StyleSheet } from 'react-native';
-import { useTranslation } from 'react-i18next';
 
 import { Text, useInteractionState } from '@/components/ui';
 import { focusRing, theme } from '@/lib/theme';
 
-export function BackChip({ onPress }: { onPress: () => void }) {
-  const { t } = useTranslation();
+export function BackChip({ label, onPress }: { label: string; onPress: () => void }) {
   const { handlers, showHover, showFocusRing } = useInteractionState();
   return (
     <Pressable
@@ -16,7 +14,7 @@ export function BackChip({ onPress }: { onPress: () => void }) {
       style={[styles.chip, showHover ? styles.hover : null, showFocusRing ? focusRing() : null]}
     >
       <Text variant="buttonSm" color="textSecondary">
-        {t('bookingChat.back')}
+        {label}
       </Text>
     </Pressable>
   );

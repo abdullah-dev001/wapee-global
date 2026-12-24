@@ -1,5 +1,5 @@
 import { X } from 'lucide-react-native';
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,8 @@ import { focusRing, shadow, theme, useBreakpoint } from '@/lib/theme';
 
 const PANEL_WIDTH = 380;
 const PANEL_HEIGHT = 600;
+/** Room left above an anchored step, so the last answer stays in sight. */
+const ANCHOR_PEEK = 56;
 
 export type ChatPanelProps = {
   /** Hidden, not unmounted, when closed: the conversation and a half-typed form stay. */
@@ -19,11 +21,26 @@ export type ChatPanelProps = {
   site: ResolvedWebsiteTheme;
   /** Changes when something new is added; the list then scrolls to the end. */
   itemCount: number;
+  /**
+   * Set instead of following the end: scrolls so this point is near the top (a tall booking
+   * step must show its question first, not its last button).
+   */
+  anchor: { y: number } | null;
+  followEnd: boolean;
   onClose: () => void;
   children: ReactNode;
 };
 
-export function ChatPanel({ visible, title, site, itemCount, onClose, children }: ChatPanelProps) {
+export function ChatPanel({
+  visible,
+  title,
+  site,
+  itemCount,
+  anchor,
+  followEnd,
+  onClose,
+  children,
+}: ChatPanelProps) {
   const { t } = useTranslation();
   const { isMobile } = useBreakpoint();
   const insets = useSafeAreaInsets();
@@ -31,6 +48,15 @@ export function ChatPanel({ visible, title, site, itemCount, onClose, children }
   const scrollRef = useRef<React.ComponentRef<typeof KeyboardAwareScrollView>>(null);
   const scrolledFor = useRef(0);
   const { handlers, showHover, showFocusRing } = useInteractionState();
+
+  useEffect(() => {
+    if (!anchor || followEnd) return;
+    // Next frame: the content has its new height by then.
+    const frameId = requestAnimationFrame(() =>
+      scrollRef.current?.scrollTo({ y: Math.max(0, anchor.y - ANCHOR_PEEK), animated: true }),
+    );
+    return () => cancelAnimationFrame(frameId);
+  }, [anchor, followEnd]);
 
   const margin = theme.spacing[16];
   const frame = isMobile
@@ -94,7 +120,7 @@ export function ChatPanel({ visible, title, site, itemCount, onClose, children }
         bottomOffset={theme.spacing[16]}
         onContentSizeChange={() => {
           // Only for new items: a validation message must not move the form.
-          if (scrolledFor.current === itemCount) return;
+          if (!followEnd || scrolledFor.current === itemCount) return;
           scrolledFor.current = itemCount;
           scrollRef.current?.scrollToEnd({ animated: true });
         }}

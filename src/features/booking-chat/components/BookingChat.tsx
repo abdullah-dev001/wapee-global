@@ -1,17 +1,17 @@
-import { usePathname, useRouter } from 'expo-router';
 import { MessageCircle } from 'lucide-react-native';
-import { useCallback, useReducer, useState } from 'react';
+import { useCallback, useReducer, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { useInteractionState, useOverlayDismiss } from '@/components/ui';
 import { resolveWebsiteTheme } from '@/features/website/websiteTheme';
-import { focusRing, shadow, theme } from '@/lib/theme';
+import { focusRing, shadow, theme, useBreakpoint } from '@/lib/theme';
 
 import { useBookingChatConfig } from '../api/useBookingChat';
 import { chatReducer, initialChatState, showBackToMenu } from '../chatState';
 import { type EnabledChatConfig } from '../types';
+import { BookingSteps } from './booking/BookingSteps';
 import { ChatErrorBoundary } from './ChatErrorBoundary';
 import { ChatItemView } from './ChatItemView';
 import { ChatPanel } from './ChatPanel';
@@ -33,8 +33,7 @@ export function BookingChat({ slug }: { slug: string }) {
 
 function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
   const { t } = useTranslation();
-  const router = useRouter();
-  const pathname = usePathname();
+  const { isMobile } = useBreakpoint();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -43,12 +42,16 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
   const site = resolveWebsiteTheme({ brandColor: config.brandColor });
 
   const close = useCallback(() => setOpen(false), []);
-  useOverlayDismiss(open, close);
+  // The floating panel leaves the page scrollable; the full-screen one does not.
+  useOverlayDismiss(open, close, { lockScroll: isMobile });
 
-  const onBook = () => {
-    close();
-    if (!pathname.endsWith('/book')) router.push(`/${slug}/book`);
-  };
+  const [anchor, setAnchor] = useState<{ y: number } | null>(null);
+  const onAnchor = useCallback((y: number) => setAnchor({ y }), []);
+  const onBook = () => dispatch({ type: 'startBooking', label: t('bookingChat.book') });
+  const onContact = () => dispatch({ type: 'bookingContact', label: t('bookingChat.contact') });
+  // The confirmation is anchored once; copying its link must not move the view.
+  const anchoredItem = useRef(0);
+  const followEnd = !state.booking && state.items.at(-1)?.kind !== 'bookingDone';
 
   return (
     <View style={styles.layer}>
@@ -85,10 +88,23 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
           title={config.businessName}
           site={site}
           itemCount={state.items.length}
+          anchor={anchor}
+          followEnd={followEnd}
           onClose={close}
         >
           {state.items.map((item) => (
-            <FadeIn key={item.id}>
+            <FadeIn
+              key={item.id}
+              onLayout={
+                item.kind === 'bookingDone'
+                  ? (e) => {
+                      if (anchoredItem.current === item.id) return;
+                      anchoredItem.current = item.id;
+                      onAnchor(e.nativeEvent.layout.y);
+                    }
+                  : undefined
+              }
+            >
               <ChatItemView
                 item={item}
                 slug={slug}
@@ -99,7 +115,18 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
               />
             </FadeIn>
           ))}
-          {showBackToMenu(state) ? <BackChip onPress={() => dispatch({ type: 'menu' })} /> : null}
+          {state.booking ? (
+            <BookingSteps
+              slug={slug}
+              booking={state.booking}
+              accent={site.accentText}
+              dispatch={dispatch}
+              onContact={onContact}
+              onAnchor={onAnchor}
+            />
+          ) : showBackToMenu(state) ? (
+            <BackChip label={t('bookingChat.back')} onPress={() => dispatch({ type: 'menu' })} />
+          ) : null}
         </ChatPanel>
       ) : null}
     </View>

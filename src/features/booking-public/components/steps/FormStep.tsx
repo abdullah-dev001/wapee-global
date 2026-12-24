@@ -21,6 +21,8 @@ export type FormStepProps = {
   /** ISO country preselected in the phone picker (the branch's). */
   defaultCountry?: string;
   submitting: boolean;
+  /** Refills the form after it was unmounted (e.g. the chosen time was taken). */
+  initialValues?: FormStepValues;
   /** Highlighted by the server after a failed submit (missing/invalid answer). */
   serverFieldError?: { fieldId: string | null; message: 'missing' | 'invalid' } | null;
   /** Fires once any field is touched, so the parent can confirm before a back-navigation discards it. */
@@ -46,6 +48,7 @@ export function FormStep({
   requireClientEmail,
   defaultCountry,
   submitting,
+  initialValues,
   serverFieldError,
   onDirtyChange,
   onSubmit,
@@ -63,7 +66,7 @@ export function FormStep({
     // service, so it is built at runtime (above) rather than being a static
     // type. react-hook-form's generic can't express that, hence the cast.
     resolver: zodResolver(schema) as never,
-    defaultValues: { name: '', phone: '', email: '', notes: '' },
+    defaultValues: { name: '', phone: '', email: '', notes: '', ...initialValues },
   });
 
   useEffect(() => {
@@ -98,6 +101,14 @@ export function FormStep({
     if (!serverFieldError?.fieldId) return;
     if (serverFieldError.fieldId === EMAIL_FIELD_ID) {
       setError('email', { type: 'server', message: 'bookingPublic.form.errors.emailRequired' });
+      return;
+    }
+    if (serverFieldError.fieldId === 'name' || serverFieldError.fieldId === 'phone') {
+      const { fieldId } = serverFieldError;
+      setError(fieldId, {
+        type: 'server',
+        message: `bookingPublic.form.errors.${fieldId}Required`,
+      });
       return;
     }
     setError(`custom_${serverFieldError.fieldId}` as never, {

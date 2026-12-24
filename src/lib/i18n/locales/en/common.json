@@ -3741,6 +3741,29 @@
       "rateLimited": "Too many messages just now. Please try again later.",
       "demo": "This is a demo, so messages are not sent yet.",
       "generic": "Your message was not sent. Please try again."
+    },
+    "booking": {
+      "qLocation": "Which location?",
+      "qService": "What would you like to book?",
+      "qStaff": "Who would you like to see?",
+      "qDay": "Which day?",
+      "qTime": "These times are free:",
+      "qDetails": "Your details",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "moreDays": "More days",
+      "firstDays": "Earlier days",
+      "noDaysWeek": "No free times in these days.",
+      "noDaysAtAll": "There are no free times to book online right now.",
+      "slotGone": "Sorry, that time was just taken. Please pick another.",
+      "back": "Back",
+      "day": "Day",
+      "time": "Time",
+      "rateLimited": "Too many attempts just now. Please wait a little and try again.",
+      "demo": "This is a demo, so online bookings are not live yet. No appointment was made.",
+      "notBookable": "Online booking isn’t available here right now.",
+      "failed": "Something went wrong. Please try again.",
+      "checkForm": "Please check your details and try again."
     }
   }
 }

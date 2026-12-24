@@ -1,10 +1,24 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Platform, type ViewStyle } from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  Platform,
+  type LayoutChangeEvent,
+  type ViewStyle,
+} from 'react-native';
 
 import { theme } from '@/lib/theme';
 
 /** A short fade for new conversation items; instant when reduced motion is on. */
-export function FadeIn({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+export function FadeIn({
+  children,
+  style,
+  onLayout,
+}: {
+  children: ReactNode;
+  style?: ViewStyle;
+  onLayout?: (event: LayoutChangeEvent) => void;
+}) {
   const [opacity] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -25,5 +39,9 @@ export function FadeIn({ children, style }: { children: ReactNode; style?: ViewS
     };
   }, [opacity]);
 
-  return <Animated.View style={[style, { opacity }]}>{children}</Animated.View>;
+  return (
+    <Animated.View style={[style, { opacity }]} onLayout={onLayout}>
+      {children}
+    </Animated.View>
+  );
 }
