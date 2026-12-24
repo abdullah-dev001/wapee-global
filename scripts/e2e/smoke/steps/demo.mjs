@@ -154,4 +154,25 @@ async function checkHttp(ctx, demo, businessId) {
     .select('*', { count: 'exact', head: true })
     .eq('business_id', businessId);
   ctx.check('No appointment stored for the demo', count === 0, `${count} appointments`);
+
+  const chat = await call('booking_chat', { slug: demo.slug, action: 'config' });
+  ctx.check(
+    'Demo chat: on, with FAQs, AI off',
+    chat.body.data?.enabled === true &&
+      chat.body.data.ai === false &&
+      chat.body.data.faqs.length > 0,
+    `${chat.status}`,
+  );
+  const left = await call('booking_chat', {
+    slug: demo.slug,
+    action: 'leave_message',
+    name: 'ZZ Test Demo Visitor',
+    phone: '+971501234567',
+    message: 'ZZ test message',
+  });
+  ctx.check(
+    'Demo chat: leaving a message is blocked',
+    left.body.code === 'demo_not_live',
+    `${left.status}`,
+  );
 }

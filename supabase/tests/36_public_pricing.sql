@@ -5,6 +5,10 @@
 -- audit), reserved landing slugs.
 begin;
 
+-- `booking_chat` is switched on by hand per environment (docs/booking-chat-release.md): the suite
+-- sets it itself, inside the rolled-back transaction.
+update public.addons set active = true where key = 'booking_chat';
+
 create temporary table ids (k text primary key, v uuid) on commit drop;
 create temporary table res (n int generated always as identity, name text, pass boolean, detail text) on commit drop;
 
@@ -83,7 +87,7 @@ begin
   perform pg_temp.chk('anon can call get_public_pricing', (r ? 'raised')::text, 'false');
   perform pg_temp.chk('3 plans', jsonb_array_length(r->'plans')::text, '3');
   perform pg_temp.chk('plans in sort order', (select string_agg(p->>'key', ',') from jsonb_array_elements(r->'plans') p), 'solo,team,business');
-  perform pg_temp.chk('6 add-ons', jsonb_array_length(r->'addons')::text, '6');
+  perform pg_temp.chk('7 add-ons', jsonb_array_length(r->'addons')::text, '7');
   perform pg_temp.chk('plan fields are the public whitelist only',
     (select string_agg(k, ',' order by k) from jsonb_object_keys(r->'plans'->0) k),
     'currency,features,key,max_branches,name,price_annual_minor,price_monthly_minor,priced_per_branch,staff_cap');
@@ -96,7 +100,7 @@ begin
   perform pg_temp.chk('business 79 per branch, unlimited', (r->'plans'->2->>'price_monthly_minor') || '/' || (r->'plans'->2->>'priced_per_branch') || '/' || coalesce(r->'plans'->2->>'staff_cap', 'null'), '7900/true/null');
   perform pg_temp.chk('features are the gating flags (business custom_roles)', r->'plans'->2->'features'->>'custom_roles', 'true');
   perform pg_temp.chk('add-on prices', (select string_agg((a->>'key') || '=' || (a->>'price_monthly_minor') || '/' || (a->>'price_annual_minor'), ',') from jsonb_array_elements(r->'addons') a),
-    'packages=900/9000,inventory=900/9000,files_photos=900/9000,forms_consent=1200/12000,client_portal=1200/12000,custom_roles=1000/10000');
+    'packages=900/9000,inventory=900/9000,files_photos=900/9000,forms_consent=1200/12000,client_portal=1200/12000,custom_roles=1000/10000,booking_chat=1500/15000');
   perform pg_temp.chk('custom roles: team only', (select (a->'available_plans')::text from jsonb_array_elements(r->'addons') a where a->>'key' = 'custom_roles'), '["team"]');
   perform pg_temp.chk('other add-ons: every plan', (select (a->'available_plans')::text from jsonb_array_elements(r->'addons') a where a->>'key' = 'packages'), 'null');
   perform pg_temp.chk('authenticated can call too', (pg_temp.as_('owner', 'select public.get_public_pricing()') ? 'plans')::text, 'true');
@@ -107,7 +111,7 @@ begin
   update public.addons set active = false where key = 'inventory';
   r := pg_temp.anon('select public.get_public_pricing()');
   perform pg_temp.chk('inactive plan hidden', (select string_agg(p->>'key', ',') from jsonb_array_elements(r->'plans') p), 'team,business');
-  perform pg_temp.chk('inactive add-on hidden', jsonb_array_length(r->'addons')::text, '5');
+  perform pg_temp.chk('inactive add-on hidden', jsonb_array_length(r->'addons')::text, '6');
   update public.plans set active = true where key = 'solo';
   update public.addons set active = true where key = 'inventory';
 

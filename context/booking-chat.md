@@ -161,6 +161,7 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
   brand colour `#7C3AED` (not committed).
 
 ## Changelog
+- 2026-12-24: add-on `active = true` on DEV (by hand, not in a migration); smoke step 8a passes on DEV; suite 36 sets the flag itself.
 - 2026-12-24: step 5A: retention, GDPR, push cap, AI-off behaviour, demo chat, locked state, add-on prices.
 - 2026-12-24: chat on other websites (step 4): `launcher`, `chat.js`, `/<slug>/embed`, headers, owner card.
   `booking_chat` deployed to DEV.

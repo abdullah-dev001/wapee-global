@@ -20,6 +20,7 @@ Code: `scripts/e2e/smoke/` (Playwright + supabase-js). Reports: `qa-results/` (g
 | 6 | Manage link | Reschedule to the next free time, wait for the `rescheduled` email, then cancel and check the `cancelled` email. |
 | 7 | Invoice | New appointment for yesterday 10:00 from the Calendar → Mark completed → Create invoice → Issue → Add payment (cash). Must be issued, £25.50, paid. |
 | 8 | Super admin (`--with-admin` only) | Password sign-in, `/admin` search finds the test business. |
+| 8a | Booking chat | The owner turns the chat on; launcher, config and `ai_status`; a booking through the public functions; a left message; the owner reads it and marks it done; chat off again. |
 | 9 | Cleanup | Owner erases the business (Settings → Delete business path, `gdpr` function) and deletes their account (`account` function). Admin fallback only for rows that pass the safety checks. Then the before/after row counts are compared. |
 | 10 | Report | `qa-results/smoke-<env>-<date>-<time>.md`, plus screenshots and an accessibility dump for failed steps. |
 
