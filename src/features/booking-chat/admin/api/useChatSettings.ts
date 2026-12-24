@@ -4,6 +4,7 @@ import { useSession } from '@/features/auth';
 import { createQueryKeys, staleTimes } from '@/lib/query';
 import { getSupabase } from '@/lib/supabase';
 
+import { useSettingsDraft } from '../draftStore';
 import { parseFaqs, saveErrorCode, utcMonthStart, type SaveErrorCode } from '../logic';
 import { emptyChatSettings, type ChatSettingsValues } from '../settingsForm.schema';
 
@@ -58,6 +59,8 @@ export function useSaveChatSettings(businessId: string | null) {
       return values;
     },
     onSuccess: (values) => {
+      // Here, not in the form: this also runs when the screen was left while saving.
+      useSettingsDraft.getState().clear();
       const scope = { businessId: businessId ?? 'none' };
       queryClient.setQueryData(chatSettingsKeys.detail(scope, 'settings'), values);
     },

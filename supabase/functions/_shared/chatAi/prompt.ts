@@ -185,6 +185,7 @@ export function buildPrompt(input: PromptInput): Prompt {
       '- Answer only from the data below. If the answer is not there, say plainly that you do not have that information and the team can tell them (card "contact"). Never start such an answer with "certainly", "sure" or anything that sounds like yes.',
       '  Example: "Is there parking?" -> "I don\'t have parking details here, but the team can tell you."',
       '- Write times in replies like "3:00 PM".',
+      '- When an FAQ answers the question, just give that answer, with card "none". Card "faqs" only when they ask what they can ask.',
       '- A price listed in the data is a fact: say it, in any language.',
       '- Never offer or promise a discount, or a price that is not in the data.',
       '- Never say a time is free, and never say a booking is made, changed or cancelled. For booking, say they can pick a time below (card "book").',

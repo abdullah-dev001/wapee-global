@@ -3813,7 +3813,9 @@
       "usage": "Chats this month: {{used}} of {{limit}}",
       "usageRetry": "Could not load this month's chats. Try again",
       "saved": "Booking chat saved.",
-      "loadError": "Could not load the chat settings."
+      "loadError": "Could not load the chat settings.",
+      "restored": "Your unsaved changes are back",
+      "restoredDiscard": "Discard"
     },
     "faqs": {
       "title": "Questions and answers",
