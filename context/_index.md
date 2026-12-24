@@ -41,4 +41,4 @@ Shared files:
 | Landing page | landing.md | done | pre-launch | Static marketing page at `/` (pre-rendered at build), live prices from `get_public_pricing()`, `/refund` (DRAFT) |
 | Offline screen | offline.md | done | pre-launch | Full-screen "No internet connection" + Retry over the whole app (web + native, public pages too) |
 | Demo pages (sales) | demo-pages.md | done | post-launch | `npm run demo:create/claim/delete/list`: prospect JSON → demo website + booking page (banner, booking blocked, noindex, 30-day expiry), claim with a fresh 14-day trial |
-| Booking chat | booking-chat.md | backend only, NOT deployed to DEV | 1 of 5 | Add-on (inactive), owner settings + FAQs, leave-a-message inbox, `booking_chat` Edge Function; booking reuses the existing endpoints |
+| Booking chat | booking-chat.md | backend only, on DEV | 1 of 5 | Add-on (inactive), owner settings + FAQs, leave-a-message inbox, `booking_chat` Edge Function; booking reuses the existing endpoints |

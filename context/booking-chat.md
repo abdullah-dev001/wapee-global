@@ -1,6 +1,6 @@
 # Booking chat
 
-Status: step 1 of 5 (backend only, no UI, no AI). **Not yet on DEV or prod** (see Pending).
+Status: step 1 of 5 (backend only, no UI, no AI). **On DEV, not on prod.**
 
 ## Data (migration `20261224090000_booking_chat.sql`)
 - Add-on `booking_chat`, 1500 / 15000, `active = false` until step 5. Trial businesses already have the
@@ -25,14 +25,14 @@ Status: step 1 of 5 (backend only, no UI, no AI). **Not yet on DEV or prod** (se
 `booking_chat` in `FEATURE_KEYS` / `ADDON_FEATURE_KEYS`; billing screen lists active add-ons only.
 
 ## Tests
-`supabase/tests/57_booking_chat.sql` (43). Suites 18, 36, 57 passed on the LOCAL database.
+`supabase/tests/57_booking_chat.sql` (43). Suites 18, 36, 57 pass on DEV.
 
 ## Pending
-- On DEV: `supabase login` (account that owns rfuovquhultjydtswtqf), `supabase db push --linked`
-  (also applies any earlier unapplied migrations), `supabase functions deploy booking_chat --no-verify-jwt`,
-  `SUITES="18 36 57" scripts/run-sql-suites.sh`, re-check types.
-- DEV test data for `e2e-team` (add-on on, enabled, greeting, 3 FAQs) and the two `config` calls.
+- Steps 2 to 5 (UI etc.). The add-on stays `active = false` until step 5.
+- Prod: nothing applied or deployed.
 - Product guide card (when the add-on goes visible).
+- DEV test data: `e2e-team` has the add-on on, chat enabled, greeting, 3 FAQs (not committed).
 
 ## Changelog
 - 2026-12-24: backend built (migration, function, suite, types).
+- 2026-12-24: migration and function on DEV; suites and `config` calls verified.
