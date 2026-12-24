@@ -33,8 +33,8 @@ export type BookingStepsProps = {
   onContact: () => void;
   /** Where the current step starts, so the panel can scroll to its question. */
   onAnchor: (y: number) => void;
-  /** Whether the details form holds typed text, which a typed message must not disturb. */
-  onTyped: (typed: boolean) => void;
+  /** Whether the booking is being sent, which a typed message must not disturb. */
+  onSubmitting: (submitting: boolean) => void;
 };
 
 /** Past any content height: the list clamps it to the end. */
@@ -48,7 +48,7 @@ export function BookingSteps({
   dispatch,
   onContact,
   onAnchor,
-  onTyped,
+  onSubmitting,
 }: BookingStepsProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -86,7 +86,7 @@ export function BookingSteps({
   const dayLabel = useDayLabel(today);
   const answering = useAutoAnswer({ data, booking, slots, today, dispatch });
 
-  // What was typed, kept while the form is away (the chosen time was taken).
+  // What was typed, kept while the form is away (time taken, or changed by a typed message).
   const [draft, setDraft] = useState<FormStepValues | null>(null);
   const [dirty, setDirty] = useState(false);
   const [leaving, setLeaving] = useState<'bookingBack' | 'bookingExit' | 'contact' | null>(null);
@@ -113,11 +113,11 @@ export function BookingSteps({
     onDemoExpired: () => void page.refetch(),
   });
 
-  const hasTyped = draft !== null || dirty;
+  const hasTyped = dirty || Object.values(draft ?? {}).some(Boolean);
   useEffect(() => {
-    onTyped(hasTyped);
-    return () => onTyped(false);
-  }, [hasTyped, onTyped]);
+    onSubmitting(submitting);
+    return () => onSubmitting(false);
+  }, [submitting, onSubmitting]);
 
   const perform = (action: 'bookingBack' | 'bookingExit' | 'contact') => {
     reset();

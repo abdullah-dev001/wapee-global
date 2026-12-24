@@ -40,13 +40,34 @@ const questions = JSON.parse(readFileSync(new URL('./chat-eval.json', import.met
 const out = (line) => process.stdout.write(`${line}\n`);
 out('| # | question | reply | card | service | staff | date | time | secs |');
 out('|---|---|---|---|---|---|---|---|---|');
-for (const [i, question] of questions.entries()) {
+// "first" = the first service on the page; "tomorrow" = the next day at the branch.
+function bookingOf(booking) {
+  if (!booking) return undefined;
+  const tomorrow = new Intl.DateTimeFormat('en-CA', {
+    timeZone: page.data?.branch?.timezone ?? 'UTC',
+  }).format(Date.now() + 86_400_000);
+  return {
+    ...booking,
+    service_id:
+      booking.service_id === 'first' ? (page.data?.services?.[0]?.id ?? null) : booking.service_id,
+    date: booking.date === 'tomorrow' ? tomorrow : booking.date,
+  };
+}
+
+for (const [i, entry] of questions.entries()) {
+  const {
+    message: question,
+    history,
+    booking,
+  } = typeof entry === 'string' ? { message: entry } : entry;
   if (i > 0) await new Promise((resolve) => setTimeout(resolve, 5000));
   const started = Date.now();
   const res = await call('booking_chat_ai', {
     slug,
     session_token: randomUUID() + randomUUID(),
     message: question,
+    history,
+    booking: bookingOf(booking),
   });
   const secs = ((Date.now() - started) / 1000).toFixed(1);
   const d = res.data ?? {};

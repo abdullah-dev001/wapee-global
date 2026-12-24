@@ -68,13 +68,6 @@ export function DetailsStep({
   ];
 
   const onSubmit = (values: SubmitValues) => {
-    onDraft({
-      name: values.name,
-      phone: values.phone,
-      email: values.email,
-      notes: values.notes,
-      ...Object.fromEntries(values.answers.map((a) => [`custom_${a.customFieldId}`, a.value])),
-    });
     void submit(values, { branchId: data.branch.id, ...flow });
   };
 
@@ -93,6 +86,7 @@ export function DetailsStep({
           submitting={submitting}
           serverFieldError={fieldError}
           onDirtyChange={onDirty}
+          onValuesChange={onDraft}
           onSubmit={onSubmit}
         />
       )}

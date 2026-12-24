@@ -46,6 +46,32 @@ export function wantedFromAnswer(answer: {
   };
 }
 
+/** What `booking_chat_ai` is told while a booking is open. */
+export type BookingContext = {
+  service_id: string | null;
+  staff_id: string | null;
+  date: LocalDate | null;
+  /** "HH:MM" at the branch. */
+  time: string | null;
+};
+
+/** The choices so far; a detail named but not used yet counts too. */
+export function bookingContext({
+  flow,
+  date,
+  localMinute,
+  wanted,
+}: Answered & { wanted: Wanted }): BookingContext {
+  const minute = localMinute ?? wanted.minute;
+  const two = (value: number) => String(value).padStart(2, '0');
+  return {
+    service_id: flow.serviceId ?? wanted.serviceId,
+    staff_id: flow.staffId ?? wanted.staffId,
+    date: date ?? wanted.date,
+    time: minute === null ? null : `${two(Math.floor(minute / 60))}:${two(minute % 60)}`,
+  };
+}
+
 /** Newly named details win; what was not mentioned stays. A new time or part replaces both. */
 export function mergeWanted(old: Wanted, next: Wanted): Wanted {
   const newTime = next.minute !== null || next.part !== null;
@@ -178,7 +204,8 @@ export function rewindIndex(
     open.push((c) => !c.flow.staffChosen);
   }
   if (next.date && date && next.date !== date) open.push((c) => !c.date);
-  const otherTime = next.part !== null || (next.minute !== null && next.minute !== localMinute);
+  // An exact time beats a part of the day, so naming the chosen one changes nothing.
+  const otherTime = next.minute !== null ? next.minute !== localMinute : next.part !== null;
   if (otherTime && flow.startsAt) open.push((c) => !c.flow.startsAt);
 
   const found = open

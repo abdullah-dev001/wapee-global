@@ -25,6 +25,6 @@ export function shadow(level: ShadowLevel): ViewStyle {
 }
 
 /** Input focus ring: `0 0 0 3px primary-light` on web; border colour carries focus on native. */
-export function focusRing(): ViewStyle {
-  return Platform.OS === 'web' ? { boxShadow: `0 0 0 3px ${colors.primaryLight}` } : {};
+export function focusRing(color: string = colors.primaryLight): ViewStyle {
+  return Platform.OS === 'web' ? { boxShadow: `0 0 0 3px ${color}` } : {};
 }

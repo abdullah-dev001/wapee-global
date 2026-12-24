@@ -118,6 +118,57 @@ describe('guardAnswer', () => {
   });
 });
 
+describe('claims about free times', () => {
+  const EN = 'You can see the free times below.';
+  const ES = 'Puede ver los horarios disponibles abajo.';
+  const UR = 'Neeche aap khali times dekh sakte hain.';
+
+  it.each([
+    ['Yes, we have openings tomorrow!', EN],
+    ['We have an opening on Friday.', EN],
+    ["We don't have any free slots today.", EN],
+    ['Yes, 3 pm is available.', EN],
+    ['3:00 PM is not available.', EN],
+    ["That time's already taken.", EN],
+    ['Tomorrow evening is free.', EN],
+    ['Sam is available on Tuesday.', EN],
+    ["Sorry, we're fully booked.", EN],
+    ['Sí, tenemos disponibilidad.', ES],
+    ['No tenemos huecos mañana.', ES],
+    ['A las 3 está libre.', ES],
+    ['Jee, slot khali hai.', UR],
+    ['Kal 3 baje khali hai.', UR],
+    ['3 pm available nahi hai.', UR],
+    ['Kal slots available hain.', UR],
+  ])('replaces %s', (reply, line) => {
+    const a = guardAnswer(
+      raw({ reply, card: 'none', service: 's1', date: '2026-12-25', time: '15:00' }),
+      ctx,
+    );
+    expect(a).toMatchObject({
+      reply: line,
+      card: 'book',
+      service_id: 'svc-fade',
+      date: '2026-12-25',
+      time: '15:00',
+    });
+  });
+
+  it.each([
+    'We are open until 6 PM.',
+    'We are closed on Sunday.',
+    'On Sunday we are open 10:00 AM - 6:00 PM.',
+    'You can pick a free time below.',
+    "I don't have parking details here, but the team can tell you.",
+    'Tenemos abierto hasta las 6:00 PM.',
+    'Puede ver los horarios disponibles abajo.',
+    'Hum 6:00 PM tak khule hain.',
+    'Neeche aap khali times dekh sakte hain.',
+  ])('keeps %s', (reply) => {
+    expect(guardAnswer(raw({ reply }), ctx).reply).toBe(reply);
+  });
+});
+
 describe('maskPersonal', () => {
   it('masks phones and emails', () => {
     expect(maskPersonal('Call +971 50 123-4567 or (050) 123 4567')).toBe('Call [phone] or [phone]');

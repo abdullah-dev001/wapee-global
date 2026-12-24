@@ -123,7 +123,7 @@ describe('booking in the chat', () => {
   });
 });
 
-const reply = (state: ChatState, patch: Partial<typeof NOTHING_WANTED> = {}, formTyped = false) =>
+const reply = (state: ChatState, patch: Partial<typeof NOTHING_WANTED> = {}, submitting = false) =>
   chatReducer(chatReducer(state, { type: 'typed', text: 'hi' }), {
     type: 'aiReply',
     text: 'Sure',
@@ -131,7 +131,7 @@ const reply = (state: ChatState, patch: Partial<typeof NOTHING_WANTED> = {}, for
     wanted: { ...NOTHING_WANTED, ...patch },
     locationCount: 1,
     hasFaqs: false,
-    formTyped,
+    submitting,
   });
 
 describe('typed messages', () => {
@@ -147,12 +147,17 @@ describe('typed messages', () => {
     ]);
   });
 
-  it('changes the day of a booking under way, but not over a typed form', () => {
+  it('changes the day of a booking under way, but not while it is being sent', () => {
     const changed = reply(toForm(), { date: '2027-01-05' });
     expect(changed.booking).toMatchObject({ date: null, wanted: { date: '2027-01-05' } });
     expect(changed.items.at(-1)).toMatchObject({ kind: 'text', text: 'Sure' });
     const kept = reply(toForm(), { date: '2027-01-05' }, true);
     expect(kept.booking?.date).toBe('2027-01-04');
+  });
+
+  it('leaves the form step alone when the named time is the chosen one', () => {
+    const same = reply(toForm(), { minute: 600, part: 'morning' });
+    expect(same.booking).toMatchObject({ date: '2027-01-04', localMinute: 600 });
   });
 
   it('sends at most 8 turns', () => {

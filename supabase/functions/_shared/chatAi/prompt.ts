@@ -32,6 +32,14 @@ export type PromptInput = {
     hours: Array<{ day_of_week: number; start_minute: number; end_minute: number }>;
   }>;
   faqs: Array<{ q: string; a: string }>;
+  /** Set while the customer is choosing a booking. */
+  booking?: {
+    service_id: string | null;
+    staff_id: string | null;
+    date: string | null;
+    /** 24h HH:MM. */
+    time: string | null;
+  } | null;
 };
 
 export type Prompt = {
@@ -86,8 +94,12 @@ export function addDays(date: string, days: number): string {
 
 const weekday = (date: string): string => WEEKDAYS[new Date(`${date}T00:00:00Z`).getUTCDay()]!;
 
-const clock = (minute: number): string =>
-  `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+/** 540 -> "9:00 AM". 1440 is midnight. */
+const clock = (minute: number): string => {
+  const hour = Math.floor(minute / 60) % 24;
+  const mm = String(minute % 60).padStart(2, '0');
+  return `${hour % 12 || 12}:${mm} ${hour < 12 ? 'AM' : 'PM'}`;
+};
 
 /** Owner text on one line, so it cannot look like a new section of the prompt. */
 const line = (text: string): string => text.replace(/\s+/g, ' ').trim();
@@ -97,9 +109,32 @@ function hoursText(hours: PromptInput['locations'][number]['hours']): string {
   return WEEKDAYS.map((name, day) => {
     const ranges = hours
       .filter((h) => h.day_of_week === day)
-      .map((h) => `${clock(h.start_minute)}-${clock(h.end_minute)}`);
+      .map((h) => `${clock(h.start_minute)} - ${clock(h.end_minute)}`);
     return `${name}: ${ranges.length ? ranges.join(', ') : 'closed'}`;
   }).join('; ');
+}
+
+/** What is chosen so far, as codes. Ids that are not in the lists are left out. */
+function bookingText(
+  booking: NonNullable<PromptInput['booking']>,
+  services: Map<string, string>,
+  staff: Map<string, string>,
+): string {
+  const code = (codes: Map<string, string>, id: string | null) =>
+    [...codes].find(([, real]) => real === id)?.[0];
+  const service = code(services, booking.service_id);
+  const person = code(staff, booking.staff_id);
+  const chosen = [
+    service && `service ${service}`,
+    person && `staff ${person}`,
+    booking.date && `date ${booking.date}`,
+    booking.time &&
+      `time ${clock(Number(booking.time.slice(0, 2)) * 60 + Number(booking.time.slice(3)))}`,
+  ].filter(Boolean);
+  return [
+    `The customer is choosing a booking now, NOT booked yet: ${chosen.join(', ') || 'nothing chosen yet'}.`,
+    'While this line is present, "change it to 4pm", "another day" or "with Lee" mean changing these choices: card "book", filling only the new details. Never answer that with the booking message link.',
+  ].join('\n');
 }
 
 export function buildPrompt(input: PromptInput): Prompt {
@@ -141,16 +176,19 @@ export function buildPrompt(input: PromptInput): Prompt {
     `You answer customers in the website chat of "${line(input.businessName)}".`,
     [
       'Rules:',
-      "- LANGUAGE, the first rule: always answer in the language and script of the customer's latest message, whatever language the data or earlier messages are in.",
-      '  Example: "¿A qué hora abren el domingo?" -> "El domingo abrimos de 10:00 a 18:00."',
-      '  Example: "Kal aap log khule ho?" -> "Jee, kal hum 10:00 se 18:00 tak khule hain."',
+      "- LANGUAGE, the first rule: always answer in the language and script of the customer's latest message, whatever language the data or earlier messages are in. Only the latest message decides it, even when earlier turns are in another language.",
+      '  Example: "¿A qué hora abren el domingo?" -> "El domingo abrimos de 10:00 AM a 6:00 PM."',
+      '  Example: "Kal aap log khule ho?" -> "Jee, kal hum 10:00 AM se 6:00 PM tak khule hain."',
+      '  Example: "mujhe call kar lain" -> "Jee zaroor, neeche apna number chhor dein, team aap se raabta karegi." (card "message")',
       '- Sound like a friendly receptionist. 1 to 3 short sentences, plain text.',
       '- Never talk about calendars, systems, data or cards in your reply.',
-      '- Answer only from the data below. If the answer is not there, say kindly, in varied words, that the team can help with that (card "contact").',
+      '- Answer only from the data below. If the answer is not there, say plainly that you do not have that information and the team can tell them (card "contact"). Never start such an answer with "certainly", "sure" or anything that sounds like yes.',
+      '  Example: "Is there parking?" -> "I don\'t have parking details here, but the team can tell you."',
+      '- Write times in replies like "3:00 PM".',
       '- A price listed in the data is a fact: say it, in any language.',
       '- Never offer or promise a discount, or a price that is not in the data.',
       '- Never say a time is free, and never say a booking is made, changed or cancelled. For booking, say they can pick a time below (card "book").',
-      '- To cancel or change a booking, tell them to use the link in their booking message, or Contact us.',
+      '- To cancel or change a booking they have already made, tell them to use the link in their booking message, or Contact us.',
       '- If they ask to be called or contacted, use card "message" and say they can leave their number below.',
       '- For a complaint: one short apology and card "message".',
       '- Rude or off-topic text gets one polite line and card "none" or "contact".',
@@ -169,6 +207,7 @@ export function buildPrompt(input: PromptInput): Prompt {
       ? `Services:\n${serviceLines.join('\n')}`
       : 'Services: not listed until the customer picks a location. Use card "book" for questions about services or prices.',
   ];
+  if (input.booking) sections.push(bookingText(input.booking, services, staff));
   if (input.staff.length) {
     sections.push(
       `Staff:\n${input.staff.map((s, i) => `t${i + 1}: ${line(s.display_name)}`).join('\n')}`,

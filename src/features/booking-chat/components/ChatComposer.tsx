@@ -12,13 +12,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
-import { Text, useInteractionState } from '@/components/ui';
+import { Text, useInputTextStyle, useInteractionState } from '@/components/ui';
 import { type ResolvedWebsiteTheme } from '@/features/website/websiteTheme';
 import { focusRing, theme, useBreakpoint } from '@/lib/theme';
 
 const MAX_LENGTH = 500;
 const MAX_LINES = 4;
-const MAX_HEIGHT = (theme.text.body.lineHeight ?? theme.spacing[20]) * MAX_LINES + theme.spacing[12] * 2;
 const isWeb = Platform.OS === 'web';
 
 export type ChatComposerProps = {
@@ -38,6 +37,8 @@ export function ChatComposer({ value, onChange, onSend, waiting, site }: ChatCom
   const [focused, setFocused] = useState(false);
   const { handlers, showHover, showFocusRing } = useInteractionState();
   const disabled = waiting || value.trim().length === 0;
+  const textStyle = useInputTextStyle();
+  const maxHeight = (textStyle.lineHeight ?? theme.spacing[20]) * MAX_LINES + theme.spacing[12] * 2;
 
   // A web textarea does not grow by itself (and native ones do).
   useEffect(() => {
@@ -46,8 +47,8 @@ export function ChatComposer({ value, onChange, onSend, waiting, site }: ChatCom
     if (!node?.style) return;
     node.style.height = 'auto';
     const border = theme.borderWidth.hairline * 2;
-    node.style.height = `${Math.min(node.scrollHeight + border, MAX_HEIGHT)}px`;
-  }, [value]);
+    node.style.height = `${Math.min(node.scrollHeight + border, maxHeight)}px`;
+  }, [value, maxHeight]);
 
   const onKeyPress = (event: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
     if (!isWeb) return;
@@ -83,7 +84,12 @@ export function ChatComposer({ value, onChange, onSend, waiting, site }: ChatCom
           placeholder={t('bookingChat.ai.placeholder')}
           placeholderTextColor={theme.colors.textMuted}
           accessibilityLabel={t('bookingChat.ai.label')}
-          style={[styles.input, theme.text.body, focused ? { borderColor: site.accentText } : null]}
+          style={[
+            styles.input,
+            textStyle,
+            { maxHeight },
+            focused ? { borderColor: site.accentText } : null,
+          ]}
         />
         <Pressable
           {...handlers}
@@ -126,7 +132,6 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minHeight: theme.layout.minTouchTarget,
-    maxHeight: MAX_HEIGHT,
     paddingHorizontal: theme.spacing[12],
     paddingVertical: theme.spacing[10],
     color: theme.colors.textPrimary,
@@ -134,6 +139,8 @@ const styles = StyleSheet.create({
     borderWidth: theme.borderWidth.hairline,
     borderColor: theme.colors.border,
     borderRadius: theme.radius.md,
+    // Without a style Chrome draws its own blue outline, whatever the width.
+    outlineStyle: 'solid',
     outlineWidth: 0,
   },
   send: {

@@ -180,7 +180,7 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       const replied = append(base, card ? [bubble, card] : [bubble], true);
       if (action.card !== 'book') return replied;
       if (!replied.booking) return startBooking(replied, undefined, action.wanted);
-      return action.formTyped ? replied : updateBooking(replied, replied.booking, action.wanted);
+      return action.submitting ? replied : updateBooking(replied, replied.booking, action.wanted);
     }
     case 'aiProblem': {
       const told = append(state, [{ from: 'bot', kind: 'text', text: action.text }], true);

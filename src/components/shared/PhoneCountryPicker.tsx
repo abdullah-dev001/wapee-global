@@ -4,7 +4,7 @@ import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
-import { Text, useOverlayDismiss } from '@/components/ui';
+import { Text, useOverlayDismiss, useInputTextStyle } from '@/components/ui';
 import { useInteractionState } from '@/components/ui/useInteractionState';
 import { dialCodes, flagEmoji, searchDialCodes, type DialCode } from '@/config/dialCodes';
 import { shadow, theme } from '@/lib/theme';
@@ -20,6 +20,7 @@ export type PhoneCountryPickerProps = {
 export function PhoneCountryPicker({ open, selected, onSelect, onClose }: PhoneCountryPickerProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const textStyle = useInputTextStyle();
   const [query, setQuery] = useState('');
   const results = useMemo(() => searchDialCodes(dialCodes, query), [query]);
 
@@ -58,7 +59,7 @@ export function PhoneCountryPicker({ open, selected, onSelect, onClose }: PhoneC
                 placeholder={t('phoneInput.search')}
                 placeholderTextColor={theme.colors.textMuted}
                 accessibilityLabel={t('phoneInput.search')}
-                style={[styles.searchInput, theme.text.body, { color: theme.colors.textPrimary }]}
+                style={[styles.searchInput, textStyle, { color: theme.colors.textPrimary }]}
               />
             </View>
           </View>

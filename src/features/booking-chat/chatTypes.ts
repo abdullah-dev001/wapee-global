@@ -71,8 +71,8 @@ export type ChatAction =
       wanted: Wanted;
       locationCount: number;
       hasFaqs: boolean;
-      /** The details form holds typed text: the booking is left alone. */
-      formTyped: boolean;
+      /** The booking is being sent: it is left alone. */
+      submitting: boolean;
     }
   | { type: 'aiProblem'; text: string; menu: boolean }
   | { type: 'bookingWeek'; week: number }

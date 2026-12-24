@@ -3,6 +3,8 @@ import { StyleSheet, TextInput, View, type TextInputProps, type ViewStyle } from
 
 import { focusRing, theme } from '@/lib/theme';
 
+import { useAccent } from './Accent';
+import { useInputTextStyle } from './InputFont';
 import { Text } from './Text';
 
 export type InputProps = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
@@ -45,6 +47,8 @@ export function Input({
 }: InputProps) {
   const [focused, setFocused] = useState(false);
   const inputId = useId();
+  const accent = useAccent();
+  const textStyle = useInputTextStyle();
   const messageId = `${inputId}-message`;
   const hasError = Boolean(error);
   const disabled = !editable;
@@ -61,7 +65,7 @@ export function Input({
   const borderColor = hasError
     ? theme.colors.error
     : focused
-      ? theme.colors.primary
+      ? (accent?.accentText ?? theme.colors.primary)
       : theme.colors.border;
 
   return (
@@ -85,7 +89,7 @@ export function Input({
             backgroundColor: disabled ? theme.colors.surfaceHover : theme.colors.surface,
           },
           multiline ? styles.fieldMultiline : null,
-          focused && !hasError ? focusRing() : null,
+          focused && !hasError ? focusRing(accent?.accentLight) : null,
         ]}
       >
         {prefix ? (
@@ -108,7 +112,9 @@ export function Input({
           aria-invalid={hasError}
           style={[
             styles.input,
-            theme.text.body,
+            textStyle,
+            // Chrome draws its own blue outline unless the style is set.
+            accent ? styles.noOutline : null,
             { color: disabled ? theme.colors.textMuted : theme.colors.textPrimary },
             prefix ? styles.inputWithPrefix : null,
             multiline ? styles.inputMultiline : null,
@@ -155,6 +161,9 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing[10],
     // RN web adds its own focus outline on the inner input; the wrapper shows focus.
     outlineWidth: 0,
+  },
+  noOutline: {
+    outlineStyle: 'solid',
   },
   inputWithPrefix: {
     paddingStart: theme.spacing[2],

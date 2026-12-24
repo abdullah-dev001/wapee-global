@@ -6,7 +6,9 @@
  *
  * Request
  *   { slug, branch_id?, session_token (client-made, 32+ chars), message (1-500),
- *     history?: [{ role: 'customer' | 'bot', text }] (max 8) }
+ *     history?: [{ role: 'customer' | 'bot', text }] (max 8),
+ *     booking?: { service_id, staff_id, date, time (HH:MM) } (each nullable; only while the
+ *       customer is choosing a booking. Ids the catalogue lacks are ignored) }
  * Response
  *   { ok: true, data: { reply, card, service_id, staff_id, date, part, time } }
  *     A model failure is `ok` with reply null and card 'contact', so the chat can fall back.
@@ -54,6 +56,21 @@ const RequestSchema = z
           .strict(),
       )
       .max(8)
+      .nullish(),
+    booking: z
+      .object({
+        service_id: z.string().uuid().nullable(),
+        staff_id: z.string().uuid().nullable(),
+        date: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .nullable(),
+        time: z
+          .string()
+          .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+          .nullable(),
+      })
+      .strict()
       .nullish(),
   })
   .strict();
@@ -173,6 +190,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       ...catalogue,
       locations: chosen ? [info.locations[bookable.indexOf(chosen)]!] : info.locations,
       faqs: info.faqs,
+      booking: input.booking,
     });
 
     const message = maskPersonal(input.message);

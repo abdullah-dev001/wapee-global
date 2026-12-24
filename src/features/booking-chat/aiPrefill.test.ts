@@ -5,6 +5,7 @@ import { type BookingPageReady, type PublicSlot } from '@/features/booking-publi
 import { todayInZone } from '@/lib/time';
 
 import {
+  bookingContext,
   mergeWanted,
   nextAutoAnswer,
   NOTHING_WANTED,
@@ -134,5 +135,18 @@ describe('new details during a booking', () => {
     expect(rewindIndex(dated, before, want({ serviceId: 'color' }))).toBe(0);
     expect(rewindIndex(dated, before, want({ staffId: 'ann', date: '2026-12-30' }))).toBe(1);
     expect(rewindIndex(dated, before, want({ serviceId: 'cut', date: '2026-12-29' }))).toBeNull();
+  });
+});
+
+describe('bookingContext', () => {
+  it('sends what is chosen, or else what was named, as HH:MM', () => {
+    expect(
+      bookingContext({
+        flow: flow({ serviceId: 'cut' }),
+        date: null,
+        localMinute: null,
+        wanted: want({ staffId: 'sam', date: '2026-12-25', minute: 545 }),
+      }),
+    ).toEqual({ service_id: 'cut', staff_id: 'sam', date: '2026-12-25', time: '09:05' });
   });
 });

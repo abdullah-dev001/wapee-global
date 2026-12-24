@@ -3,6 +3,7 @@ import { useMutation, useQuery, type UseQueryResult } from '@tanstack/react-quer
 import { callPublicFunction } from '@/features/booking-public/api/client';
 import { createQueryKeys, staleTimes } from '@/lib/query';
 
+import { type BookingContext } from '../aiPrefill';
 import { type AiAnswer, type BookingChatConfig } from '../types';
 import { mapChatConfig, type RawChatConfig } from './mapChatConfig';
 
@@ -51,18 +52,21 @@ export type AiMessageInput = {
   history: { role: 'customer' | 'bot'; text: string }[];
   sessionToken: string;
   branchId: string | null;
+  /** Set while a booking is open. */
+  booking: BookingContext | null;
 };
 
 /** One typed message, one answer (`booking_chat_ai`). */
 export function useChatAiMessage(slug: string) {
   return useMutation({
-    mutationFn: ({ message, history, sessionToken, branchId }: AiMessageInput) =>
+    mutationFn: ({ message, history, sessionToken, branchId, booking }: AiMessageInput) =>
       callPublicFunction<AiAnswer>('booking_chat_ai', {
         slug,
         message,
         history,
         session_token: sessionToken,
         ...(branchId ? { branch_id: branchId } : {}),
+        ...(booking ? { booking } : {}),
       }),
   });
 }

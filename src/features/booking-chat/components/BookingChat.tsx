@@ -1,10 +1,15 @@
 import { MessageCircle } from 'lucide-react-native';
 import { useCallback, useReducer, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
-import { AccentProvider, useInteractionState, useOverlayDismiss } from '@/components/ui';
+import {
+  AccentProvider,
+  MinInputFontProvider,
+  useInteractionState,
+  useOverlayDismiss,
+} from '@/components/ui';
 import { resolveWebsiteTheme } from '@/features/website/websiteTheme';
 import { focusRing, shadow, theme, useBreakpoint } from '@/lib/theme';
 
@@ -22,6 +27,8 @@ import { TypingIndicator } from './TypingIndicator';
 import { useChatAi } from './useChatAi';
 
 const LAUNCHER_SIZE = 56;
+/** iOS Safari zooms the page when a focused input's text is smaller than this. */
+const MOBILE_WEB_INPUT_FONT = theme.font.size.xl;
 
 /** The chat bubble on a business's public pages. Nothing at all unless the server says enabled. */
 export function BookingChat({ slug }: { slug: string }) {
@@ -52,11 +59,11 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
   const onAnchor = useCallback((y: number) => setAnchor({ y }), []);
   const onBook = () => dispatch({ type: 'startBooking', label: t('bookingChat.book') });
   const onContact = () => dispatch({ type: 'bookingContact', label: t('bookingChat.contact') });
-  const formTyped = useRef(false);
-  const onTyped = useCallback((typed: boolean) => {
-    formTyped.current = typed;
+  const submitting = useRef(false);
+  const onSubmitting = useCallback((value: boolean) => {
+    submitting.current = value;
   }, []);
-  const ai = useChatAi({ slug, config, state, dispatch, formTyped });
+  const ai = useChatAi({ slug, config, state, dispatch, submitting });
   // The confirmation and typed messages are anchored once; nothing later moves the view.
   const anchoredItem = useRef(0);
   const followEnd = !state.booking && state.items.at(-1)?.kind !== 'bookingDone';
@@ -91,67 +98,71 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
         </Pressable>
       )}
       {opened ? (
-        <ChatPanel
-          visible={open}
-          title={config.businessName}
-          site={site}
-          itemCount={state.items.length + (ai.waiting ? 0.5 : 0)}
-          anchor={anchor}
-          followEnd={followEnd}
-          onClose={close}
-          footer={
-            ai.enabled ? (
-              <ChatComposer
-                value={ai.text}
-                onChange={ai.setText}
-                onSend={ai.send}
-                waiting={ai.waiting}
-                site={site}
-              />
-            ) : null
-          }
+        <MinInputFontProvider
+          value={Platform.OS === 'web' && isMobile ? MOBILE_WEB_INPUT_FONT : null}
         >
-          {state.items.map((item) => (
-            <FadeIn
-              key={item.id}
-              onLayout={
-                item.kind === 'bookingDone' || (item.typed && item.kind === 'text')
-                  ? (e) => {
-                      // Ids only grow: an older item resizing must not pull the view back.
-                      if (anchoredItem.current >= item.id) return;
-                      anchoredItem.current = item.id;
-                      onAnchor(e.nativeEvent.layout.y);
-                    }
-                  : undefined
-              }
-            >
-              <ChatItemView
-                item={item}
-                slug={slug}
-                config={config}
-                site={site}
-                dispatch={dispatch}
-                onBook={onBook}
-              />
-            </FadeIn>
-          ))}
-          {ai.waiting ? <TypingIndicator /> : null}
-          {state.booking ? (
-            <AccentProvider value={site}>
-              <BookingSteps
-                slug={slug}
-                booking={state.booking}
-                accent={site.accentText}
-                dispatch={dispatch}
-                onContact={onContact}
-                onAnchor={onAnchor}
-                onTyped={onTyped}
-              />
-            </AccentProvider>
-          ) : showBackToMenu(state) ? (
-            <BackChip label={t('bookingChat.back')} onPress={() => dispatch({ type: 'menu' })} />
-          ) : null}
-        </ChatPanel>
+          <ChatPanel
+            visible={open}
+            title={config.businessName}
+            site={site}
+            itemCount={state.items.length + (ai.waiting ? 0.5 : 0)}
+            anchor={anchor}
+            followEnd={followEnd}
+            onClose={close}
+            footer={
+              ai.enabled ? (
+                <ChatComposer
+                  value={ai.text}
+                  onChange={ai.setText}
+                  onSend={ai.send}
+                  waiting={ai.waiting}
+                  site={site}
+                />
+              ) : null
+            }
+          >
+            {state.items.map((item) => (
+              <FadeIn
+                key={item.id}
+                onLayout={
+                  item.kind === 'bookingDone' || (item.typed && item.kind === 'text')
+                    ? (e) => {
+                        // Ids only grow: an older item resizing must not pull the view back.
+                        if (anchoredItem.current >= item.id) return;
+                        anchoredItem.current = item.id;
+                        onAnchor(e.nativeEvent.layout.y);
+                      }
+                    : undefined
+                }
+              >
+                <ChatItemView
+                  item={item}
+                  slug={slug}
+                  config={config}
+                  site={site}
+                  dispatch={dispatch}
+                  onBook={onBook}
+                />
+              </FadeIn>
+            ))}
+            {ai.waiting ? <TypingIndicator /> : null}
+            {state.booking ? (
+              <AccentProvider value={site}>
+                <BookingSteps
+                  slug={slug}
+                  booking={state.booking}
+                  accent={site.accentText}
+                  dispatch={dispatch}
+                  onContact={onContact}
+                  onAnchor={onAnchor}
+                  onSubmitting={onSubmitting}
+                />
+              </AccentProvider>
+            ) : showBackToMenu(state) ? (
+              <BackChip label={t('bookingChat.back')} onPress={() => dispatch({ type: 'menu' })} />
+            ) : null}
+          </ChatPanel>
+        </MinInputFontProvider>
       ) : null}
     </View>
   );

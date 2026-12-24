@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { PublicApiError } from '@/features/booking-public/types';
 
-import { wantedFromAnswer } from '../aiPrefill';
+import { bookingContext, wantedFromAnswer } from '../aiPrefill';
 import { useChatAiMessage } from '../api/useBookingChat';
 import { historyFor, type ChatAction, type ChatState } from '../chatState';
 import { sessionToken } from '../sessionToken';
@@ -18,14 +18,14 @@ export function useChatAi({
   config,
   state,
   dispatch,
-  formTyped,
+  submitting,
 }: {
   slug: string;
   config: EnabledChatConfig;
   state: ChatState;
   dispatch: Dispatch<ChatAction>;
-  /** True while the booking details form holds typed text. */
-  formTyped: { readonly current: boolean };
+  /** True while a booking is being sent. */
+  submitting: { readonly current: boolean };
 }) {
   const { t } = useTranslation();
   const { mutateAsync } = useChatAiMessage(slug);
@@ -63,6 +63,7 @@ export function useChatAi({
         history: historyFor(state),
         sessionToken: sessionToken(slug),
         branchId: state.booking?.branchId ?? null,
+        booking: state.booking ? bookingContext(state.booking) : null,
       });
       if (!answer.reply) {
         fail(message, null);
@@ -75,7 +76,7 @@ export function useChatAi({
         wanted: wantedFromAnswer(answer),
         locationCount: config.locations.length,
         hasFaqs: config.faqs.length > 0,
-        formTyped: formTyped.current,
+        submitting: submitting.current,
       });
     } catch (error) {
       fail(message, error instanceof PublicApiError ? error.code : null);

@@ -231,11 +231,13 @@ export function ChatItemView({ item, slug, config, site, dispatch, onBook }: Cha
 
     case 'messageForm':
       return (
-        <MessageForm
-          slug={slug}
-          businessPhone={config.handoverPhone ?? locations[0]?.phone ?? null}
-          onSent={() => dispatch({ type: 'messageSent' })}
-        />
+        <AccentProvider value={site}>
+          <MessageForm
+            slug={slug}
+            businessPhone={config.handoverPhone ?? locations[0]?.phone ?? null}
+            onSent={() => dispatch({ type: 'messageSent' })}
+          />
+        </AccentProvider>
       );
 
     case 'bookingDone':

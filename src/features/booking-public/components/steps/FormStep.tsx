@@ -28,6 +28,8 @@ export type FormStepProps = {
   serverFieldError?: { fieldId: string | null; message: 'missing' | 'invalid' } | null;
   /** Fires once any field is touched, so the parent can confirm before a back-navigation discards it. */
   onDirtyChange?: (dirty: boolean) => void;
+  /** Every change, so the parent can refill the form if it has to unmount it. */
+  onValuesChange?: (values: FormStepValues) => void;
   onSubmit: (values: {
     name: string;
     phone: string;
@@ -52,6 +54,7 @@ export function FormStep({
   initialValues,
   serverFieldError,
   onDirtyChange,
+  onValuesChange,
   onSubmit,
 }: FormStepProps) {
   const { t } = useTranslation();
@@ -63,7 +66,7 @@ export function FormStep({
     [fields, requireClientEmail],
   );
 
-  const { control, handleSubmit, setError, formState } = useForm<FormStepValues>({
+  const { control, handleSubmit, setError, formState, subscribe } = useForm<FormStepValues>({
     // The schema shape depends on which custom fields apply to the chosen
     // service, so it is built at runtime (above) rather than being a static
     // type. react-hook-form's generic can't express that, hence the cast.
@@ -77,6 +80,14 @@ export function FormStep({
     // read/changed once something has actually touched it, so `isDirty` alone
     // is a safe "has anything been typed" signal here.
   }, [formState.isDirty, onDirtyChange]);
+
+  useEffect(() => {
+    if (!onValuesChange) return;
+    return subscribe({
+      formState: { values: true },
+      callback: ({ values }) => onValuesChange({ ...values }),
+    });
+  }, [subscribe, onValuesChange]);
 
   const submit = useCallback(
     (values: FormStepValues) => {

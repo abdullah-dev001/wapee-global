@@ -33,12 +33,19 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
   `claude-haiku-5-5` with thinking off and no temperature; 400 tokens, 10 s, one retry on 429/5xx),
   `prompt.ts` (codes `s1`/`t1`, schema), `guard.ts` (codes to ids, date window, 600 chars, unknown price or
   "booking confirmed" gives a neutral English line, masks phones and emails).
-- Edge Function `booking_chat_ai`: `{slug, branch_id?, session_token, message, history?}` ->
+- Edge Function `booking_chat_ai`: `{slug, branch_id?, session_token, message, history?, booking?}` ->
   `{reply, card, service_id, staff_id, date, part, time}`; model failure = `reply: null, card: 'contact'`.
   Codes `ai_off`, `monthly_limit`, `session_limit`, `rate_limited`, `not_bookable`, `demo_expired`,
-  `bad_request`, `server_error`. Several locations and no `branch_id`: no services or staff.
+  `bad_request`, `server_error`.
+- `booking` = `{service_id, staff_id, date, time}` (nullable), only while a booking is open. The prompt then
+  says "NOT booked yet" and treats "change it to 4pm" as a change of these choices, never the link answer.
+- Guard: a claim that a time is free or taken (EN, ES, Roman Urdu) is replaced by a fixed line in that
+  language with card `book`; the details are kept. Opening hours are not claims. Prompt: hours and
+  reply times are 12h; missing data is said plainly.
+- Several locations and no `branch_id`: no services or staff.
 - `booking_chat` `config` also returns `ai`; true shows the text box.
-- Eval: `node --env-file=.env.remote-backup scripts/chat-eval.mjs` (15 questions, DEV only, spends credit).
+- Eval: `node --env-file=.env.remote-backup scripts/chat-eval.mjs` (19 questions, some with `history`
+  and `booking`; DEV only, spends credit).
 
 ## Client
 `booking_chat` in `FEATURE_KEYS` / `ADDON_FEATURE_KEYS`; billing screen lists active add-ons only.
@@ -74,8 +81,11 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
 - `aiPrefill.ts` (pure): `booking.wanted` holds what was named but not used yet. `useAutoAnswer` answers
   service, staff and day itself (customer bubble only, so "Back" works); `TimeStep` shows the part of the
   day, the free time or the 6 closest. Ids are checked against the booking page. "Back" clears `wanted`.
-- New details during a booking rewind only as far as needed (`rewindIndex`); ignored while the details
-  form holds typed text.
+- New details during a booking rewind only as far as needed (`rewindIndex`); ignored only while the
+  booking is being sent. Typed form text is kept (`FormStep onValuesChange`) and comes back with the form.
+- `bookingContext` (`aiPrefill.ts`) builds the `booking` sent with a message.
+- Inputs in the panel are 16px on mobile web (`MinInputFontProvider`, against iOS zoom). Inside an
+  `AccentProvider`, `Input`/`PhoneInput` focus uses the brand colour (also the message form).
 - `monthly_limit`, `session_limit`, `ai_off` hide the text box; `rate_limited` asks to wait; anything
   else keeps the message in the box and shows the menu (no menu during a booking).
 - Not checked in a browser or on a device (keyboard handling reviewed in code only).
@@ -85,9 +95,7 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
 
 ## Pending
 - Step 3 to step 5 (owner settings UI etc.).
-- Second eval (2026-12-24, after the prompt fixes): Spanish and Roman Urdu answered correctly, but
-  "apointment tomorow" was answered "Yes, we have openings tomorrow!" (the prompt forbids it; the guard
-  does not catch it).
+- Third eval (2026-12-24): no wrong answers. Cancel question showed the FAQ card with the right text.
 - The neutral guard line is English only. Customer-typed names are not masked.
 - The add-on stays `active = false` until step 5.
 - Prod: nothing applied or deployed, no AI secrets.
@@ -96,6 +104,8 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
   brand colour `#7C3AED` (not committed).
 
 ## Changelog
+- 2026-12-24: AI knows a booking is in progress; typed form text survives changes; availability claims
+  replaced; 12h times; brand focus and 16px inputs. Function redeployed to DEV.
 - 2026-12-24: text box and smart booking (2B-2); prompt: language first, listed prices, call-back and complaint cards; confirmation time no longer wraps.
 - 2026-12-24: AI answers, server only (2B-1); DEV secret `BOOKING_CHAT_AI_PROVIDER=gemini`.
 - 2026-12-24: fixes: form errors come into view, Escape from inputs, brand colour, no preselected staff, website hours like the chat (12h in English).

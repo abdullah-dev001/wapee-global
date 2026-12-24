@@ -1,6 +1,7 @@
 /**
  * Nothing the model returns is trusted: codes become real ids or are dropped, dates are checked,
- * and a reply that names an unknown price or claims a booking is replaced. Pure.
+ * and a reply that names an unknown price, claims a booking or says a time is free or taken is
+ * replaced. Pure.
  */
 
 import { addDays, CARDS, PARTS } from './prompt.ts';
@@ -96,6 +97,58 @@ const CLAIMS_BOOKING = [
   /\b(?:booking|appointment)\s+(?:confirm|book|cancel)\s+(?:ho\s+(?:gayi|gai|gaya|chuki|chuka)|kar\s+d(?:i|ee)\s+(?:gayi|gai|hai))/i,
 ];
 
+/**
+ * The model never sees free slots, so any claim about them is made up. Each language has its
+ * own replacement line. Opening hours ("we are open until 6 PM") are not claims.
+ */
+const CLOCK = String.raw`(?:\d{1,2}(?::\d{2})?\s*(?:[ap]\.?m\.?)?)`;
+const DAY_EN = String.raw`(?:today|tonight|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)(?:\s+(?:morning|afternoon|evening))?`;
+const IS_EN = String.raw`(?:\s+(?:is|are)|'s)\s+(?:(?:still|not|now|also|currently|already)\s+)*`;
+const SOME_EN = String.raw`(?:(?:got|any|some|a few|a couple of|several|an?|plenty of|many|lots of|one|two|no|more)\s+)*`;
+const SLOTS_EN = String.raw`(?:openings?|availability|(?:open|free|available)\s+(?:times?|slots?|spots?|appointments?)|(?:times?|slots?|spots?|appointments?)\s+(?:available|free|open))`;
+
+const AVAILABILITY: Array<{ line: string; patterns: RegExp[] }> = [
+  {
+    line: 'Neeche aap khali times dekh sakte hain.',
+    patterns: [
+      /\b(?:slots?|times?|waqt|appointments?|baje)\s+(?:(?:bhi|abhi)\s+)?(?:khali|khaali|free|available|dastyab|booked)\s+(?:hai|hain|hy|he|nahi|nahin)\b/i,
+      /(?:\d\s*[ap]m)\s+(?:(?:bhi|abhi)\s+)?(?:khali|khaali|free|available)\s+(?:hai|hain|hy|nahi|nahin)\b/i,
+      /\b(?:khali|khaali|free|available)\s+(?:slots?|times?)\s+(?:(?:bhi|abhi)\s+)?(?:hai|hain|hy|nahi|nahin)\b/i,
+    ],
+  },
+  {
+    line: 'Puede ver los horarios disponibles abajo.',
+    patterns: [
+      /(?<!\p{L})(?:tenemos|tengo|hay|quedan?)\s+(?:\p{L}+\s+){0,2}?(?:disponibilidad|huecos?|(?:citas?|horas?|horarios?|turnos?)\s+(?:disponibles?|libres?))/iu,
+      /(?<!\p{L})(?:las\s+\d{1,2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?|esa hora|ese horario|mañana)\s+(?:sí\s+|no\s+)?(?:está|esta|están)\s+(?:disponible|libre|ocupad)/iu,
+      /(?<!\p{L})(?:está|esta)\s+(?:disponible|libre|ocupad[oa])\s+(?:a las|mañana|hoy)/iu,
+      /(?<!\p{L})estamos\s+(?:completos|llenos)(?!\p{L})/iu,
+    ],
+  },
+  {
+    line: 'You can see the free times below.',
+    patterns: [
+      new RegExp(
+        String.raw`\b(?:we(?:'ve| have| do have| still have| don't have| do not have)|there(?:'s| is| are| isn't| aren't))\s+${SOME_EN}${SLOTS_EN}\b`,
+        'i',
+      ),
+      new RegExp(
+        String.raw`(?:\b${CLOCK}|\b(?:that|this|the)\s+(?:time|slot))${IS_EN}(?:available|unavailable|free|open|taken|(?:fully\s+)?booked)\b`,
+        'i',
+      ),
+      new RegExp(
+        String.raw`\b${DAY_EN}${IS_EN}(?:available|unavailable|free|(?:fully\s+)?booked)\b`,
+        'i',
+      ),
+      new RegExp(
+        String.raw`\b(?:is|are)\s+(?:not\s+)?(?:available|unavailable)\s+(?:at\s+\d|(?:on\s+)?${DAY_EN})`,
+        'i',
+      ),
+      /\b(?:we(?:'re| are)|it(?:'s| is))\s+fully\s+booked\b/i,
+    ],
+  },
+];
+
 function validDate(value: unknown, ctx: GuardContext): string | null {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const parsed = new Date(`${value}T00:00:00Z`);
@@ -125,9 +178,12 @@ export function guardAnswer(raw: unknown, ctx: GuardContext): Answer {
     staffId = null;
   }
 
+  // Only the words are replaced: the details still fill the booking.
+  const claim = AVAILABILITY.find((a) => a.patterns.some((re) => re.test(text)));
+
   return {
-    reply: Array.from(text).slice(0, MAX_REPLY).join(''),
-    card,
+    reply: claim ? claim.line : Array.from(text).slice(0, MAX_REPLY).join(''),
+    card: claim ? 'book' : card,
     service_id: serviceId,
     staff_id: staffId,
     date: validDate(r.date, ctx),

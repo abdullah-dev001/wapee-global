@@ -32,12 +32,20 @@ describe('buildPrompt', () => {
     expect(p.system).toContain('"Glow Salon"');
     expect(p.system).toContain('s1: Fade | 30 min | category Hair | KWD 6.5 | done by t1');
     expect(p.system).toContain('t1: Ann');
-    expect(p.system).toContain('Sunday: 10:00-23:00; Monday: closed');
+    expect(p.system).toContain('Sunday: 10:00 AM - 11:00 PM; Monday: closed');
     expect(p.system).toContain('Q: Parking?');
     expect(p.system).not.toContain('id-a');
     expect(p.services.get('s1')).toBe('id-a');
     expect(p.staff.get('t1')).toBe('id-ann');
     expect(p.prices).toEqual([6.5]);
+  });
+
+  it('says what is being chosen, only while a booking is open', () => {
+    expect(buildPrompt(input).system).not.toContain('choosing a booking now');
+    const booking = { service_id: 'id-a', staff_id: 'nobody', date: '2026-12-26', time: '15:00' };
+    expect(buildPrompt({ ...input, booking }).system).toContain(
+      'NOT booked yet: service s1, date 2026-12-26, time 3:00 PM.',
+    );
   });
 
   it('leaves out prices and staff when hidden', () => {
