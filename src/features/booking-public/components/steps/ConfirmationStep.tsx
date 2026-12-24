@@ -4,7 +4,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useTranslation } from 'react-i18next';
 import { Check, Copy } from 'lucide-react-native';
 
-import { Badge, Button, Card, Text, useToast } from '@/components/ui';
+import { Badge, Button, Card, Text, useAccent, useToast } from '@/components/ui';
 import { formatMoney, money } from '@/lib/money';
 import { formatClockTime } from '@/lib/time';
 import { theme } from '@/lib/theme';
@@ -37,6 +37,7 @@ export function ConfirmationStep({
 }: ConfirmationStepProps) {
   const { t } = useTranslation();
   const toast = useToast();
+  const accent = useAccent();
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -167,7 +168,12 @@ export function ConfirmationStep({
         <Text variant="helper" color="textSecondary">
           {t('bookingPublic.confirmation.manageHint')}
         </Text>
-        <Button variant="secondary" onPress={copyLink} startIcon={copied ? Check : Copy} fullWidth>
+        <Button
+          variant={accent ? 'primary' : 'secondary'}
+          onPress={copyLink}
+          startIcon={copied ? Check : Copy}
+          fullWidth
+        >
           {copied
             ? t('bookingPublic.confirmation.linkCopied')
             : t('bookingPublic.confirmation.copyLink')}

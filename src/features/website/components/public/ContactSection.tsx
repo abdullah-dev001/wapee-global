@@ -43,7 +43,7 @@ export function ContactSection({
 }: ContactSectionProps) {
   const { locale } = useWebsiteTheme();
   const names = weekdayNames(locale, 'long');
-  const rows = hoursRows(hours, firstDayOfWeek(locale));
+  const rows = hoursRows(hours, firstDayOfWeek(locale), locale);
   const map = mapsUrl(mapUrl, address);
   const tel = telUrl(phone);
   const wa = whatsappUrl(whatsapp);

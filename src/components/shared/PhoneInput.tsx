@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react-native';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type Ref } from 'react';
 import { Keyboard, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -21,6 +21,8 @@ export type PhoneInputProps = {
   onChange: (e164: string) => void;
   /** ISO 3166-1 alpha-2 to preselect the dial code. Defaults to GB. */
   defaultCountry?: string;
+  /** The number input, to focus it from a form. */
+  inputRef?: Ref<TextInput>;
 };
 
 /**
@@ -40,6 +42,7 @@ export function PhoneInput({
   value,
   onChange,
   defaultCountry,
+  inputRef,
 }: PhoneInputProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -112,6 +115,7 @@ export function PhoneInput({
           ]}
         >
           <TextInput
+            ref={inputRef}
             value={national}
             onChangeText={(text) => {
               // A pasted international number ("+92 300 ...") carries its own country.

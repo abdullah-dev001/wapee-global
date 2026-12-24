@@ -54,7 +54,7 @@ export function StaffQuestion({ data, flow, answer }: QuestionProps) {
         serviceId={flow.serviceId as string}
         staff={data.staff}
         serviceStaff={data.serviceStaff}
-        selectedId={flow.staffId}
+        selectedId={flow.staffChosen ? flow.staffId : undefined}
         mode={data.settings.staffChoice}
         onSelect={(id) =>
           answer(

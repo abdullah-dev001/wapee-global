@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
-import { useInteractionState, useOverlayDismiss } from '@/components/ui';
+import { AccentProvider, useInteractionState, useOverlayDismiss } from '@/components/ui';
 import { resolveWebsiteTheme } from '@/features/website/websiteTheme';
 import { focusRing, shadow, theme, useBreakpoint } from '@/lib/theme';
 
@@ -116,14 +116,16 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
             </FadeIn>
           ))}
           {state.booking ? (
-            <BookingSteps
-              slug={slug}
-              booking={state.booking}
-              accent={site.accentText}
-              dispatch={dispatch}
-              onContact={onContact}
-              onAnchor={onAnchor}
-            />
+            <AccentProvider value={site}>
+              <BookingSteps
+                slug={slug}
+                booking={state.booking}
+                accent={site.accentText}
+                dispatch={dispatch}
+                onContact={onContact}
+                onAnchor={onAnchor}
+              />
+            </AccentProvider>
           ) : showBackToMenu(state) ? (
             <BackChip label={t('bookingChat.back')} onPress={() => dispatch({ type: 'menu' })} />
           ) : null}

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@/components/ui';
+import { Text, useAccent } from '@/components/ui';
 import { formatDuration } from '@/lib/time';
 import { formatMoney, money } from '@/lib/money';
 import { focusRing, theme } from '@/lib/theme';
@@ -107,6 +107,7 @@ function ServiceRow({
   onPress: () => void;
 }) {
   const { handlers, showHover, showFocusRing } = useInteractionState(readOnly);
+  const accent = useAccent();
 
   return (
     <Pressable
@@ -119,7 +120,11 @@ function ServiceRow({
       style={[
         styles.row,
         selected && styles.rowSelected,
+        selected && accent
+          ? { borderColor: accent.accentText, backgroundColor: accent.accentLight }
+          : null,
         showHover && !selected && styles.rowHovered,
+        showHover && !selected && accent ? { borderColor: accent.accentText } : null,
         showFocusRing && focusRing(),
       ]}
     >

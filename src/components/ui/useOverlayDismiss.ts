@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { BackHandler, Platform } from 'react-native';
 
-import { createOverlayStack } from './overlayStack';
+import { createEscapeHandlers, createOverlayStack } from './overlayStack';
 
 let previousOverflow = '';
 const stack = createOverlayStack({
@@ -15,9 +15,7 @@ const stack = createOverlayStack({
 });
 
 /** ONE listener for all overlays: separate ones would each close on the same key press. */
-function onKeyDown(event: KeyboardEvent) {
-  if (event.key === 'Escape') stack.dismissTop();
-}
+const escape = createEscapeHandlers(stack);
 
 /**
  * Shared dismiss behaviour for overlays (Dialog, Drawer, sheets):
@@ -58,12 +56,15 @@ export function useOverlayDismiss(
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
 
     const remove = stack.push({ dismiss, lockScroll });
-    // Adding the same listener again is a no-op.
-    document.addEventListener('keydown', onKeyDown);
+    // Capture phase. Adding the same listener again is a no-op.
+    document.addEventListener('keydown', escape.keydown, true);
+    document.addEventListener('keyup', escape.keyup, true);
 
     return () => {
       remove();
-      if (stack.size() === 0) document.removeEventListener('keydown', onKeyDown);
+      if (stack.size() > 0) return;
+      document.removeEventListener('keydown', escape.keydown, true);
+      document.removeEventListener('keyup', escape.keyup, true);
     };
     // The callback is read through the ref, so it is not a dependency.
   }, [open, lockScroll]);

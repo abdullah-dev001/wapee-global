@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode, type Ref } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 
 import { focusRing, theme } from '@/lib/theme';
@@ -19,6 +19,8 @@ export type InputProps = Omit<TextInputProps, 'style' | 'placeholderTextColor'> 
   /** Node at the end inside the field (e.g. a reveal button or status icon). */
   endAdornment?: ReactNode;
   containerStyle?: ViewStyle;
+  /** The inner input, to focus it from a form. */
+  inputRef?: Ref<TextInput>;
 };
 
 /**
@@ -38,6 +40,7 @@ export function Input({
   onFocus,
   onBlur,
   multiline,
+  inputRef,
   ...rest
 }: InputProps) {
   const [focused, setFocused] = useState(false);
@@ -93,6 +96,7 @@ export function Input({
 
         <TextInput
           {...rest}
+          ref={inputRef}
           editable={editable}
           multiline={multiline}
           onFocus={handleFocus}

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { useForm, useController, useWatch, type Control } from 'react-hook-form';
+import { StyleSheet, View, type TextInput } from 'react-native';
+import { useForm, useController, useWatch, type Control, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 
 import { FormField, PhoneInput } from '@/components/shared';
 import { Button, Select, Text, Toggle } from '@/components/ui';
+import { useRevealField } from '@/hooks/useRevealField';
 import { theme } from '@/lib/theme';
 
 import { EMAIL_FIELD_ID } from '../../errorHandling';
@@ -55,6 +56,7 @@ export function FormStep({
 }: FormStepProps) {
   const { t } = useTranslation();
   const [honeypotValue, setHoneypotValue] = useState('');
+  const { box, input, reveal } = useRevealField();
 
   const schema = useMemo(
     () => buildBookingFormSchema(fields, requireClientEmail),
@@ -94,6 +96,16 @@ export function FormStep({
     [fields, honeypotValue, onSubmit],
   );
 
+  // The first invalid field, in the order they are on screen.
+  const revealFirst = useCallback(
+    (errors: FieldErrors<FormStepValues>) => {
+      const order = ['name', 'phone', 'email', 'notes', ...fields.map((f) => `custom_${f.id}`)];
+      const first = order.find((name) => errors[name]);
+      if (first) reveal(first);
+    },
+    [fields, reveal],
+  );
+
   // Surface a server-side rejection (missing/invalid answer) on the right field
   // after a round trip, same codes the Edge Function returns. In an effect,
   // never during render, since this reaches into react-hook-form's state.
@@ -101,6 +113,7 @@ export function FormStep({
     if (!serverFieldError?.fieldId) return;
     if (serverFieldError.fieldId === EMAIL_FIELD_ID) {
       setError('email', { type: 'server', message: 'bookingPublic.form.errors.emailRequired' });
+      reveal('email');
       return;
     }
     if (serverFieldError.fieldId === 'name' || serverFieldError.fieldId === 'phone') {
@@ -109,6 +122,7 @@ export function FormStep({
         type: 'server',
         message: `bookingPublic.form.errors.${fieldId}Required`,
       });
+      reveal(fieldId);
       return;
     }
     setError(`custom_${serverFieldError.fieldId}` as never, {
@@ -118,49 +132,71 @@ export function FormStep({
           ? 'bookingPublic.form.errors.required'
           : 'bookingPublic.form.errors.invalid',
     });
-  }, [serverFieldError, setError]);
+    reveal(`custom_${serverFieldError.fieldId}`);
+  }, [serverFieldError, setError, reveal]);
 
   return (
     <View style={styles.wrapper}>
-      <FormField
-        control={control}
-        name="name"
-        label={t('bookingPublic.form.name')}
-        required
-        autoComplete="name"
-        textContentType="name"
-        returnKeyType="next"
-      />
+      <View ref={box('name')}>
+        <FormField
+          control={control}
+          name="name"
+          inputRef={input('name')}
+          label={t('bookingPublic.form.name')}
+          required
+          autoComplete="name"
+          textContentType="name"
+          returnKeyType="next"
+        />
+      </View>
 
-      <PhoneController control={control} defaultCountry={defaultCountry} />
+      <View ref={box('phone')}>
+        <PhoneController
+          control={control}
+          defaultCountry={defaultCountry}
+          inputRef={input('phone')}
+        />
+      </View>
 
-      <FormField
-        control={control}
-        name="email"
-        label={t('bookingPublic.form.email')}
-        required={requireClientEmail}
-        keyboardType="email-address"
-        autoComplete="email"
-        textContentType="emailAddress"
-        autoCapitalize="none"
-        returnKeyType="next"
-      />
+      <View ref={box('email')}>
+        <FormField
+          control={control}
+          name="email"
+          inputRef={input('email')}
+          label={t('bookingPublic.form.email')}
+          required={requireClientEmail}
+          keyboardType="email-address"
+          autoComplete="email"
+          textContentType="emailAddress"
+          autoCapitalize="none"
+          returnKeyType="next"
+        />
+      </View>
 
-      <FormField
-        control={control}
-        name="notes"
-        label={t('bookingPublic.form.notes')}
-        multiline
-        returnKeyType="default"
-      />
+      <View ref={box('notes')}>
+        <FormField
+          control={control}
+          name="notes"
+          inputRef={input('notes')}
+          label={t('bookingPublic.form.notes')}
+          multiline
+          returnKeyType="default"
+        />
+      </View>
 
       {fields.map((field) => (
-        <CustomFieldControl key={field.id} control={control} field={field} />
+        <View key={field.id} ref={box(`custom_${field.id}`)}>
+          <CustomFieldControl
+            control={control}
+            field={field}
+            inputRef={input(`custom_${field.id}`)}
+          />
+        </View>
       ))}
 
       <HoneypotField value={honeypotValue} onChange={setHoneypotValue} />
 
-      <Button onPress={handleSubmit(submit)} loading={submitting} fullWidth>
+      <Button onPress={handleSubmit(submit, revealFirst)} loading={submitting} fullWidth>
         {t('bookingPublic.form.submit')}
       </Button>
     </View>
@@ -170,9 +206,11 @@ export function FormStep({
 function PhoneController({
   control,
   defaultCountry,
+  inputRef,
 }: {
   control: Control<FormStepValues>;
   defaultCountry?: string;
+  inputRef: (node: TextInput | null) => void;
 }) {
   const { t } = useTranslation();
   const { field, fieldState } = useController({ control, name: 'phone' });
@@ -185,6 +223,7 @@ function PhoneController({
       value={field.value ?? ''}
       onChange={field.onChange}
       defaultCountry={defaultCountry}
+      inputRef={inputRef}
       error={message ? String(t(message as never)) : undefined}
     />
   );
@@ -193,9 +232,11 @@ function PhoneController({
 function CustomFieldControl({
   control,
   field,
+  inputRef,
 }: {
   control: Control<FormStepValues>;
   field: PublicFormFieldSnapshot;
+  inputRef: (node: TextInput | null) => void;
 }) {
   const name = `custom_${field.id}` as const;
 
@@ -227,6 +268,7 @@ function CustomFieldControl({
     <FormField
       control={control}
       name={name}
+      inputRef={inputRef}
       label={field.label}
       hint={field.helpText ?? undefined}
       required={field.isRequired}

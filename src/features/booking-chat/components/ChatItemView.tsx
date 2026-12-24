@@ -11,7 +11,7 @@ import {
 import { Linking, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Text } from '@/components/ui';
+import { AccentProvider, Button, Text } from '@/components/ui';
 import { ConfirmationStep } from '@/features/booking-public/components/steps/ConfirmationStep';
 import { mapsUrl, telUrl, whatsappUrl } from '@/features/website/links';
 import { type ResolvedWebsiteTheme } from '@/features/website/websiteTheme';
@@ -240,12 +240,14 @@ export function ChatItemView({ item, slug, config, site, dispatch, onBook }: Cha
 
     case 'bookingDone':
       return (
-        <ConfirmationStep
-          result={item.result}
-          manageUrl={item.manageUrl}
-          locale={i18n.language}
-          branchAddress={item.branchAddress}
-        />
+        <AccentProvider value={site}>
+          <ConfirmationStep
+            result={item.result}
+            manageUrl={item.manageUrl}
+            locale={i18n.language}
+            branchAddress={item.branchAddress}
+          />
+        </AccentProvider>
       );
 
     case 'messageSent':

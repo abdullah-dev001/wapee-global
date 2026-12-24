@@ -53,7 +53,11 @@ export function actionFor(
       return { kind: 'highlight_field', fieldId: EMAIL_FIELD_ID, message: 'missing' };
     case 'invalid_answer':
     case 'invalid_phone':
-    case 'invalid_name':
+    case 'invalid_name': {
+      // The built-in fields come without a field id: name them here.
+      const builtIn = code === 'invalid_name' ? 'name' : 'phone';
+      return { kind: 'highlight_field', fieldId: opts?.fieldId ?? builtIn, message: 'invalid' };
+    }
     case 'signature_required':
     case 'invalid_signature':
     case 'needs_details':

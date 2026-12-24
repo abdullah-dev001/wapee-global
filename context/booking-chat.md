@@ -41,6 +41,12 @@ Status: step 2A-2 (backend, chat bubble, info cards, booking inside the chat; no
 - Escape (`components/ui/overlayStack.ts`): closes the newest overlay only. `useOverlayDismiss(..,
   {lockScroll:false})` for the floating panel. `PhoneCountryPicker` is registered too.
 
+- Form errors: Confirm, Send and server field errors scroll to and focus the first invalid field
+  (`hooks/useRevealField`). On native only text inputs are reached (not the dropdown).
+- Brand colour in booking: `<AccentProvider value={site}>` around `BookingSteps` and the confirmation.
+- Staff step: nothing is selected until the customer picks.
+- Escape listens in the capture phase (works from a focused input) and swallows the matching keyup.
+
 ## Tests
 `supabase/tests/57_booking_chat.sql` (44), `chatState.test.ts`, `bookingDays.test.ts`, `components/ui/overlayStack.test.ts`.
 
@@ -52,6 +58,7 @@ Status: step 2A-2 (backend, chat bubble, info cards, booking inside the chat; no
   brand colour `#7C3AED` (not committed).
 
 ## Changelog
+- 2026-12-24: fixes: form errors come into view, Escape from inputs, brand colour, no preselected staff, website hours like the chat (12h in English).
 - 2026-12-24: booking inside the chat (2A-2); Escape closes only the newest overlay.
 - 2026-12-24: chat bubble and info cards (2A-1); `brand_color` in `config`; function redeployed to DEV.
 - 2026-12-24: backend built (migration, function, suite, types).

@@ -36,3 +36,27 @@ export function createOverlayStack(effects: { lock: () => void; unlock: () => vo
     size: () => entries.length,
   };
 }
+
+type EscapeEvent = { key: string; isComposing?: boolean; stopPropagation: () => void };
+
+/**
+ * Escape for the whole stack. Listen in the CAPTURE phase: a focused React Native Web input
+ * stops keydown from bubbling. The matching keyup is swallowed, because React Native Web's
+ * Modal closes on keyup and would close the next overlay with the same press.
+ */
+export function createEscapeHandlers(stack: { size: () => number; dismissTop: () => void }) {
+  let handled = false;
+  return {
+    keydown(event: EscapeEvent) {
+      // While composing (IME), Escape cancels the composition, not the overlay.
+      if (event.key !== 'Escape' || event.isComposing) return;
+      handled = stack.size() > 0;
+      stack.dismissTop();
+    },
+    keyup(event: EscapeEvent) {
+      if (event.key !== 'Escape' || !handled) return;
+      handled = false;
+      event.stopPropagation();
+    },
+  };
+}

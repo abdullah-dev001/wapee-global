@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createOverlayStack } from './overlayStack';
+import { createEscapeHandlers, createOverlayStack } from './overlayStack';
 
 function setup() {
   const log: string[] = [];
@@ -40,5 +40,28 @@ describe('overlay stack', () => {
     const { log, open } = setup();
     open('panel', false)();
     expect(log).toEqual([]);
+  });
+});
+
+describe('createEscapeHandlers', () => {
+  const press = (key: string, isComposing = false) => {
+    let stopped = false;
+    return { key, isComposing, stopPropagation: () => (stopped = true), stopped: () => stopped };
+  };
+
+  it('dismisses on keydown and swallows the matching keyup only', () => {
+    let dismissed = 0;
+    const handlers = createEscapeHandlers({ size: () => 2, dismissTop: () => void dismissed++ });
+    handlers.keydown(press('a'));
+    handlers.keydown(press('Escape', true));
+    expect(dismissed).toBe(0);
+    handlers.keydown(press('Escape'));
+    expect(dismissed).toBe(1);
+    const up = press('Escape');
+    handlers.keyup(up);
+    expect(up.stopped()).toBe(true);
+    const stray = press('Escape');
+    handlers.keyup(stray);
+    expect(stray.stopped()).toBe(false);
   });
 });

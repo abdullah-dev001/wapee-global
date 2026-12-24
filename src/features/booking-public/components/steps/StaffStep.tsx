@@ -11,7 +11,8 @@ export type StaffStepProps = {
   serviceId: string;
   staff: readonly PublicStaff[];
   serviceStaff: readonly { serviceId: string; staffId: string }[];
-  selectedId: string | null;
+  /** null = "Any staff"; undefined = nothing picked yet. */
+  selectedId: string | null | undefined;
   onSelect: (id: string | null) => void;
   mode: 'hidden' | 'optional' | 'required';
 };

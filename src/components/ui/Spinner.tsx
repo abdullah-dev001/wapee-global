@@ -17,6 +17,8 @@ export type SpinnerProps = {
   size?: number;
   /** Ring colour. `currentColor`-style use: pass the parent's text colour. */
   color?: ColorToken;
+  /** A tenant accent's colour; wins over `color`. */
+  tint?: string;
   /** Colour of the three-quarter track behind the moving arc. Default transparent. */
   trackColor?: ColorToken;
   style?: ViewStyle;
@@ -27,7 +29,7 @@ export type SpinnerProps = {
  * (DESIGN_GUIDE §9/§12.25). Lists use Skeleton instead; this is for buttons and
  * small inline waits.
  */
-export function Spinner({ size = 16, color = 'primary', trackColor, style }: SpinnerProps) {
+export function Spinner({ size = 16, color = 'primary', tint, trackColor, style }: SpinnerProps) {
   const rotation = useSharedValue(0);
 
   useEffect(() => {
@@ -57,7 +59,7 @@ export function Spinner({ size = 16, color = 'primary', trackColor, style }: Spi
             borderRadius: size / 2,
             borderWidth: size <= 16 ? 2 : Math.round(size / 8),
             borderColor: trackColor ? theme.colors[trackColor] : 'transparent',
-            borderTopColor: theme.colors[color],
+            borderTopColor: tint ?? theme.colors[color],
           },
           animatedStyle,
         ]}

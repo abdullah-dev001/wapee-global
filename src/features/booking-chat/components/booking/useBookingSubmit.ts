@@ -96,16 +96,9 @@ export function useBookingSubmit({
             continue;
           case 'refresh_slots':
             return onSlotGone();
-          case 'highlight_field': {
-            const fieldId =
-              error.code === 'invalid_name'
-                ? 'name'
-                : error.code === 'invalid_phone'
-                  ? 'phone'
-                  : action.fieldId;
-            if (!fieldId) return setProblem('checkForm');
-            return setFieldError({ fieldId, message: action.message });
-          }
+          case 'highlight_field':
+            if (!action.fieldId) return setProblem('checkForm');
+            return setFieldError({ fieldId: action.fieldId, message: action.message });
           case 'rate_limited':
             return setProblem('rateLimited');
           case 'demo_not_live':
