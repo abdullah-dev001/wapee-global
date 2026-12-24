@@ -27,8 +27,18 @@ describe('nextSessionState', () => {
     expect(result.clearCache).toBe(true);
   });
 
-  it('clears the cache on the first sign-in after being signed out', () => {
+  it('keeps the cache when the stored session loads on launch', () => {
+    const result = nextSessionState('INITIAL_SESSION', null, makeSession('u1'), false);
+    expect(result.clearCache).toBe(false);
+  });
+
+  it('keeps the cache on sign-in after being signed out', () => {
     const result = nextSessionState('SIGNED_IN', null, makeSession('u1'), false);
+    expect(result.clearCache).toBe(false);
+  });
+
+  it('clears the cache when the user leaves without a SIGNED_OUT event', () => {
+    const result = nextSessionState('TOKEN_REFRESHED', makeSession('u1'), null, false);
     expect(result.clearCache).toBe(true);
   });
 
