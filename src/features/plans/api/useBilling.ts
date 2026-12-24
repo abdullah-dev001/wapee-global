@@ -28,7 +28,7 @@ export function useBillingInfo(businessId: string | null) {
       const supabase = getSupabase();
       const [plans, addons, sub] = await Promise.all([
         supabase.from('plans').select('key, name').order('sort_order'),
-        supabase.from('addons').select('key, name').order('sort_order'),
+        supabase.from('addons').select('key, name').eq('active', true).order('sort_order'),
         supabase
           .from('business_subscriptions')
           .select('current_period_start, current_period_end')

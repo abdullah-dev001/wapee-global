@@ -652,3 +652,5 @@ A security check of `my_role_labels` (no cross-tenant leak — every row is filt
 
 ## Website hero highlights (2026-12-01)
 `20261201100000_website_hero_highlights`: `website_section_content_error` (same signature/grants) now allows hero `highlights` (array ≤4 strings, 1–80 chars each). No table change, no type change. Applied DEV + PROD (`db push`, prod from a prod-linked scratch workdir).
+
+- 2026-12-24 `20261224090000_booking_chat`: `booking_chat_settings`, `booking_chat_messages`, add-on `booking_chat` (inactive), 4 RPCs, rate limits. Applied LOCAL only, not on DEV yet (see booking-chat.md).
