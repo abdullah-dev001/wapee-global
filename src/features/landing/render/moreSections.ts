@@ -22,7 +22,15 @@ const P = {
   phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
 } as const;
 
-const ARC = ['clients', 'invoices', 'commission', 'reviews', 'reports', 'roles', 'locations'] as const;
+const ARC = [
+  'clients',
+  'invoices',
+  'commission',
+  'reviews',
+  'reports',
+  'roles',
+  'locations',
+] as const;
 const ARC_ICON = [P.clients, P.invoice, P.percent, P.star, P.reports, P.team, P.pin];
 const ROLES = ['owner', 'reception', 'staff', 'customer'] as const;
 const ROLE_ICON = [P.team, P.clients, P.calendar, P.phone];
@@ -94,7 +102,8 @@ function addons(ctx: PageContext): string {
 }
 
 const STEPS = ['services', 'link', 'calendar'] as const;
-const CHEVRON = '<svg class="n-step-ic" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M9 6l6 6-6 6" fill="none" stroke="#4b5f64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEVRON =
+  '<svg class="n-step-ic" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M9 6l6 6-6 6" fill="none" stroke="#4b5f64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function how(ctx: PageContext): string {
   const h = ctx.s.more.how;

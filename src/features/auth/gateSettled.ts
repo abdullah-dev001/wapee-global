@@ -63,6 +63,12 @@ export const ONBOARDING_ROUTE = 'onboarding';
  */
 export const RESET_PASSWORD_ROUTE = 'reset-password';
 
+/**
+ * `/<slug>/embed` runs inside another website's frame: it is never redirected or covered,
+ * whoever (if anyone) is signed in.
+ */
+export const isEmbedPath = (path: string): boolean => /^\/[^/]+\/embed\/?$/.test(path);
+
 export type AuthGateDecision =
   | { kind: 'wait' }
   | { kind: 'render' }
@@ -112,6 +118,7 @@ export function authGateDecision(input: {
   } = input;
 
   if (!isSupabaseConfigured) return { kind: 'render' };
+  if (segments[0] === '(public)' && segments.includes('embed')) return { kind: 'render' };
   if (loading) return { kind: 'wait' };
 
   const group = segments[0];

@@ -1,4 +1,6 @@
-import { AlertTriangle, ExternalLink, Globe } from 'lucide-react-native';
+import AlertTriangle from 'lucide-react-native/icons/triangle-alert';
+import ExternalLink from 'lucide-react-native/icons/external-link';
+import Globe from 'lucide-react-native/icons/globe';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';

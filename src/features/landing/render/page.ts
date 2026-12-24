@@ -57,7 +57,10 @@ export type JsonLdOffer = { price: string; priceCurrency: string; name: string; 
  * returned nothing usable, per the "no price literals in code" rule — leaving offers out is
  * correct, a fabricated one is not.
  */
-export function softwareJsonLd(ctx: PageContext, offers: JsonLdOffer[] | null): Record<string, unknown> {
+export function softwareJsonLd(
+  ctx: PageContext,
+  offers: JsonLdOffer[] | null,
+): Record<string, unknown> {
   const base: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -128,7 +131,12 @@ export function renderLanding(ctx: PageContext, assets: LandingAssets): string {
     billingPath: ctx.paths.billing,
     jsonLd,
     offer: holiday.on
-      ? { code: holiday.code, percentOff: holiday.percentOff, months: holiday.months, endsAt: holiday.endsAt }
+      ? {
+          code: holiday.code,
+          percentOff: holiday.percentOff,
+          months: holiday.months,
+          endsAt: holiday.endsAt,
+        }
       : undefined,
     strings: ctx.s.pricing,
   };

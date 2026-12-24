@@ -242,8 +242,8 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px}
   <h1>Wapee Product Memory Guide</h1>
   <p>Founder ke liye ek jagah poori yaad-dasht: har feature, har add-on, har plan rule aur har workflow. Sab kuch <b>asal code</b> se check kiya gaya hai, purane planning docs se nahin. Jo cheez kaam nahin karti, wo saaf likhi hai.</p>
   <div class="badges">
-    <span class="badge lime">Last verified: 1 Dec 2026</span>
-    <span class="badge">Commit <span class="mono" style="background:transparent;color:#fff">cb008a1</span> + booking page title/12h times, calendar hours (branch dev)</span>
+    <span class="badge lime">Last verified: 24 Dec 2026</span>
+    <span class="badge">Commit <span class="mono" style="background:transparent;color:#fff">3ce2671</span> (branch dev)</span>
     <span class="badge">Prices dev database se, 11 Oct 2026</span>
   </div>
 </div>
@@ -438,6 +438,21 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:20px}
       <dt>Kahan</dt><dd><b>Settings &gt; Roles</b>; assign <b>Team (Members)</b> ke Manage drawer se.</dd>
       <dt>Rules</dt><dd><ul><li>Default roles badle nahin ja sakte.</li><li>Billing permission kisi custom role mein nahin ja sakti (sirf Owner).</li><li>Aap wo permission nahin de sakte jo aap ke paas khud nahin.</li><li>Role use mein ho to delete ke liye replacement role chun'na parta hai.</li><li>Max 50 custom roles. Add-on off hone par purane assignments chalte rehte hain, naye nahin bante.</li></ul></dd>
       <dt>Display-only</dt><dd>"Sirf Team ke liye" sirf dikhawa hai: super admin Solo par bhi on kar sakta hai, kuch nahin rokta.</dd>
+    </dl></div></details>
+
+    <details class="card"><summary><span class="ct">Booking chat<small>$15/month · $150/year · har plan par</small></span><span class="chip partial">Partial</span></summary><div class="cb"><dl>
+      <dt>Kya karta hai</dt><dd>Business ke public page aur us ki apni website par chat: cards se booking, opening hours, location, sawal-jawab, aur "message chhor dein". AI on ho to likhe hue sawalon ka jawab bhi (AI kabhi khud book nahin karta).</dd>
+      <dt>Kis ko chahiye</dt><dd>Jin ko customers bar bar wahi sawal poochte hain, ya jin ki apni website pehle se hai.</dd>
+      <dt>Kahan</dt><dd><b>Settings &gt; Booking chat</b> (Settings, Messages, Chats tabs). Doosri website ke liye wahin "Add to your website" ki ek line.</dd>
+      <dt>Rules</dt><dd><ul>
+        <li>Add-on ke baghair (jab bikri on ho) Settings mein locked screen: price aur Billing ka button. Trial mein sab ko milta hai; chat tab tak band jab tak owner on na kare.</li>
+        <li><b>AI off</b> (server par <code>BOOKING_CHAT_AI_PROVIDER</code> khali): sirf cards, customer ko "AI" ya "assistant" kahin nahin dikhta; owner ke liye Chats tab aur usage line chhup jaati hai.</li>
+        <li>AI on: 300 chats mahine ke (trial 50), 20 sawal har chat mein. Limit khatam ho to owner ko notice; customer cards se book karta rehta hai.</li>
+        <li>Chats aakhri message ke 90 din baad, chhore hue messages 12 mahine baad delete. Client export / erase mein us ke phone ke messages shamil.</li>
+        <li>Alerts: email 20/din, push 50/din har business (booking push ki limit alag).</li>
+        <li>Demo page par chat on: AI hamesha off, message aur aakhri booking step blocked.</li>
+      </ul></dd>
+      <dt>Partial</dt><dd>Sirf dev par hai, production par abhi nahin (tareeqa: <code>docs/booking-chat-release.md</code>). Asal phone aur browsers mein check nahin hua.</dd>
     </dl></div></details>
 
     <details class="card"><summary><span class="ct">SMS credits<small>Per business credits, super admin daalta hai</small></span><span class="chip off">Off at launch</span></summary><div class="cb"><dl>

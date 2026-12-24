@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react-native';
+import Users from 'lucide-react-native/icons/users';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';

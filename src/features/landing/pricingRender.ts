@@ -83,7 +83,9 @@ export function planCard(
   const popular = plan.key === POPULAR_PLAN;
   const price = money(perMonthMinor(plan, period), plan.currency, cfg);
   const offer =
-    cfg.offer && period === 'monthly' && Date.now() < Date.parse(cfg.offer.endsAt) ? cfg.offer : null;
+    cfg.offer && period === 'monthly' && Date.now() < Date.parse(cfg.offer.endsAt)
+      ? cfg.offer
+      : null;
   const unit = plan.perBranch ? s.unitMonthBranch : s.unitMonth;
   let big = escapeHtml(price);
   let old = '';
@@ -107,7 +109,11 @@ export function planCard(
   const { features } = planHighlights(data.plans, index);
   const multi = plan.perBranch || plan.maxBranches === null || plan.maxBranches > 1;
   const featureKeys = multi ? features.filter((k) => k !== 'multi_branch') : features;
-  const lines = [staffLine(plan, s), locationLine(plan, s), ...featureKeys.map((k) => featureLabel(k, s))]
+  const lines = [
+    staffLine(plan, s),
+    locationLine(plan, s),
+    ...featureKeys.map((k) => featureLabel(k, s)),
+  ]
     .slice(0, PLAN_LINES)
     .map((l) => `<li>${CHECK_ICON}<span>${l}</span></li>`)
     .join('');

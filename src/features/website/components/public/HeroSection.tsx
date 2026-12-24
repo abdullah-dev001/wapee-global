@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
 import { ImageBackground, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { theme, useBreakpoint } from '@/lib/theme';

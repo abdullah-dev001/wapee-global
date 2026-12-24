@@ -1,4 +1,5 @@
 import enCommon from './locales/en/common.json';
+import type enSignedIn from './locales/en/signedIn.json';
 
 /**
  * All translation resources. One JSON file per namespace per language:
@@ -8,7 +9,8 @@ import enCommon from './locales/en/common.json';
  */
 export const resources = {
   en: {
-    common: enCommon,
+    // The type covers both files; signedIn.json is added at run time (signedIn.ts).
+    common: enCommon as typeof enCommon & typeof enSignedIn,
   },
 } as const;
 

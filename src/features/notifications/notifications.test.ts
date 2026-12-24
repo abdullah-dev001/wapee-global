@@ -112,7 +112,9 @@ describe('notification settings schema', () => {
 
 describe('failureHintKey', () => {
   it('explains a Resend 403 (unverified domain / test sender)', () => {
-    expect(failureHintKey('resend_403: validation_error')).toBe('notifications.hint.senderNotVerified');
+    expect(failureHintKey('resend_403: validation_error')).toBe(
+      'notifications.hint.senderNotVerified',
+    );
   });
   it('maps 422, 401 and 429 and ignores the rest', () => {
     expect(failureHintKey('resend_422: validation_error')).toBe('notifications.hint.badRecipient');

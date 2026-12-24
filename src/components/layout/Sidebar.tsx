@@ -1,5 +1,6 @@
 import { usePathname, useRouter } from 'expo-router';
-import { LogOut, X } from 'lucide-react-native';
+import LogOut from 'lucide-react-native/icons/log-out';
+import X from 'lucide-react-native/icons/x';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,8 +9,8 @@ import { Text } from '@/components/ui/Text';
 import { useInteractionState } from '@/components/ui/useInteractionState';
 import { brand } from '@/config/brand';
 import { navLabelKey, type NavItem } from '@/config/navigation';
-import { AdminEntry } from '@/features/admin/components';
-import { useSignOut } from '@/features/auth';
+import { AdminEntry } from '@/features/admin/components/AdminEntry';
+import { useSignOut } from '@/features/auth/api/useAuthMutations';
 import { useVisibleNav } from '@/lib/permissions';
 import { focusRing, theme } from '@/lib/theme';
 

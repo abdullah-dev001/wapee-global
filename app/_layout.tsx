@@ -5,19 +5,20 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { StyleSheet } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { OfflineGate } from '@/components/layout/OfflineGate';
 import { ServiceWorkerUpdater } from '@/components/layout/ServiceWorkerUpdater';
 import { ToastProvider } from '@/components/ui';
-import { AdminAccessGate } from '@/features/admin/components';
-import { AuthGate, SessionProvider } from '@/features/auth';
+import { AdminAccessGate } from '@/features/admin/components/AdminAccessGate';
+import { AuthGate } from '@/features/auth/components/AuthGate';
+import { SessionProvider } from '@/features/auth/SessionProvider';
 import { captureCheckoutReturn } from '@/features/billing/checkoutReturnStore';
 import { captureIntentFromUrl } from '@/features/billing/planIntentStore';
 import { useTabletOrientation } from '@/lib/device/useTabletOrientation';
+import { GestureRoot } from '@/lib/gesture/GestureRoot';
 import { applyDirection, i18n } from '@/lib/i18n';
+import { KeyboardProvider } from '@/lib/keyboard';
 import { queryClient, useAppFocusManager, useOnlineManager } from '@/lib/query';
 import { useSupabaseAutoRefresh } from '@/lib/supabase';
 import { theme, useAppFonts } from '@/lib/theme';
@@ -57,7 +58,7 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <GestureHandlerRootView style={styles.root}>
+    <GestureRoot style={styles.root}>
       <SafeAreaProvider>
         <KeyboardProvider>
           <I18nextProvider i18n={i18n}>
@@ -84,7 +85,7 @@ export default function RootLayout() {
           </I18nextProvider>
         </KeyboardProvider>
       </SafeAreaProvider>
-    </GestureHandlerRootView>
+    </GestureRoot>
   );
 }
 

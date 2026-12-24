@@ -1,3 +1,4 @@
+import '@/lib/i18n/signedIn';
 import { Redirect } from 'expo-router';
 
 import { ComponentGallery } from '@/dev/ComponentGallery';

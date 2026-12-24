@@ -6,7 +6,7 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [{ "source": "/(.*)", "destination": "/_app/shell" }],
+  "rewrites": [{ "source": "/((?!_expo/static/).*)", "destination": "/_app/shell" }],
   "headers": [
     {
       "source": "/(.*)",
@@ -24,7 +24,7 @@
       ]
     },
     {
-      "source": "/((?![^/]+/book/?$).*)",
+      "source": "/((?![^/]+/(?:book|embed)/?$).*)",
       "headers": [
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }
@@ -35,6 +35,13 @@
       "headers": [
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'self'" }
+      ]
+    },
+    {
+      "source": "/:slug/embed",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "frame-ancestors *" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
     },
     {
@@ -54,12 +61,16 @@
       "headers": [{ "key": "Referrer-Policy", "value": "no-referrer" }]
     },
     {
-      "source": "/((?!_expo/static/|assets/).*)",
+      "source": "/((?!_expo/static/|assets/|chat\\.js$).*)",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {
       "source": "/(_expo/static|assets)/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/chat.js",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
     },
     {
       "source": "/manifest.json",

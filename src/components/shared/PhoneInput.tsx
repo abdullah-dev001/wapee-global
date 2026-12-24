@@ -1,9 +1,9 @@
-import { ChevronDown } from 'lucide-react-native';
-import { useCallback, useMemo, useState } from 'react';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import { useCallback, useMemo, useState, type Ref } from 'react';
 import { Keyboard, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@/components/ui';
+import { Text, useAccent, useInputTextStyle } from '@/components/ui';
 import { useInteractionState } from '@/components/ui/useInteractionState';
 import { findDialCode, flagEmoji, type DialCode, DEFAULT_DIAL_CODE } from '@/config/dialCodes';
 import { fromE164, toE164 } from '@/config/e164';
@@ -21,6 +21,8 @@ export type PhoneInputProps = {
   onChange: (e164: string) => void;
   /** ISO 3166-1 alpha-2 to preselect the dial code. Defaults to GB. */
   defaultCountry?: string;
+  /** The number input, to focus it from a form. */
+  inputRef?: Ref<TextInput>;
 };
 
 /**
@@ -40,9 +42,13 @@ export function PhoneInput({
   value,
   onChange,
   defaultCountry,
+  inputRef,
 }: PhoneInputProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const accent = useAccent();
+  const textStyle = useInputTextStyle();
   const close = useCallback(() => setOpen(false), []);
   const { handlers, showFocusRing } = useInteractionState(false);
 
@@ -108,10 +114,17 @@ export function PhoneInput({
         <View
           style={[
             styles.field,
-            { borderColor: hasError ? theme.colors.error : theme.colors.border },
+            {
+              borderColor: hasError
+                ? theme.colors.error
+                : focused && accent
+                  ? accent.accentText
+                  : theme.colors.border,
+            },
           ]}
         >
           <TextInput
+            ref={inputRef}
             value={national}
             onChangeText={(text) => {
               // A pasted international number ("+92 300 ...") carries its own country.
@@ -128,11 +141,18 @@ export function PhoneInput({
             autoComplete="tel"
             textContentType="telephoneNumber"
             returnKeyType="done"
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             placeholder={t('phoneInput.placeholder')}
             placeholderTextColor={theme.colors.textMuted}
             accessibilityLabel={label ?? t('phoneInput.label')}
             aria-invalid={hasError}
-            style={[styles.input, theme.text.body, { color: theme.colors.textPrimary }]}
+            style={[
+              styles.input,
+              textStyle,
+              { color: theme.colors.textPrimary },
+              accent ? styles.noOutline : null,
+            ]}
           />
         </View>
       </View>
@@ -192,5 +212,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing[12],
     paddingVertical: theme.spacing[10],
     outlineWidth: 0,
+  },
+  noOutline: {
+    outlineStyle: 'solid',
   },
 });

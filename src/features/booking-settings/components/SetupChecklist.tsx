@@ -1,6 +1,11 @@
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { AlertTriangle, CheckCircle2, Circle, Copy, Globe, UserPlus } from 'lucide-react-native';
+import AlertTriangle from 'lucide-react-native/icons/triangle-alert';
+import CheckCircle2 from 'lucide-react-native/icons/circle-check';
+import Circle from 'lucide-react-native/icons/circle';
+import Copy from 'lucide-react-native/icons/copy';
+import Globe from 'lucide-react-native/icons/globe';
+import UserPlus from 'lucide-react-native/icons/user-plus';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 

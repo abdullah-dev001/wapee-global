@@ -1,6 +1,7 @@
 /**
  * Writes the static marketing landing page into the web export (runs from `postbuild:web`).
  *
+ *   dist/chat.js               public/chat.js with the Supabase URL written in (scripts/chatScript.mjs)
  *   dist/index.html            the landing page (pre-rendered HTML, no React)
  *   dist/_app/shell.html       Expo's own index.html, kept as the SPA fallback (see vercel.json, public/sw.js)
  *   dist/refund.html           the Refund Policy
@@ -37,6 +38,7 @@ import { fileURLToPath } from 'node:url';
 
 import { brand } from '../src/config/brand.ts';
 import { renderLanding, renderRefund } from '../src/features/landing/render/page.ts';
+import { buildChatScript } from './chatScript.mjs';
 import { renderOgImage } from './ogImage.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,6 +85,11 @@ if (process.argv.includes('--check-env')) {
 }
 if (!existsSync(join(out, 'index.html')))
   fail(`${out}/index.html not found: run "expo export --platform web" first.`);
+
+// The chat button other websites load: it needs the API address written in.
+const chatPath = join(out, 'chat.js');
+if (!existsSync(chatPath)) fail(`${chatPath} not found: public/chat.js was not exported.`);
+writeFileSync(chatPath, buildChatScript(readFileSync(chatPath, 'utf8'), supabaseUrl));
 
 // 1. Keep Expo's app shell for the SPA fallback (only the first time: a re-run must not move the landing page).
 const indexPath = join(out, 'index.html');

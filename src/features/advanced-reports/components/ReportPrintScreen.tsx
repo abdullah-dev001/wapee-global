@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { ArrowLeft, Printer } from 'lucide-react-native';
+import ArrowLeft from 'lucide-react-native/icons/arrow-left';
+import Printer from 'lucide-react-native/icons/printer';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 

@@ -39,9 +39,10 @@ describe('hoursRows', () => {
         { dayOfWeek: 2, startMinute: 540, endMinute: 1020 },
       ],
       1,
+      'en-US',
     );
     expect(rows.map((r) => r.dayOfWeek)).toEqual([1, 2, 3, 4, 5, 6, 0]);
-    expect(rows[0]?.ranges).toEqual(['09:00–12:00', '13:00–17:00']);
+    expect(rows[0]?.ranges).toEqual(['9:00 AM – 12:00 PM', '1:00 PM – 5:00 PM']);
     expect(rows[2]?.ranges).toEqual([]);
   });
 });

@@ -57,8 +57,10 @@ export function useStaffSchedule(
           .order('start_minute'),
       ]);
 
-      if (hours.error) throw Object.assign(new Error(hours.error.message), { code: hours.error.code });
-      if (breaks.error) throw Object.assign(new Error(breaks.error.message), { code: breaks.error.code });
+      if (hours.error)
+        throw Object.assign(new Error(hours.error.message), { code: hours.error.code });
+      if (breaks.error)
+        throw Object.assign(new Error(breaks.error.message), { code: breaks.error.code });
 
       return {
         workingHours: (hours.data ?? []).map((row) => ({

@@ -1,4 +1,5 @@
-import { Inbox, type LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import Inbox from 'lucide-react-native/icons/inbox';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { theme } from '@/lib/theme';

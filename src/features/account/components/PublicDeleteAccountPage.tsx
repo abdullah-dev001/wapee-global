@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { Button, Card, Text } from '@/components/ui';
 import { brand } from '@/config/brand';
-import { useSession } from '@/features/auth';
+import { useSession } from '@/features/auth/SessionProvider';
 import { theme, useBreakpoint } from '@/lib/theme';
 
 const MAX_WIDTH = 640;

@@ -1,10 +1,3 @@
-import { AdminGuard } from '@/features/admin/components';
-import { PlatformScreen } from '@/features/admin/components/PlatformScreen';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function AdminPlatformScreen() {
-  return (
-    <AdminGuard>
-      <PlatformScreen />
-    </AdminGuard>
-  );
-}
+export default dashboardRoute('admin/platform');

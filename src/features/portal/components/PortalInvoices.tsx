@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Receipt } from 'lucide-react-native';
+import Receipt from 'lucide-react-native/icons/receipt';
 
 import { Badge, Button, Card, EmptyState, ErrorState, Skeleton, Text } from '@/components/ui';
 import { formatMoney, money } from '@/lib/money';

@@ -108,7 +108,9 @@ describe('auth-aware header markup', () => {
     expect(html).toContain('<span class="nav-user-name" data-user-name>Your account</span>');
     expect(html).toContain('<a class="n-btn auth-in" href="/today">Dashboard</a>');
     // Hero and final call to action each have a signed-in "Go to Dashboard".
-    expect(html.match(/auth-in" href="\/today">Go to Dashboard</g)?.length).toBeGreaterThanOrEqual(2);
+    expect(html.match(/auth-in" href="\/today">Go to Dashboard</g)?.length).toBeGreaterThanOrEqual(
+      2,
+    );
     // Every signed-out "Start ... trial" link goes to /signup.
     expect(html.match(/auth-out" href="\/signup">Start/g)?.length).toBeGreaterThanOrEqual(3);
   });

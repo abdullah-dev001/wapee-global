@@ -1,4 +1,5 @@
-import { Eye, ShieldAlert } from 'lucide-react-native';
+import Eye from 'lucide-react-native/icons/eye';
+import ShieldAlert from 'lucide-react-native/icons/shield-alert';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 

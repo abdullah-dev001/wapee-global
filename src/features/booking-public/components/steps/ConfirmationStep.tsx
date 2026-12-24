@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useTranslation } from 'react-i18next';
-import { Check, Copy } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import Copy from 'lucide-react-native/icons/copy';
 
-import { Badge, Button, Card, Text, useToast } from '@/components/ui';
+import { Badge, Button, Card, Text, useAccent, useToast } from '@/components/ui';
 import { formatMoney, money } from '@/lib/money';
 import { formatClockTime } from '@/lib/time';
 import { theme } from '@/lib/theme';
@@ -37,6 +38,7 @@ export function ConfirmationStep({
 }: ConfirmationStepProps) {
   const { t } = useTranslation();
   const toast = useToast();
+  const accent = useAccent();
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -59,6 +61,9 @@ export function ConfirmationStep({
     month: 'long',
     timeZone: 'UTC',
   }).format(new Date(`${result.localDate}T00:00:00.000Z`));
+
+  // "11:30 AM" must not break between the digits and AM.
+  const time = formatClockTime(result.localMinute, locale).replace(/\s/g, '\u00a0');
 
   const copyLink = async () => {
     try {
@@ -124,7 +129,7 @@ export function ConfirmationStep({
           </Text>
           <View style={styles.summaryValue}>
             <Text variant="bodyStrong" style={styles.summaryText} numberOfLines={2}>
-              {dateLabel} · {formatClockTime(result.localMinute, locale)}
+              {dateLabel} · {time}
             </Text>
             <Text variant="helper" color="textMuted" style={styles.summaryText}>
               {t('bookingPublic.timezoneNote', { timezone: result.timezone })}
@@ -167,7 +172,12 @@ export function ConfirmationStep({
         <Text variant="helper" color="textSecondary">
           {t('bookingPublic.confirmation.manageHint')}
         </Text>
-        <Button variant="secondary" onPress={copyLink} startIcon={copied ? Check : Copy} fullWidth>
+        <Button
+          variant={accent ? 'primary' : 'secondary'}
+          onPress={copyLink}
+          startIcon={copied ? Check : Copy}
+          fullWidth
+        >
           {copied
             ? t('bookingPublic.confirmation.linkCopied')
             : t('bookingPublic.confirmation.copyLink')}

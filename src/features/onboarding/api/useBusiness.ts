@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 
-import { useSession } from '@/features/auth';
+import { useSession } from '@/features/auth/SessionProvider';
 import { createQueryKeys, staleTimes } from '@/lib/query';
 import { getSupabase } from '@/lib/supabase';
 import { type Database } from '@/lib/supabase/database.types';

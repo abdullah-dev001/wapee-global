@@ -1,10 +1,11 @@
-import { Check, Search } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import Search from 'lucide-react-native/icons/search';
 import { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@/components/ui';
+import { Text, useOverlayDismiss, useInputTextStyle } from '@/components/ui';
 import { useInteractionState } from '@/components/ui/useInteractionState';
 import { dialCodes, flagEmoji, searchDialCodes, type DialCode } from '@/config/dialCodes';
 import { shadow, theme } from '@/lib/theme';
@@ -20,6 +21,7 @@ export type PhoneCountryPickerProps = {
 export function PhoneCountryPicker({ open, selected, onSelect, onClose }: PhoneCountryPickerProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const textStyle = useInputTextStyle();
   const [query, setQuery] = useState('');
   const results = useMemo(() => searchDialCodes(dialCodes, query), [query]);
 
@@ -27,9 +29,17 @@ export function PhoneCountryPicker({ open, selected, onSelect, onClose }: PhoneC
     setQuery('');
     onClose();
   };
+  // Registered like every overlay, so Escape closes this and not what is under it.
+  useOverlayDismiss(open, close);
 
   return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={close} statusBarTranslucent>
+    <Modal
+      visible={open}
+      transparent
+      animationType="slide"
+      onRequestClose={close}
+      statusBarTranslucent
+    >
       <View style={styles.overlay}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -50,7 +60,7 @@ export function PhoneCountryPicker({ open, selected, onSelect, onClose }: PhoneC
                 placeholder={t('phoneInput.search')}
                 placeholderTextColor={theme.colors.textMuted}
                 accessibilityLabel={t('phoneInput.search')}
-                style={[styles.searchInput, theme.text.body, { color: theme.colors.textPrimary }]}
+                style={[styles.searchInput, textStyle, { color: theme.colors.textPrimary }]}
               />
             </View>
           </View>

@@ -1,4 +1,7 @@
-import { Clock, MapPin, MessageCircle, Phone } from 'lucide-react-native';
+import Clock from 'lucide-react-native/icons/clock';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
+import Phone from 'lucide-react-native/icons/phone';
 import { StyleSheet, View } from 'react-native';
 
 import { theme } from '@/lib/theme';
@@ -43,7 +46,7 @@ export function ContactSection({
 }: ContactSectionProps) {
   const { locale } = useWebsiteTheme();
   const names = weekdayNames(locale, 'long');
-  const rows = hoursRows(hours, firstDayOfWeek(locale));
+  const rows = hoursRows(hours, firstDayOfWeek(locale), locale);
   const map = mapsUrl(mapUrl, address);
   const tel = telUrl(phone);
   const wa = whatsappUrl(whatsapp);

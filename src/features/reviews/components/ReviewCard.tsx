@@ -1,4 +1,5 @@
-import { MessageSquare, Star } from 'lucide-react-native';
+import MessageSquare from 'lucide-react-native/icons/message-square';
+import Star from 'lucide-react-native/icons/star';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 

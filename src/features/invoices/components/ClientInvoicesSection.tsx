@@ -1,4 +1,4 @@
-import { Receipt } from 'lucide-react-native';
+import Receipt from 'lucide-react-native/icons/receipt';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';

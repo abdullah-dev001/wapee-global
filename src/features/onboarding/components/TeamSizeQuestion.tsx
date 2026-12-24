@@ -26,8 +26,7 @@ export function TeamSizeQuestion() {
 
   const plans = useMemo(() => pricing.data?.plans ?? [], [pricing.data]);
   const options = useMemo(() => teamSizeOptions(plans), [plans]);
-  const linkPick =
-    initialIntent?.source === 'link' ? intentPlanKey(initialIntent, plans) : null;
+  const linkPick = initialIntent?.source === 'link' ? intentPlanKey(initialIntent, plans) : null;
 
   if (options.length < 2) return null;
 

@@ -1,5 +1,6 @@
 import type { Tabs } from 'expo-router';
-import { MoreHorizontal, type LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import MoreHorizontal from 'lucide-react-native/icons/ellipsis';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

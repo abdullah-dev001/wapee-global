@@ -27,6 +27,8 @@ Copy `_template.json` to `demos/<slug>.json` and fill it from Google Maps / Inst
 | `tagline` | Optional. Short line under the business name in the hero (max 300). Empty = "<Category> in <city>". |
 | `about` | Up to 2 paragraphs: separate them with a blank line (`"\n\n"` in JSON). |
 | `highlights` | Optional. 3–4 short texts (max 80 each), shown as chips in the hero, e.g. `["Walk-ins welcome", "Free parking", "Open late"]`. |
+| `chat_greeting` | Optional. First message of the booking chat (max 300). Empty = a short welcome with the business name. |
+| `chat_faqs` | Optional `[{ "q": "…", "a": "…" }]`. Empty = 4 safe questions that only point to the buttons in the chat. Only add facts you know are true. |
 
 Website order: hero (photo, tagline, highlights) → about → services → contact (address, Google Maps link, opening hours, WhatsApp and call buttons).
 
@@ -49,6 +51,7 @@ Try anything on `--env=dev` first. Example: `npm run demo:create -- --file demos
 ## What a demo does
 
 - Website `wapee.online/<slug>` and booking page `wapee.online/<slug>/book`, with a top banner: "This is a free demo page made for {name} by Wapee… Message us on WhatsApp" (opens WhatsApp to our number, `src/config/demo.ts`).
+- The booking chat is on (greeting + questions). It books up to the last step like the page; leaving a message is refused the same way, and typed questions (AI) are always off on a demo. Run an older demo again with `--force` to give it the chat. A claimed demo keeps the chat settings.
 - Booking works until the last step, then says "This is a demo — online bookings are not live yet." No appointment, no email. The server refuses it too.
 - Not indexed by Google. Expires after 30 days (`--days N` to change), then shows "This demo page has expired" with the same WhatsApp link.
 - Owner account `wapeeglobal+demo-<slug>@gmail.com`; its password is only in `~/.wapee-e2e/demos.log`. Nothing is emailed.

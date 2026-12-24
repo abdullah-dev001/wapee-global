@@ -1,13 +1,7 @@
 import { Pressable, StyleSheet, type ViewStyle } from 'react-native';
-import Animated, {
-  interpolateColor,
-  useAnimatedStyle,
-  useDerivedValue,
-  withTiming,
-} from 'react-native-reanimated';
-
 import { focusRing, shadow, theme } from '@/lib/theme';
 
+import { SwitchTrack } from './motion';
 import { Text } from './Text';
 import { useInteractionState } from './useInteractionState';
 
@@ -39,22 +33,6 @@ export function Toggle({
   testID,
 }: ToggleProps) {
   const { handlers, showFocusRing } = useInteractionState(disabled);
-  const progress = useDerivedValue(() =>
-    withTiming(value ? 1 : 0, { duration: theme.duration.base }),
-  );
-
-  const trackStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(
-      progress.value,
-      [0, 1],
-      [theme.colors.border, theme.colors.primary],
-    ),
-  }));
-
-  const thumbStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: progress.value * THUMB_TRAVEL }],
-  }));
-
   return (
     <Pressable
       {...handlers}
@@ -66,9 +44,12 @@ export function Toggle({
       testID={testID}
       style={[styles.row, { opacity: disabled ? theme.opacity.disabled : 1 }, style]}
     >
-      <Animated.View style={[styles.track, trackStyle, showFocusRing ? focusRing() : null]}>
-        <Animated.View style={[styles.thumb, shadow('sm'), thumbStyle]} />
-      </Animated.View>
+      <SwitchTrack
+        value={value}
+        travel={THUMB_TRAVEL}
+        trackStyle={[styles.track, showFocusRing ? focusRing() : null]}
+        thumbStyle={[styles.thumb, shadow('sm')]}
+      />
       {label ? <Text variant="body">{label}</Text> : null}
     </Pressable>
   );

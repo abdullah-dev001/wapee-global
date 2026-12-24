@@ -1,4 +1,5 @@
-import { CalendarClock, Menu } from 'lucide-react-native';
+import CalendarClock from 'lucide-react-native/icons/calendar-clock';
+import Menu from 'lucide-react-native/icons/menu';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -10,7 +11,7 @@ import { Text } from '@/components/ui/Text';
 import { useInteractionState } from '@/components/ui/useInteractionState';
 import { LowStockBadge } from '@/features/inventory/components/LowStockBadge';
 import { usePendingApprovalCount } from '@/features/appointments/api/usePendingApprovalCount';
-import { BranchSwitcher } from '@/features/branches/components';
+import { BranchSwitcher } from '@/features/branches/components/BranchSwitcher';
 import { useCurrentScope, useMyProfile, useMyRoleLabel, usePermission } from '@/lib/permissions';
 import { focusRing, theme } from '@/lib/theme';
 

@@ -1,4 +1,4 @@
-import { Receipt } from 'lucide-react-native';
+import Receipt from 'lucide-react-native/icons/receipt';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 

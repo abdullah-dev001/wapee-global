@@ -12,7 +12,11 @@ const s = (startsAt: string, available: boolean, staffId: string | null = null):
 
 describe('uniqueSlotsByStart', () => {
   it('keeps one chip per start time when two staff are free', () => {
-    const out = uniqueSlotsByStart([s('09:00', true, 'ann'), s('09:00', true, 'bob'), s('10:00', true, 'bob')]);
+    const out = uniqueSlotsByStart([
+      s('09:00', true, 'ann'),
+      s('09:00', true, 'bob'),
+      s('10:00', true, 'bob'),
+    ]);
     expect(out.map((x) => x.startsAt)).toEqual(['09:00', '10:00']);
   });
 

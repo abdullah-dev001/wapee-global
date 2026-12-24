@@ -1,4 +1,4 @@
-import { MessageSquareOff } from 'lucide-react-native';
+import MessageSquareOff from 'lucide-react-native/icons/message-square-off';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';

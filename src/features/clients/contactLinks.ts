@@ -34,7 +34,10 @@ export function formatPhoneDisplay(e164: string): string {
  */
 export type ContactState = 'hidden' | 'missing' | 'present';
 
-export function contactState(canViewContact: boolean, value: string | null | undefined): ContactState {
+export function contactState(
+  canViewContact: boolean,
+  value: string | null | undefined,
+): ContactState {
   if (!canViewContact) return 'hidden';
   return value && value.trim() !== '' ? 'present' : 'missing';
 }

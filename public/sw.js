@@ -7,7 +7,7 @@
  * browser byte-comparing this file; the app then shows "Update available" and posts
  * SKIP_WAITING (see src/lib/pwa/registerServiceWorker.ts).
  */
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const SHELL_CACHE = `shell-${CACHE_VERSION}`;
 const STATIC_CACHE = `static-${CACHE_VERSION}`;
 
@@ -98,7 +98,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static build assets: cache first (file names are content-hashed).
+  // Static build assets: cache first (file names are content-hashed). An HTML answer is the app
+  // shell standing in for a missing file: it must never be stored as a script.
   if (STATIC_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
     event.respondWith(
       caches.open(STATIC_CACHE).then((cache) =>
@@ -106,7 +107,8 @@ self.addEventListener('fetch', (event) => {
           (cached) =>
             cached ||
             fetch(request).then((response) => {
-              if (response.ok) cache.put(request, response.clone());
+              const type = response.headers.get('content-type') || '';
+              if (response.ok && !type.includes('text/html')) cache.put(request, response.clone());
               return response;
             }),
         ),

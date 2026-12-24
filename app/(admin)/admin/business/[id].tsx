@@ -1,10 +1,3 @@
-import { AdminGuard } from '@/features/admin/components';
-import { BusinessDetailScreen } from '@/features/admin/components/BusinessDetailScreen';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function AdminBusinessRoute() {
-  return (
-    <AdminGuard>
-      <BusinessDetailScreen />
-    </AdminGuard>
-  );
-}
+export default dashboardRoute('admin/business/[id]');

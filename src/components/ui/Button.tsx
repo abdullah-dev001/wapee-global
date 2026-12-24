@@ -1,10 +1,11 @@
-import { type LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import { type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { focusRing, theme } from '@/lib/theme';
 import { type ColorToken } from '@/lib/theme/colors';
 
+import { useAccent } from './Accent';
 import { Spinner } from './Spinner';
 import { Text } from './Text';
 import { useInteractionState } from './useInteractionState';
@@ -120,6 +121,10 @@ export function Button({
 
   const backgroundToken = showHover ? palette.backgroundHover : palette.background;
   const borderToken = showHover ? palette.borderHover : palette.border;
+  // A tenant accent recolours the primary button only.
+  const tenant = useAccent();
+  const accent = variant === 'primary' ? tenant : null;
+  const fill = accent ? (showHover ? accent.accentHover : accent.accent) : null;
 
   return (
     <Pressable
@@ -137,8 +142,8 @@ export function Button({
         {
           height: sizing.height,
           paddingHorizontal: sizing.paddingHorizontal,
-          backgroundColor: theme.colors[backgroundToken],
-          borderColor: theme.colors[borderToken],
+          backgroundColor: fill ?? theme.colors[backgroundToken],
+          borderColor: fill ?? theme.colors[borderToken],
           opacity: inactive ? theme.opacity.disabled : 1,
         },
         fullWidth ? styles.fullWidth : null,
@@ -147,19 +152,24 @@ export function Button({
       ]}
     >
       {loading ? (
-        <Spinner size={sizing.icon} color={palette.text} />
+        <Spinner size={sizing.icon} color={palette.text} tint={accent?.onAccent} />
       ) : StartIcon ? (
         <View style={styles.icon}>
           <StartIcon
             size={sizing.icon}
             strokeWidth={theme.iconStroke}
-            color={theme.colors[palette.text]}
+            color={accent?.onAccent ?? theme.colors[palette.text]}
           />
         </View>
       ) : startElement ? (
         <View style={styles.icon}>{startElement}</View>
       ) : null}
-      <Text variant={sizing.variant} color={palette.text} numberOfLines={1}>
+      <Text
+        variant={sizing.variant}
+        color={palette.text}
+        numberOfLines={1}
+        style={accent ? { color: accent.onAccent } : undefined}
+      >
         {children}
       </Text>
     </Pressable>

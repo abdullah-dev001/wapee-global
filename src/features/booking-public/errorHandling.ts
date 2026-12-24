@@ -53,7 +53,11 @@ export function actionFor(
       return { kind: 'highlight_field', fieldId: EMAIL_FIELD_ID, message: 'missing' };
     case 'invalid_answer':
     case 'invalid_phone':
-    case 'invalid_name':
+    case 'invalid_name': {
+      // The built-in fields come without a field id: name them here.
+      const builtIn = code === 'invalid_name' ? 'name' : 'phone';
+      return { kind: 'highlight_field', fieldId: opts?.fieldId ?? builtIn, message: 'invalid' };
+    }
     case 'signature_required':
     case 'invalid_signature':
     case 'needs_details':
@@ -64,6 +68,10 @@ export function actionFor(
     case 'bad_request':
     case 'server_error':
     case 'network_error':
+    // Typed chat answers only; the booking page never receives these.
+    case 'ai_off':
+    case 'monthly_limit':
+    case 'session_limit':
       return { kind: 'retry_button' };
     case 'invalid_token':
     case 'invalid_session':

@@ -29,6 +29,8 @@ export const LOG_EVENTS = [
   'staff_pending_approval',
   'staff_cancelled',
   'staff_reminder',
+  'chat_message',
+  'staff_chat_message',
 ] as const;
 
 const _KNOWN_CODES = [
@@ -137,6 +139,8 @@ const EVENT_KEYS: Record<(typeof LOG_EVENTS)[number], ParseKeys> = {
   staff_pending_approval: 'notifications.event.staff_pending_approval',
   staff_cancelled: 'notifications.event.staff_cancelled',
   staff_reminder: 'notifications.event.staff_reminder',
+  chat_message: 'notifications.event.chat_message',
+  staff_chat_message: 'notifications.event.staff_chat_message',
 };
 
 export function eventKey(event: string): ParseKeys {

@@ -1,4 +1,6 @@
-import { Download, Inbox, ShieldOff } from 'lucide-react-native';
+import Download from 'lucide-react-native/icons/download';
+import Inbox from 'lucide-react-native/icons/inbox';
+import ShieldOff from 'lucide-react-native/icons/shield-off';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';

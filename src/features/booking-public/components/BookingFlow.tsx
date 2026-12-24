@@ -2,15 +2,17 @@ import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Screen, PageContainer } from '@/components/layout';
+import { Screen } from '@/components/layout/Screen';
+import { PageContainer } from '@/components/layout/PageContainer';
 import { LegalLinks } from '@/components/shared/LegalLinks';
 import { Button, Dialog, EmptyState, ErrorState, Skeleton, Text, useToast } from '@/components/ui';
 import { useOverlayDismiss } from '@/components/ui/useOverlayDismiss';
 import { useWebStepHistory } from '@/hooks/useWebStepHistory';
 import { brand } from '@/config/brand';
 import { theme, useBreakpoint } from '@/lib/theme';
-import { Calendar as CalendarIcon, Info } from 'lucide-react-native';
-import { DemoExpiredPage } from '@/features/demo';
+import CalendarIcon from 'lucide-react-native/icons/calendar';
+import Info from 'lucide-react-native/icons/info';
+import { DemoExpiredPage } from '@/features/demo/components/DemoExpiredPage';
 
 import { useBookingPage, useCreateBooking } from '../api';
 import {

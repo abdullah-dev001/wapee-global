@@ -1,4 +1,5 @@
-import { ChevronRight, Scissors } from 'lucide-react-native';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import Scissors from 'lucide-react-native/icons/scissors';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 

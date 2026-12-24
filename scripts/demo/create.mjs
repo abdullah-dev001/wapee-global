@@ -3,7 +3,7 @@
  *
  * Builds the business the way a real owner would, under the DEMO OWNER's own JWT (RLS applies):
  * create_business_with_owner -> update_branch -> replace_branch_hours -> categories / services /
- * prices -> staff + links + hours -> website (ensure, logo + hero upload, settings, sections, publish).
+ * prices -> staff + links + hours -> website (ensure, logo + hero upload, settings, sections, publish) -> booking chat on.
  * Website order: hero (photo + tagline + highlight chips) -> about -> services -> contact.
  * The service key is used only for Auth admin (the confirmed demo owner, no email sent), the
  * lookups, and `demo_mark` (the demo flag + expiry; tenants cannot set it).
@@ -309,6 +309,24 @@ async function buildWebsite(db, biz, demo, logoPath, heroPath) {
   must('publish', await db.rpc('set_website_published', { p_business_id: biz, p_published: true }));
 }
 
+/**
+ * The booking chat, on. A demo takes no messages and gets no typed answers (the server's rule).
+ * A trial has every add-on, so no add-on row is needed; the settings stay when the demo is claimed.
+ */
+async function enableChat(db, biz, demo) {
+  const saved = must(
+    'save_booking_chat_settings',
+    await db.rpc('save_booking_chat_settings', {
+      p_business_id: biz,
+      p_enabled: true,
+      p_greeting: demo.chatGreeting,
+      p_handover_phone: null,
+      p_faqs: demo.chatFaqs,
+    }),
+  );
+  if (!saved.ok) throw new Error(`booking chat settings: ${saved.code}`);
+}
+
 export async function createDemo(args) {
   const demo = loadFile(args.file);
   const days = args.days === undefined ? 30 : Number(args.days);
@@ -422,6 +440,7 @@ export async function buildDemo({ env, admin, demo, days = 30, force = false, wa
   const heroFrom = heroSource(demo);
   const heroPath = heroFrom ? await uploadHero(db, biz, heroFrom, note) : null;
   await buildWebsite(db, biz, demo, logoPath, heroPath);
+  await enableChat(db, biz, demo);
 
   const { data: bookable } = await db.rpc('branch_is_bookable', { p_branch_id: branch.id });
   if (bookable?.bookable !== true)

@@ -1,10 +1,3 @@
-import { AdminGuard } from '@/features/admin/components';
-import { ReauthScreen } from '@/features/admin/components/ReauthScreen';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function AdminSignInAgainRoute() {
-  return (
-    <AdminGuard>
-      <ReauthScreen />
-    </AdminGuard>
-  );
-}
+export default dashboardRoute('admin/sign-in-again');

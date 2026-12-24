@@ -1,12 +1,3 @@
-import { TodayScreen } from '@/features/appointments/components/TodayScreen';
-import { RouteGuard } from '@/features/auth';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function Today() {
-  // RouteGuard even though Today needs no permission: it also applies the
-  // trial lock, and Today is where the app lands.
-  return (
-    <RouteGuard>
-      <TodayScreen />
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/today');

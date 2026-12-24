@@ -30,6 +30,8 @@ export const SNAPSHOT_TABLES = [
   'audit_logs',
   'erasure_log',
   'public_request_attempts',
+  'booking_chat_settings',
+  'booking_chat_messages',
 ];
 
 /**

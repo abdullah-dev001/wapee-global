@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@/components/ui';
+import { Text, useAccent } from '@/components/ui';
 import { focusRing, theme } from '@/lib/theme';
 import { useInteractionState } from '@/components/ui/useInteractionState';
 
@@ -9,8 +9,8 @@ import type { PublicStaff } from '../types';
 
 export type StaffChoiceProps = {
   staff: PublicStaff[];
-  /** null = "Any staff". */
-  selectedId: string | null;
+  /** null = "Any staff"; undefined = nothing picked yet. */
+  selectedId: string | null | undefined;
   onSelect: (id: string | null) => void;
   /**
    * doc §6.2:
@@ -90,6 +90,7 @@ function StaffOption({
   onPress: () => void;
 }) {
   const { handlers, showHover, showFocusRing } = useInteractionState(readOnly);
+  const accent = useAccent();
 
   return (
     <Pressable
@@ -100,7 +101,11 @@ function StaffOption({
       style={[
         styles.option,
         selected && styles.optionSelected,
+        selected && accent
+          ? { borderColor: accent.accentText, backgroundColor: accent.accentLight }
+          : null,
         showHover && !selected && styles.optionHovered,
+        showHover && !selected && accent ? { borderColor: accent.accentText } : null,
         showFocusRing && focusRing(),
       ]}
     >

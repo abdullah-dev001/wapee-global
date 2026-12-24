@@ -27,6 +27,7 @@ export const FEATURE_KEYS = [
   'files_photos',
   'forms_consent',
   'client_portal',
+  'booking_chat',
 ] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 
@@ -38,6 +39,7 @@ export const ADDON_FEATURE_KEYS = [
   'forms_consent',
   'client_portal',
   'custom_roles',
+  'booking_chat',
 ] as const satisfies readonly FeatureKey[];
 
 export type FeatureMap = Partial<Record<FeatureKey, boolean>>;

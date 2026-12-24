@@ -1,6 +1,10 @@
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
-import { Copy, Mail, MessageCircle, Phone, type LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import Copy from 'lucide-react-native/icons/copy';
+import Mail from 'lucide-react-native/icons/mail';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
+import Phone from 'lucide-react-native/icons/phone';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -60,7 +64,11 @@ export function AppointmentClientContact({ clientId, onNavigate }: Props) {
         <ContactRow
           text={formatPhoneDisplay(phone)}
           actions={[
-            { icon: Phone, label: t('appointments.detail.call'), onPress: () => open(telUrl(phone)) },
+            {
+              icon: Phone,
+              label: t('appointments.detail.call'),
+              onPress: () => open(telUrl(phone)),
+            },
             {
               icon: MessageCircle,
               label: t('appointments.detail.whatsapp'),
@@ -127,7 +135,11 @@ function ContactRow({ text, actions }: { text: string; actions: Action[] }) {
           accessibilityLabel={label}
           style={styles.iconButton}
         >
-          <Icon size={theme.iconSize.md} strokeWidth={theme.iconStroke} color={theme.colors.primary} />
+          <Icon
+            size={theme.iconSize.md}
+            strokeWidth={theme.iconStroke}
+            color={theme.colors.primary}
+          />
         </Pressable>
       ))}
     </View>

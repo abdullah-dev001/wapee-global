@@ -1,0 +1,3 @@
+import { dashboardRoute } from '@/dashboard/route';
+
+export default dashboardRoute('app/settings/booking-chat');

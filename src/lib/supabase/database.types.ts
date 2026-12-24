@@ -567,6 +567,165 @@ export type Database = {
           },
         ]
       }
+      booking_chat_sessions: {
+        Row: {
+          ai_messages: number
+          business_id: string
+          id: string
+          last_at: string
+          started_at: string
+          token_hash: string
+        }
+        Insert: {
+          ai_messages?: number
+          business_id: string
+          id?: string
+          last_at?: string
+          started_at?: string
+          token_hash: string
+        }
+        Update: {
+          ai_messages?: number
+          business_id?: string
+          id?: string
+          last_at?: string
+          started_at?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_chat_sessions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_chat_turns: {
+        Row: {
+          body: string
+          business_id: string
+          created_at: string
+          id: string
+          role: string
+          session_id: string
+        }
+        Insert: {
+          body: string
+          business_id: string
+          created_at?: string
+          id?: string
+          role: string
+          session_id: string
+        }
+        Update: {
+          body?: string
+          business_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_chat_turns_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_chat_turns_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "booking_chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_chat_messages: {
+        Row: {
+          business_id: string
+          created_at: string
+          id: string
+          message: string
+          name: string
+          phone: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          id?: string
+          message: string
+          name: string
+          phone: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          id?: string
+          message?: string
+          name?: string
+          phone?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_chat_messages_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_chat_settings: {
+        Row: {
+          business_id: string
+          created_at: string
+          email_messages: boolean
+          enabled: boolean
+          faqs: Json
+          greeting: string | null
+          handover_phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          email_messages?: boolean
+          enabled?: boolean
+          faqs?: Json
+          greeting?: string | null
+          handover_phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          email_messages?: boolean
+          enabled?: boolean
+          faqs?: Json
+          greeting?: string | null
+          handover_phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_chat_settings_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_manage_tokens: {
         Row: {
           appointment_id: string
@@ -3617,6 +3776,7 @@ export type Database = {
         Row: {
           business_id: string
           cancelled: boolean
+          chat_message: boolean
           new_booking: boolean
           pending_approval: boolean
           reminder: boolean
@@ -3626,6 +3786,7 @@ export type Database = {
         Insert: {
           business_id: string
           cancelled?: boolean
+          chat_message?: boolean
           new_booking?: boolean
           pending_approval?: boolean
           reminder?: boolean
@@ -3635,6 +3796,7 @@ export type Database = {
         Update: {
           business_id?: string
           cancelled?: boolean
+          chat_message?: boolean
           new_booking?: boolean
           pending_approval?: boolean
           reminder?: boolean
@@ -5707,6 +5869,15 @@ export type Database = {
         }
         Returns: Json
       }
+      booking_chat_ai_begin: {
+        Args: { p_business_id: string; p_token_hash: string }
+        Returns: Json
+      }
+      booking_chat_ai_save: {
+        Args: { p_bot: string; p_customer: string; p_session_id: string }
+        Returns: Json
+      }
+      booking_chat_faqs_ok: { Args: { p: Json }; Returns: boolean }
       bp_of: { Args: { p_part: number; p_whole: number }; Returns: number }
       branch_admin_gate: { Args: { p_business_id: string }; Returns: Json }
       branch_archive_blockers: { Args: { p_branch_id: string }; Returns: Json }
@@ -5795,6 +5966,10 @@ export type Database = {
         Args: { p_reason?: string; p_token: string }
         Returns: Json
       }
+      chat_alert_recipients: {
+        Args: { p_business_id: string }
+        Returns: string[]
+      }
       check_appointment_collision: {
         Args: {
           p_branch_id: string
@@ -5844,6 +6019,7 @@ export type Database = {
         Returns: undefined
       }
       claim_pending_memberships: { Args: never; Returns: Json }
+      cleanup_booking_chat: { Args: { p_batch?: number }; Returns: Json }
       cleanup_public_request_attempts: {
         Args: { p_older_than?: string }
         Returns: number
@@ -6067,6 +6243,10 @@ export type Database = {
         Args: { p_business_id: string }
         Returns: Json
       }
+      enqueue_chat_alerts: {
+        Args: { p_message_id: string }
+        Returns: undefined
+      }
       enqueue_due_reminders: { Args: never; Returns: number }
       enqueue_due_reminders_at: { Args: { p_now: string }; Returns: number }
       enqueue_due_report_summaries: { Args: never; Returns: number }
@@ -6169,6 +6349,10 @@ export type Database = {
       }
       get_bookable_branches: { Args: { p_business_id: string }; Returns: Json }
       get_booking: { Args: { p_token: string }; Returns: Json }
+      get_booking_chat_public: {
+        Args: { p_business_id: string }
+        Returns: Json
+      }
       get_booking_page_catalogue: {
         Args: { p_branch_id: string }
         Returns: Json
@@ -6903,6 +7087,17 @@ export type Database = {
       role_permission_set: { Args: { p_role_id: string }; Returns: Json }
       roles_gate: { Args: { p_business_id: string }; Returns: Json }
       rotate_widget_key: { Args: { p_business_id: string }; Returns: Json }
+      save_booking_chat_settings: {
+        Args: {
+          p_business_id: string
+          p_email_messages?: boolean
+          p_enabled: boolean
+          p_faqs: Json
+          p_greeting: string
+          p_handover_phone: string
+        }
+        Returns: Json
+      }
       save_booking_settings: {
         Args: { p_branch_id: string; p_settings: Json }
         Returns: Json
@@ -7004,6 +7199,10 @@ export type Database = {
       }
       set_billing_source: {
         Args: { p_business_id: string; p_source: string }
+        Returns: Json
+      }
+      set_booking_chat_message_status: {
+        Args: { p_id: string; p_status: string }
         Returns: Json
       }
       set_business_status: {
@@ -7122,6 +7321,15 @@ export type Database = {
       staff_time_off_conflicts: {
         Args: { p_ends_at: string; p_staff_id: string; p_starts_at: string }
         Returns: number
+      }
+      submit_booking_chat_message: {
+        Args: {
+          p_business_id: string
+          p_message: string
+          p_name: string
+          p_phone: string
+        }
+        Returns: Json
       }
       submit_form_request: {
         Args: {

@@ -11,7 +11,8 @@
  */
 
 /** What to do to the history so it holds `depth` entries above the base. */
-export type HistorySync = { kind: 'none' } | { kind: 'push'; count: number } | { kind: 'back'; count: number };
+export type HistorySync =
+  { kind: 'none' } | { kind: 'push'; count: number } | { kind: 'back'; count: number };
 
 /**
  * `pushed`: entries this flow has added above the page's own entry.

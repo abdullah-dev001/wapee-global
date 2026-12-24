@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { Copy } from 'lucide-react-native';
+import Copy from 'lucide-react-native/icons/copy';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -42,12 +42,7 @@ export function ReviewLinkDialogHost() {
   if (!url) return null;
 
   return (
-    <Dialog
-      open
-      onClose={hide}
-      title={t('reviews.link.title')}
-      cancelLabel={t('actions.done')}
-    >
+    <Dialog open onClose={hide} title={t('reviews.link.title')} cancelLabel={t('actions.done')}>
       <View style={styles.body}>
         <Text variant="small" color="textSecondary">
           {t('reviews.link.message')}

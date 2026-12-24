@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { MailCheck } from 'lucide-react-native';
+import MailCheck from 'lucide-react-native/icons/mail-check';
 
 import { Button, EmptyState, Input, Text } from '@/components/ui';
 import { HoneypotField } from '@/features/booking-public/components';

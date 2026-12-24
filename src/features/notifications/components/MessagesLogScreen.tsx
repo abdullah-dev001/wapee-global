@@ -1,4 +1,4 @@
-import { MailX } from 'lucide-react-native';
+import MailX from 'lucide-react-native/icons/mail-x';
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';

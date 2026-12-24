@@ -321,3 +321,12 @@ Unit tests live beside the code as `*.test.ts` and cover pure logic only (no RN 
 - `src/features/auth/gateSettled.ts` (`useGateSpinner`, pure `showGateSpinner`): root gates show their full-screen spinner only until the first load for a user. `supabase/functions/_shared/manageUrl.ts` (`buildManageUrl`): the ONE owner of the guest manage link shape (`<base>/<slug>/manage#token=`), used by `send_outbox` and `resend_manage_link`.
 - `components/ui/ProgressBar.tsx`: determinate bar (ratio 0..1, tone, accessibilityLabel). First user: Today setup checklist.
 - `src/hooks/useWebStepHistory.ts` + `src/lib/history/stepHistory.ts` (pure `planHistorySync`, unit-tested): web-only, gives each step of an in-page multi-step flow a browser-history entry so browser / Android Chrome Back steps back instead of leaving the page (QA F26). Pass the step depth (0 = first) and the flow's own back handler (it may refuse, e.g. a dirty-form confirm). Entries copy `history.state` so Expo Router does not navigate. Used by the public booking flow and the guest manage page; native Android stays on `useOverlayDismiss`.
+
+## Added 2026-12-24
+- `hooks/useRevealField`: scroll to and focus a form field (`box(name)`, `input(name)`, `reveal(name)`).
+- `components/ui/Accent` (`AccentProvider`, `useAccent`): tenant brand colour for primary `Button`, public booking cards and the confirmation; no provider = theme.
+- `Input` / `PhoneInput` take `inputRef`; `Spinner` takes `tint`.
+- `useOverlayDismiss`: Escape is captured, so it works while an input has focus.
+- `components/ui/InputFont` (`MinInputFontProvider`, `useInputTextStyle`): a minimum input font size for a subtree (chat panel: 16px on mobile web, against iOS zoom). Inputs take their text style from the hook.
+- `focusRing(color?)` (`lib/theme`): web only; the colour defaults to `primaryLight`, pass the accent inside an `AccentProvider`.
+- `src/dashboard/`: the signed-in and sign-in screens live in `dashboard/routes/**`; files in `app/` only call `dashboardRoute('...')`. `screens.ts` is ONE lazy chunk on web (`route.web.tsx`), imported directly on native (`route.tsx`). A new signed-in screen is added in both places.

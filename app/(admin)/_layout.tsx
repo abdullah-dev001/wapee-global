@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 
-import { NoIndexHead } from '@/components/shared';
+import { NoIndexHead } from '@/components/shared/NoIndexHead';
 import { theme } from '@/lib/theme';
 
 /**

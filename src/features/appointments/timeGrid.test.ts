@@ -126,7 +126,9 @@ describe('hour labels line up with cards', () => {
   });
   it('spaces labels exactly one hour height apart (no drift)', () => {
     const tops = hourLabelOffsets().map((entry) => entry.topPx);
-    tops.slice(1).forEach((top, index) => expect(top - (tops[index] as number)).toBe(HOUR_HEIGHT_PX));
+    tops
+      .slice(1)
+      .forEach((top, index) => expect(top - (tops[index] as number)).toBe(HOUR_HEIGHT_PX));
   });
 });
 

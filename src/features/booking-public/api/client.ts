@@ -22,7 +22,9 @@ type FunctionName =
   | 'submit_review'
   | 'validate_widget'
   | 'sign_form'
-  | 'portal';
+  | 'portal'
+  | 'booking_chat'
+  | 'booking_chat_ai';
 
 type FailureBody = { ok: false; code?: string; field_id?: string; business_name?: string };
 type SuccessBody<T> = { ok: true; data: T };
@@ -98,6 +100,9 @@ const KNOWN_CODES: readonly PublicErrorCode[] = [
   'needs_details',
   'demo_expired',
   'demo_not_live',
+  'ai_off',
+  'monthly_limit',
+  'session_limit',
 ];
 
 function toKnownCode(code: string | undefined): PublicErrorCode {

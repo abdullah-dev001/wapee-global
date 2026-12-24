@@ -70,20 +70,27 @@ describe('landing page HTML', () => {
   });
 
   it('has Organization, WebSite and FAQPage JSON-LD, and the FAQ schema matches the page text exactly', () => {
-    const blocks = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
-      .map((m) => JSON.parse(m[1] ?? '{}') as Record<string, unknown>);
+    const blocks = [
+      ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+    ].map((m) => JSON.parse(m[1] ?? '{}') as Record<string, unknown>);
     expect(blocks.some((b) => b['@type'] === 'Organization')).toBe(true);
     expect(blocks.some((b) => b['@type'] === 'WebSite')).toBe(true);
 
     const faqBlock = blocks.find((b) => b['@type'] === 'FAQPage') as
-      | { mainEntity: { name: string; acceptedAnswer: { text: string } }[] }
-      | undefined;
+      { mainEntity: { name: string; acceptedAnswer: { text: string } }[] } | undefined;
     expect(faqBlock).toBeDefined();
     // The visible FAQ: every <details> question and answer, in page order.
     const unescape = (t: string) =>
-      t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      t
+        .replace(/&#39;/g, "'")
+        .replace(/&quot;/g, '"')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&');
     const visible = [
-      ...html.matchAll(/<details class="n-qa[^"]*"><summary>([\s\S]*?)<span class="n-plus"[^>]*>\+<\/span><\/summary><p>([\s\S]*?)<\/p><\/details>/g),
+      ...html.matchAll(
+        /<details class="n-qa[^"]*"><summary>([\s\S]*?)<span class="n-plus"[^>]*>\+<\/span><\/summary><p>([\s\S]*?)<\/p><\/details>/g,
+      ),
     ].map((m) => ({ q: unescape(m[1] ?? ''), a: unescape(m[2] ?? '') }));
     // Offer on: the Christmas question comes first, then the normal list.
     expect(visible).toHaveLength(Object.keys(en.faq.items).length + (holiday.on ? 1 : 0));
@@ -98,12 +105,16 @@ describe('landing page HTML', () => {
     // The normal answers still resolve {{name}} / {{email}}.
     const cancel = visible.find((v) => v.q === en.faq.items.cancel.q);
     expect(cancel?.a).toBe(
-      en.faq.items.cancel.a.replace(/\{\{email\}\}/g, ctx.supportEmail).replace(/\{\{name\}\}/g, ctx.brandName),
+      en.faq.items.cancel.a
+        .replace(/\{\{email\}\}/g, ctx.supportEmail)
+        .replace(/\{\{name\}\}/g, ctx.brandName),
     );
   });
 
   it('SoftwareApplication JSON-LD carries no price at build time (runtime adds offers, see landingClient.ts)', () => {
-    const match = html.match(/<script type="application\/ld\+json" id="ld-json">([\s\S]*?)<\/script>/);
+    const match = html.match(
+      /<script type="application\/ld\+json" id="ld-json">([\s\S]*?)<\/script>/,
+    );
     const ld = JSON.parse(match?.[1] ?? '{}') as Record<string, unknown>;
     expect(ld.offers).toBeUndefined();
   });
@@ -158,7 +169,9 @@ describe('wordmark and hero', () => {
   });
 
   it('the hero headline is real text and the note is there', () => {
-    expect(html).toMatch(/<h1 class="n-h1" id="hero-title">Fill your calendar, not your inbox<\/h1>/);
+    expect(html).toMatch(
+      /<h1 class="n-h1" id="hero-title">Fill your calendar, not your inbox<\/h1>/,
+    );
     expect(html).toContain('14 days free first. No card needed.');
   });
 
@@ -235,7 +248,9 @@ describe('legal page templates (privacy.html, terms.html)', () => {
         nodeFs.join(nodeFs.root, 'src/features/landing/legal', `${page}.html`),
         'utf8',
       );
-      expect(template).not.toMatch(/DRAFT|class="draft"|to be set|to be confirmed|once it is final/i);
+      expect(template).not.toMatch(
+        /DRAFT|class="draft"|to be set|to be confirmed|once it is final/i,
+      );
       expect(template).toMatch(/Last updated: \d{4}-\d{2}-\d{2}/);
       expect(template).toContain('<p>{{brandName}} is operated by {{operator}}.</p>');
     }
@@ -284,7 +299,8 @@ describe('truthful billing copy (no self-serve billing yet)', () => {
   it('never promises a self-serve action or a buy button', () => {
     expect(copy).not.toMatch(/buy now|buy it|purchase/i);
     // "checkout" appears only in the offer-code line ("Use code XMAS30 at checkout").
-    for (const m of copy.matchAll(/.{0,30}checkout/gi)) expect(m[0]).toMatch(/code \{\{code\}\} at checkout/);
+    for (const m of copy.matchAll(/.{0,30}checkout/gi))
+      expect(m[0]).toMatch(/code \{\{code\}\} at checkout/);
     expect(copy).not.toMatch(/cancel anytime|you can cancel at any time/i);
   });
 

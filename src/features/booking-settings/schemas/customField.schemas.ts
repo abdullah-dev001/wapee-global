@@ -146,7 +146,9 @@ export type CustomFieldFormSource = {
  * Form values for editing `field`, or empty ones for a new field. The editor is remounted for
  * every open (CustomFieldList keys it), so these are what "Edit" really shows (B-011).
  */
-export function customFieldFormDefaults(field: CustomFieldFormSource | null): CustomFieldFormValues {
+export function customFieldFormDefaults(
+  field: CustomFieldFormSource | null,
+): CustomFieldFormValues {
   return {
     label: field?.label ?? '',
     fieldType: field?.fieldType ?? 'short_text',

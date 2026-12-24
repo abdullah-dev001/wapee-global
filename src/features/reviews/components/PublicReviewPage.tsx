@@ -1,11 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, LinkIcon } from 'lucide-react-native';
+import CheckCircle2 from 'lucide-react-native/icons/circle-check';
+import LinkIcon from 'lucide-react-native/icons/link';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { LegalLinks } from '@/components/shared/LegalLinks';
 import { StarRatingInput } from '@/components/shared/StarRating';
 import { Button, Card, EmptyState, ErrorState, Input, Skeleton, Text } from '@/components/ui';

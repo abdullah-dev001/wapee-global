@@ -1,10 +1,3 @@
-import { RouteGuard } from '@/features/auth';
-import { ReviewsScreen } from '@/features/reviews/components/ReviewsScreen';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function ReviewsRoute() {
-  return (
-    <RouteGuard>
-      <ReviewsScreen />
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/reviews');

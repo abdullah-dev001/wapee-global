@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@/components/ui';
+import { Text, useAccent } from '@/components/ui';
 import { formatClockTime } from '@/lib/time';
 import { focusRing, theme } from '@/lib/theme';
 import { useInteractionState } from '@/components/ui/useInteractionState';
@@ -86,6 +86,7 @@ function SlotChip({
   const { t, i18n } = useTranslation();
   const disabled = !slot.available || readOnly;
   const { handlers, showHover, showFocusRing } = useInteractionState(disabled);
+  const accent = useAccent();
 
   const label = formatClockTime(slot.localMinute, i18n.language);
 
@@ -104,6 +105,10 @@ function SlotChip({
         !slot.available && styles.chipUnavailable,
         selected && styles.chipSelected,
         slot.available && !selected && showHover && styles.chipHovered,
+        selected && accent ? { backgroundColor: accent.accent, borderColor: accent.accent } : null,
+        slot.available && !selected && showHover && accent
+          ? { borderColor: accent.accentText }
+          : null,
         showFocusRing && focusRing(),
       ]}
     >
@@ -113,7 +118,10 @@ function SlotChip({
         // A chip is tight UI: cap the scale so a large system font cannot make
         // "09:30" wrap inside its own chip.
         maxFontSizeMultiplier={1.3}
-        style={!slot.available ? styles.chipTextUnavailable : undefined}
+        style={[
+          !slot.available && styles.chipTextUnavailable,
+          selected && accent ? { color: accent.onAccent } : null,
+        ]}
       >
         {label}
       </Text>

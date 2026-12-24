@@ -13,6 +13,7 @@
  */
 
 import { buildManageUrl } from '../manageUrl.ts';
+import { CHAT_MESSAGES_PATH } from './chatMessage.ts';
 import { renderEmail, renderPush, renderSms, type Links } from './templates.ts';
 import { signUnsubscribe } from './unsubscribe.ts';
 import type { Deps, Job, Outcome } from './types.ts';
@@ -55,6 +56,7 @@ async function buildLinks(job: Job, deps: Deps): Promise<Links> {
     portalUrl:
       token && job.event === 'portal_login' ? `${base}/${slug}/portal#token=${token}` : null,
     loginUrl: job.event === 'member_added' ? `${base}/login` : null,
+    chatUrl: job.event === 'chat_message' ? `${base}${CHAT_MESSAGES_PATH}` : null,
     unsubscribeUrl,
     oneClickUrl,
   };

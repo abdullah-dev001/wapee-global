@@ -1,9 +1,10 @@
 import { type ReactNode } from 'react';
-import { Frame } from 'lucide-react-native';
+import Frame from 'lucide-react-native/icons/frame';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { EmptyState, Skeleton } from '@/components/ui';
 import { theme } from '@/lib/theme';
 

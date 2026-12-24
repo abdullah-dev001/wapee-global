@@ -58,6 +58,8 @@ const KNOWN_KEYS = new Set([
   'hero_image',
   'tagline',
   'highlights',
+  'chat_greeting',
+  'chat_faqs',
 ]);
 
 /**
@@ -146,6 +148,27 @@ export function defaultAbout(name, category, city) {
   const article = /^[aeiou]/.test(noun) ? 'an' : 'a';
   return `${name} is ${article} ${noun} in ${city}. Choose your service and book your next appointment online in a few taps.`;
 }
+
+export function defaultChatGreeting(name) {
+  return `Hi! Welcome to ${name}. Book an appointment or ask about our hours and location.`.slice(
+    0,
+    300,
+  );
+}
+
+/** Answers that only point at what the page and the chat already show: no facts of their own. */
+export const DEFAULT_CHAT_FAQS = [
+  {
+    q: 'How do I book?',
+    a: 'Tap "Book an appointment" in this chat, then pick a service, a day and a time.',
+  },
+  {
+    q: 'What services do you offer?',
+    a: 'Tap "Book an appointment" to see the services you can book online.',
+  },
+  { q: 'When are you open?', a: 'Tap "Opening hours" in this chat to see them.' },
+  { q: 'Where are you?', a: 'Tap "Location" in this chat for the address.' },
+];
 
 /**
  * Validates and normalises a parsed demo JSON file. Every problem is collected (not just the
@@ -359,6 +382,23 @@ export function validateDemoFile(raw) {
     });
   }
 
+  const chatGreeting = str(raw.chat_greeting);
+  if (chatGreeting && chatGreeting.length > 300) err('chat_greeting', 'max 300 characters');
+
+  const chatFaqs = [];
+  if (!blank(raw.chat_faqs) && !Array.isArray(raw.chat_faqs)) {
+    err('chat_faqs', 'a list like [{ "q": "Is there parking?", "a": "Yes, free." }]');
+  } else if (Array.isArray(raw.chat_faqs)) {
+    if (raw.chat_faqs.length > 30) err('chat_faqs', 'at most 30');
+    raw.chat_faqs.forEach((f, i) => {
+      const q = str(f?.q);
+      const a = str(f?.a);
+      if (!q || q.length > 200) err(`chat_faqs[${i}].q`, 'a question, max 200 characters');
+      if (!a || a.length > 1000) err(`chat_faqs[${i}].a`, 'an answer, max 1000 characters');
+      if (q && a) chatFaqs.push({ q, a });
+    });
+  }
+
   if (errors.length > 0) return { ok: false, errors, demo: null };
 
   return {
@@ -388,6 +428,8 @@ export function validateDemoFile(raw) {
       heroImage,
       tagline,
       highlights,
+      chatGreeting: chatGreeting ?? defaultChatGreeting(name),
+      chatFaqs: chatFaqs.length > 0 ? chatFaqs : DEFAULT_CHAT_FAQS,
     },
   };
 }

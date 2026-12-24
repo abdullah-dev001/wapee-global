@@ -1,4 +1,4 @@
-import { Coins } from 'lucide-react-native';
+import Coins from 'lucide-react-native/icons/coins';
 import { useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';

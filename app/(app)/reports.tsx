@@ -1,10 +1,3 @@
-import { RouteGuard } from '@/features/auth';
-import { ReportsScreen } from '@/features/invoices/components/ReportsScreen';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function ReportsRoute() {
-  return (
-    <RouteGuard>
-      <ReportsScreen />
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/reports');

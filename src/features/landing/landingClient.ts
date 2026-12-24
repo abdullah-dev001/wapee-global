@@ -192,10 +192,12 @@ function setupSteps(): void {
 const ADDON_ICONS: Record<string, string> = {
   packages: '<path d="m12 3 9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>',
   inventory: '<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
-  files_photos: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m4 18 5-4.5 3.5 3 3-2.5 4.5 4"/>',
+  files_photos:
+    '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m4 18 5-4.5 3.5 3 3-2.5 4.5 4"/>',
   forms_consent: '<path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="m9 14.5 2 2 4-4"/>',
   client_portal: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   custom_roles: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3.5"/>',
+  booking_chat: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/>',
 };
 const ADDON_TONES = [
   { bg: '#e3f3ef', fg: '#0b7a75' },
@@ -233,7 +235,9 @@ function setupPricing(cfg: LandingConfig): void {
       return formatAmount(minor, team.currency, cfg.locale);
     };
     now.classList.remove('n-skel');
-    now.textContent = fmt(offer ? Math.round((team.monthlyMinor * (100 - pct)) / 100) : team.monthlyMinor);
+    now.textContent = fmt(
+      offer ? Math.round((team.monthlyMinor * (100 - pct)) / 100) : team.monthlyMinor,
+    );
     was.textContent = offer ? fmt(team.monthlyMinor) : '';
     was.hidden = !offer;
   };

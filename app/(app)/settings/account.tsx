@@ -1,10 +1,3 @@
-import { AccountScreen } from '@/features/account';
-import { RouteGuard } from '@/features/auth';
+import { dashboardRoute } from '@/dashboard/route';
 
-export default function AccountRoute() {
-  return (
-    <RouteGuard>
-      <AccountScreen />
-    </RouteGuard>
-  );
-}
+export default dashboardRoute('app/settings/account');

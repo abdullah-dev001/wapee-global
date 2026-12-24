@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { LegalLinks } from '@/components/shared/LegalLinks';
 import { Button, Card, Text } from '@/components/ui';
 import { useTokenFromUrl } from '@/features/booking-manage/useTokenFromUrl';

@@ -13,6 +13,7 @@ The founder turns a prospect's public info (`demos/<slug>.json`) into a real bus
 - Delete: only `is_demo` businesses; demo owner erases via `gdpr` erase_business (works when expired) and deletes the account.
 - Demo owner: `wapeeglobal+demo-<slug>@gmail.com`, created confirmed via Auth admin (no email); each command gives it a fresh password, logged ONLY to `~/.wapee-e2e/demos.log` (mode 600). Demo slugs max 47 chars (email local part ≤ 64).
 - Create is idempotent per slug: refuses an existing slug unless `--force`, which re-applies the file to the SAME demo (services/staff matched by name; removed ones deleted/archived the app's way). Never touches a non-demo slug.
+- Booking chat: `demo:create` turns it on (`save_booking_chat_settings`, greeting + FAQs from `chat_greeting` / `chat_faqs`, defaults point only at the chat's buttons). Messages refused (`demo_not_live`), AI off on the server (`config.ai` false, `booking_chat_ai` -> `ai_off`). Old demos get it with `--force`; claim keeps the settings.
 - WhatsApp number: ONE value, `src/config/demo.ts` (`DEMO_WHATSAPP_NUMBER = 923024495957`). Prefilled text "Hi, I saw the demo page for {name}".
 
 ## Files
@@ -53,6 +54,7 @@ None in the app: everything privileged is service-role (script). Super admin lis
 - Banner/expired copy is English only (like the rest of the public pages).
 
 ## Changelog
+- 2026-12-24: booking chat on for demos.
 - 2026-11-30: built (migration, 3 Edge Functions, public banner/expired/blocked UI, CLI, smoke step 8b, suite 56).
 - 2026-12-01: premium demo website: hero photo (`hero_image` or `demos/assets/hero/<category>.jpg`, sharp → 1920 px JPEG q80, teal overlay: gradient ≥768, even 0.7 on mobile), `tagline` (hero subheadline), `highlights` (≤4 hero chips, migration `20261201100000`), `about` paragraphs split on blank line. Order hero → about → services → contact. Default hero photos not added yet (source folder missing).
 - 2026-12-02: highlights now shown: `get_website` Edge Function passes hero `highlights` (was dropped by its allow-list; deployed dev+prod); chips moved to their own strip between hero and about.

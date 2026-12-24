@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { Skeleton } from '@/components/ui';
 import { type FeatureKey } from '@/features/plans/featureLogic';
 import { useFeatureFlag } from '@/lib/permissions';
@@ -16,10 +17,13 @@ export function RequireFeature({
   feature,
   children,
   compact = false,
+  fallback,
 }: {
   feature: FeatureKey;
   children: ReactNode;
   compact?: boolean;
+  /** Replaces the plain not-included state. */
+  fallback?: ReactNode;
 }) {
   const { enabled, isPending } = useFeatureFlag(feature);
   if (isPending) {
@@ -32,6 +36,6 @@ export function RequireFeature({
       </Screen>
     );
   }
-  if (!enabled) return <NotIncludedState compact={compact} />;
+  if (!enabled) return <>{fallback ?? <NotIncludedState compact={compact} />}</>;
   return <>{children}</>;
 }

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, Text, useToast } from '@/components/ui';
-import { PasswordField } from '@/features/auth';
+import { PasswordField } from '@/features/auth/components/PasswordField';
 import { theme } from '@/lib/theme';
 
 import { accountErrorKey } from '../accountLogic';

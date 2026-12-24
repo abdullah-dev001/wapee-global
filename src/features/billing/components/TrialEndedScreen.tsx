@@ -1,13 +1,16 @@
 import { useRouter } from 'expo-router';
-import { CreditCard, Lock, Mail } from 'lucide-react-native';
+import CreditCard from 'lucide-react-native/icons/credit-card';
+import Lock from 'lucide-react-native/icons/lock';
+import Mail from 'lucide-react-native/icons/mail';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 
-import { PageContainer, Screen } from '@/components/layout';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Screen } from '@/components/layout/Screen';
 import { Button, Card, Text } from '@/components/ui';
 import { brand } from '@/config/brand';
 import { launch } from '@/config/launch';
-import { useSignOut } from '@/features/auth';
+import { useSignOut } from '@/features/auth/api/useAuthMutations';
 import { useCurrentScope, usePermission } from '@/lib/permissions';
 import { theme } from '@/lib/theme';
 
@@ -58,7 +61,9 @@ export function TrialEndedScreen() {
           </View>
 
           <Text variant="dialogTitle" align="center">
-            {business?.status === 'active' ? t('billing.locked.periodEndedTitle') : t('billing.locked.title')}
+            {business?.status === 'active'
+              ? t('billing.locked.periodEndedTitle')
+              : t('billing.locked.title')}
           </Text>
 
           <Text variant="paragraph" color="textSecondary" align="center">

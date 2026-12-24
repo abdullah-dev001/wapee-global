@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { CalendarX } from 'lucide-react-native';
+import CalendarX from 'lucide-react-native/icons/calendar-x';
 
 import {
   Badge,

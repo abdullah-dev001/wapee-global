@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Package } from 'lucide-react-native';
+import Package from 'lucide-react-native/icons/package';
 
 import { Badge, Card, EmptyState, ErrorState, Skeleton, Text } from '@/components/ui';
 import { formatDate, formatDateTime, type UtcIso } from '@/lib/time';

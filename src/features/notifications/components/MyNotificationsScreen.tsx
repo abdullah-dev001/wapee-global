@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { PageContainer, Screen } from '@/components/layout';
 import { Button, Card, ErrorState, Skeleton, Text, Toggle, useToast } from '@/components/ui';
 import { PushError } from '@/lib/push';
-import { useCurrentScope } from '@/lib/permissions';
+import { useCurrentScope, useFeatureFlag, usePermission } from '@/lib/permissions';
 import { theme } from '@/lib/theme';
 
 import {
@@ -21,6 +21,7 @@ const PREFS: { key: keyof PushPreferences; label: ParseKeys }[] = [
   { key: 'pendingApproval', label: 'notifications.push.pendingApproval' },
   { key: 'cancelled', label: 'notifications.push.cancelled' },
   { key: 'reminder', label: 'notifications.push.reminder' },
+  { key: 'chatMessage', label: 'notifications.push.chatMessage' },
 ];
 
 /**
@@ -37,6 +38,12 @@ export function MyNotificationsScreen() {
   const { enable, disable } = usePushDeviceActions();
   const prefs = usePushPreferences(businessId);
   const savePrefs = useSavePushPreferences(businessId);
+  // Only the people the chat alerts go to, and only with Booking chat.
+  const chatPermission = usePermission('settings.booking');
+  const chatFeature = useFeatureFlag('booking_chat');
+  const shown = PREFS.filter(
+    ({ key }) => key !== 'chatMessage' || (chatPermission.allowed && chatFeature.enabled),
+  );
 
   const onEnable = () =>
     enable.mutate(undefined, {
@@ -120,7 +127,7 @@ export function MyNotificationsScreen() {
                 {prefs.isPending ? (
                   <Skeleton height={44} />
                 ) : (
-                  PREFS.map(({ key, label }) => (
+                  shown.map(({ key, label }) => (
                     <Toggle
                       key={key}
                       label={t(label)}

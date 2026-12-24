@@ -175,8 +175,8 @@ select pg_temp.chk('staff caps 1 / 5 / unlimited',
   (select string_agg(coalesce(staff_cap::text, 'null'), ',' order by sort_order) from public.plans), '1,5,null');
 select pg_temp.chk('max branches 1 / 1 / unlimited',
   (select string_agg(coalesce(max_branches::text, 'null'), ',' order by sort_order) from public.plans), '1,1,null');
-select pg_temp.chk('6 add-ons with the doc keys',
-  (select string_agg(key, ',' order by key) from public.addons), 'client_portal,custom_roles,files_photos,forms_consent,inventory,packages');
+select pg_temp.chk('7 add-ons with the doc keys',
+  (select string_agg(key, ',' order by key) from public.addons), 'booking_chat,client_portal,custom_roles,files_photos,forms_consent,inventory,packages');
 select pg_temp.chk('every price is a positive placeholder',
   (select bool_and(price_monthly_minor > 0) from public.plans) and (select bool_and(price_monthly_minor > 0) from public.addons), true);
 select pg_temp.chk('waitlist is not a feature of any plan',
@@ -661,8 +661,8 @@ begin
   perform pg_temp.chk('detail: plan, status, active', (select (j -> 'subscription' ->> 'plan') || ':' || (j -> 'subscription' ->> 'status') || ':' || (j ->> 'is_active') from detail), 'team:active:true');
   perform pg_temp.chk('detail: usage counts are the stored counts',
     (select (j -> 'usage' ->> 'staff_active') || ':' || (j -> 'usage' ->> 'branches') || ':' || (j -> 'usage' ->> 'sms_balance') || ':' || (j -> 'usage' ->> 'invoices_issued') from detail), '6:1:1500:0');  -- 5 assigned + Team 6 (active, no location yet)
-  perform pg_temp.chk('detail: six add-ons listed, packages enabled, forms_consent not',
-    (select jsonb_array_length(j -> 'addons')::text || ':' || (select (a ->> 'enabled') from jsonb_array_elements(j -> 'addons') a where a ->> 'key' = 'packages') || ':' || (select (a ->> 'enabled') from jsonb_array_elements(j -> 'addons') a where a ->> 'key' = 'forms_consent') from detail), '6:true:false');
+  perform pg_temp.chk('detail: seven add-ons listed, packages enabled, forms_consent not',
+    (select jsonb_array_length(j -> 'addons')::text || ':' || (select (a ->> 'enabled') from jsonb_array_elements(j -> 'addons') a where a ->> 'key' = 'packages') || ':' || (select (a ->> 'enabled') from jsonb_array_elements(j -> 'addons') a where a ->> 'key' = 'forms_consent') from detail), '7:true:false');
   perform pg_temp.chk('detail: limits', (select (j -> 'limits' ->> 'staff_cap') from detail), '5');
   perform pg_temp.chk('detail: internal notes visible to the super admin (the last note written)', (select (j -> 'subscription' ->> 'notes') from detail), 'paid');
   perform pg_temp.chk('detail: unknown business', pg_temp.adm(format('select public.get_business_detail(%L)', gen_random_uuid())) ->> 'code', 'not_found');

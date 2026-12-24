@@ -1,4 +1,7 @@
-import { CalendarX, DoorClosed, Plus, Trash2 } from 'lucide-react-native';
+import CalendarX from 'lucide-react-native/icons/calendar-x';
+import DoorClosed from 'lucide-react-native/icons/door-closed';
+import Plus from 'lucide-react-native/icons/plus';
+import Trash2 from 'lucide-react-native/icons/trash';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -227,7 +230,8 @@ export function ClosuresList() {
             if (!deleting) return;
             remove.mutate(deleting, {
               onSuccess: () => setDeleting(null),
-              onError: (error) => toast.show({ message: t(scheduleErrorKey(error)), tone: 'error' }),
+              onError: (error) =>
+                toast.show({ message: t(scheduleErrorKey(error)), tone: 'error' }),
             });
           },
         }}
@@ -344,7 +348,8 @@ export function ResourcesList() {
                     setAdding(false);
                     setName('');
                   },
-                  onError: (error) => toast.show({ message: t(scheduleErrorKey(error)), tone: 'error' }),
+                  onError: (error) =>
+                    toast.show({ message: t(scheduleErrorKey(error)), tone: 'error' }),
                 },
               )
             }

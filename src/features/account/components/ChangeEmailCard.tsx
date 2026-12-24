@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { FormField } from '@/components/shared/FormField';
 import { Badge, Button, Card, Text, useToast } from '@/components/ui';
-import { PasswordField } from '@/features/auth';
+import { PasswordField } from '@/features/auth/components/PasswordField';
 import { theme } from '@/lib/theme';
 
 import { accountErrorKey } from '../accountLogic';

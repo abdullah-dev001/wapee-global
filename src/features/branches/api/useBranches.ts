@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
-import { useSession } from '@/features/auth';
+import { useSession } from '@/features/auth/SessionProvider';
 import { planUsageKeys } from '@/features/plans/api/useMyFeatures';
 import { grantKeys, roleLabelKeys } from '@/lib/permissions';
 import { createQueryKeys, staleTimes } from '@/lib/query';

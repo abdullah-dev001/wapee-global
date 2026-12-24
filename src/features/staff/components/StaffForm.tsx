@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock } from 'lucide-react-native';
+import CalendarClock from 'lucide-react-native/icons/calendar-clock';
 import { StyleSheet, View } from 'react-native';
 
 import { FormField } from '@/components/shared';

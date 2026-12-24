@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { create } from 'zustand';
 
-import { useSession } from '@/features/auth';
+import { useSession } from '@/features/auth/SessionProvider';
 import { useMyBusinesses, type MyBusiness } from '@/features/onboarding/api/useBusiness';
 import { staleTimes } from '@/lib/query';
 import { getSupabase } from '@/lib/supabase';

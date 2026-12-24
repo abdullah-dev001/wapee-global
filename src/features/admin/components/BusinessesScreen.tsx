@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import { Building2, ChevronRight } from 'lucide-react-native';
+import Building2 from 'lucide-react-native/icons/building-complex';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View } from 'react-native';

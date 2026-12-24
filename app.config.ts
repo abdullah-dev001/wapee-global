@@ -53,7 +53,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     backgroundColor: BACKGROUND,
   },
   plugins: [
-    'expo-router',
+    // Web production only: each route is its own file. Native and `expo start` keep one bundle.
+    ['expo-router', { asyncRoutes: { web: 'production', default: false } }],
     // Phones stay portrait (orientation above). Tablets may rotate; on Android the
     // lock is released at runtime for large screens (see useTabletOrientation).
     'expo-screen-orientation',

@@ -55,7 +55,10 @@ export type PublicEndpoint =
   | 'portal_exchange'
   | 'portal_read'
   | 'portal_write'
-  | 'portal_data_request';
+  | 'portal_data_request'
+  | 'booking_chat'
+  | 'booking_chat_message'
+  | 'booking_chat_ai';
 
 export type RateLimitResult = {
   allowed: boolean;
