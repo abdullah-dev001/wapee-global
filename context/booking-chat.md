@@ -1,6 +1,6 @@
 # Booking chat
 
-Status: step 2B-2 (typed messages and smart booking). **On DEV, not on prod.**
+Status: step 3A (owner screens). **On DEV, not on prod.**
 
 ## Data (migration `20261224090000_booking_chat.sql`)
 - Add-on `booking_chat`, 1500 / 15000, `active = false` until step 5. Trial businesses already have the
@@ -90,11 +90,23 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
   else keeps the message in the box and shows the menu (no menu during a booking).
 - Not checked in a browser or on a device (keyboard handling reviewed in code only).
 
+## Owner screens (step 3A, `src/features/booking-chat/admin/`)
+- Route `/settings/booking-chat?tab=settings|messages|chats` (`settings.booking` + feature `booking_chat`);
+  hub card with the new-message count.
+- `logic.ts` (pure: limits, FAQ duplicates, mapping, keyset filter, optimistic list change),
+  `settingsForm.schema.ts`, hooks in `api/` (every key holds the business id).
+- Settings: one Save; unsaved edits ask before a tab press or leaving (`usePreventRemove`, `beforeunload`);
+  the form stays mounted while another tab shows. Usage = sessions since the UTC month start, 50 on trial else 300.
+- Messages: keyset 20, New / Done / All, optimistic status with rollback. Chats: keyset 20, transcript in a
+  `Drawer` (reuses `ChatBubble`).
+- Times use the primary branch's zone. Not checked in a browser or on a device.
+
 ## Tests
-`aiPrefill.test.ts`, `supabase/tests/57_booking_chat.sql` (72), `_shared/chatAi/*.test.ts`, `chatState.test.ts`, `bookingDays.test.ts`, `components/ui/overlayStack.test.ts`.
+`aiPrefill.test.ts`, `supabase/tests/57_booking_chat.sql` (72), `_shared/chatAi/*.test.ts`, `chatState.test.ts`, `bookingDays.test.ts`, `admin/logic.test.ts`, `components/ui/overlayStack.test.ts`.
 
 ## Pending
-- Step 3 to step 5 (owner settings UI etc.).
+- Rest of step 3 to step 5.
+- Check the owner screens at 375px and desktop.
 - Third eval (2026-12-24): no wrong answers. Cancel question showed the FAQ card with the right text.
 - The neutral guard line is English only. Customer-typed names are not masked.
 - The add-on stays `active = false` until step 5.
@@ -104,6 +116,7 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
   brand colour `#7C3AED` (not committed).
 
 ## Changelog
+- 2026-12-24: owner screens (3A); prompt: cancel or change always uses card `contact`, function redeployed to DEV.
 - 2026-12-24: AI knows a booking is in progress; typed form text survives changes; availability claims
   replaced; 12h times; brand focus and 16px inputs. Function redeployed to DEV.
 - 2026-12-24: text box and smart booking (2B-2); prompt: language first, listed prices, call-back and complaint cards; confirmation time no longer wraps.

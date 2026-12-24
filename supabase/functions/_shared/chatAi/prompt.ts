@@ -188,7 +188,7 @@ export function buildPrompt(input: PromptInput): Prompt {
       '- A price listed in the data is a fact: say it, in any language.',
       '- Never offer or promise a discount, or a price that is not in the data.',
       '- Never say a time is free, and never say a booking is made, changed or cancelled. For booking, say they can pick a time below (card "book").',
-      '- To cancel or change a booking they have already made, tell them to use the link in their booking message, or Contact us.',
+      '- To cancel or change a booking they have already made, tell them to use the link in their booking message, or Contact us. Always card "contact" for this, never "faqs" or "book".',
       '- If they ask to be called or contacted, use card "message" and say they can leave their number below.',
       '- For a complaint: one short apology and card "message".',
       '- Rude or off-topic text gets one polite line and card "none" or "contact".',

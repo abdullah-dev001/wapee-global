@@ -12,6 +12,7 @@ import {
   Coins,
   CreditCard,
   Inbox,
+  MessageCircle,
   Trash2,
   MessageSquareText,
   ShieldCheck,
@@ -20,10 +21,11 @@ import {
 
 import { PageContainer, Screen } from '@/components/layout';
 import { LegalLinks } from '@/components/shared/LegalLinks';
-import { Card, Text } from '@/components/ui';
+import { Badge, Card, Text } from '@/components/ui';
 import { launch } from '@/config/launch';
 import { RouteGuard } from '@/features/auth';
-import { useFeatureFlag, usePermission } from '@/lib/permissions';
+import { useNewMessageCount } from '@/features/booking-chat/admin/api/useChatMessages';
+import { useCurrentScope, useFeatureFlag, usePermission } from '@/lib/permissions';
 import { theme } from '@/lib/theme';
 
 import type { LucideIcon } from 'lucide-react-native';
@@ -38,6 +40,7 @@ import type { LucideIcon } from 'lucide-react-native';
 type HubItem = {
   route:
     | '/settings/booking'
+    | '/settings/booking-chat'
     | '/settings/notifications'
     | '/settings/sms-credits'
     | '/settings/messages'
@@ -54,6 +57,7 @@ type HubItem = {
   icon: LucideIcon;
   title: string;
   subtitle: string;
+  badge?: string;
 };
 
 function HubCard({ item, onPress }: { item: HubItem; onPress: () => void }) {
@@ -74,6 +78,7 @@ function HubCard({ item, onPress }: { item: HubItem; onPress: () => void }) {
             {item.subtitle}
           </Text>
         </View>
+        {item.badge ? <Badge tone="primary">{item.badge}</Badge> : null}
         <ChevronRight
           size={theme.iconSize.md}
           strokeWidth={theme.iconStroke}
@@ -101,6 +106,11 @@ export default function SettingsScreen() {
   const multiBranch = useFeatureFlag('multi_branch');
   const advancedReports = useFeatureFlag('advanced_reports');
 
+  const chatOn = useFeatureFlag('booking_chat');
+  const showChat = canEditBooking.allowed && chatOn.enabled;
+  const { businessId } = useCurrentScope();
+  const newMessages = useNewMessageCount(showChat ? businessId : null).data ?? 0;
+
   // Each card appears only for a member who may open it (RLS is the real boundary).
   const items: HubItem[] = [
     {
@@ -111,6 +121,17 @@ export default function SettingsScreen() {
         ? t('bookingSettings.subtitle')
         : t('bookingSettings.readOnly'),
     },
+    ...(showChat
+      ? [
+          {
+            route: '/settings/booking-chat' as const,
+            icon: MessageCircle,
+            title: t('bookingChatAdmin.title'),
+            subtitle: t('bookingChatAdmin.hubSubtitle'),
+            badge: newMessages ? t('bookingChatAdmin.newBadge', { count: newMessages }) : undefined,
+          },
+        ]
+      : []),
     ...(canEditBooking.allowed
       ? [
           {

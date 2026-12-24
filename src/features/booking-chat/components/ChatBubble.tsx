@@ -6,7 +6,13 @@ import { type ResolvedWebsiteTheme } from '@/features/website/websiteTheme';
 import { theme } from '@/lib/theme';
 
 /** Bot bubbles are white with a border; customer bubbles take the brand colour. */
-export function ChatBubble({ text, site }: { text: string; site?: ResolvedWebsiteTheme }) {
+export function ChatBubble({
+  text,
+  site,
+}: {
+  text: string;
+  site?: Pick<ResolvedWebsiteTheme, 'accent' | 'onAccent'>;
+}) {
   return (
     <View
       style={[

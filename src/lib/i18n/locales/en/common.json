@@ -3787,5 +3787,112 @@
       "wait": "Please wait a moment and try again.",
       "failed": "Sorry, I didn't get that. Please try again or use the options below."
     }
+  },
+  "bookingChatAdmin": {
+    "title": "Booking chat",
+    "subtitle": "The chat on your public page.",
+    "hubSubtitle": "Answer questions and take bookings on your page",
+    "newBadge_one": "{{count}} new",
+    "newBadge_other": "{{count}} new",
+    "loadMore": "Load more",
+    "tabs": {
+      "settings": "Settings",
+      "messages": "Messages",
+      "messagesNew_one": "Messages ({{count}})",
+      "messagesNew_other": "Messages ({{count}})",
+      "chats": "Chats"
+    },
+    "settings": {
+      "enabled": "Show chat on my page",
+      "openPage": "Open my page",
+      "notBookable": "No location can take online bookings yet.",
+      "bookingSettings": "Open booking settings",
+      "greeting": "Greeting",
+      "phone": "WhatsApp number for customers",
+      "phoneHint": "Leave empty to use the number from your website contact section.",
+      "usage": "Chats this month: {{used}} of {{limit}}",
+      "usageRetry": "Could not load this month's chats. Try again",
+      "saved": "Booking chat saved.",
+      "loadError": "Could not load the chat settings."
+    },
+    "faqs": {
+      "title": "Questions and answers",
+      "helper": "The assistant answers only from your services, hours and these answers.",
+      "number": "Question {{n}}",
+      "question": "Question",
+      "answer": "Answer",
+      "add": "Add question",
+      "addQuestion": "Add question: {{question}}",
+      "moveUp": "Move question {{n}} up",
+      "moveDown": "Move question {{n}} down",
+      "remove": "Delete question {{n}}",
+      "max": "You can add up to {{max}} questions."
+    },
+    "quick": {
+      "parking": "Is there parking?",
+      "payment": "How can I pay?",
+      "late": "What if I am late?",
+      "advance": "Do I need to pay in advance?"
+    },
+    "errors": {
+      "greeting": "Use 300 characters or fewer.",
+      "phone": "Enter a valid phone number, or leave it empty.",
+      "question": "Enter a question.",
+      "questionLong": "Use 200 characters or fewer.",
+      "answer": "Enter an answer.",
+      "answerLong": "Use 1000 characters or fewer.",
+      "duplicate": "This question is already in the list.",
+      "tooMany": "You can add up to 30 questions."
+    },
+    "saveError": {
+      "forbidden": "You do not have permission to change these settings.",
+      "feature_unavailable": "Booking chat is not included in your plan.",
+      "invalid_input": "Some settings are missing. Reload and try again.",
+      "invalid_greeting": "Use 300 characters or fewer.",
+      "invalid_phone": "Enter a valid phone number, or leave it empty.",
+      "invalid_faqs": "Check your questions and answers. Each needs both, within the length limits, and you can have up to 30.",
+      "unknown": "Could not save. Please try again."
+    },
+    "unsaved": {
+      "title": "Discard your changes?",
+      "message": "You have unsaved changes.",
+      "keep": "Keep editing",
+      "discard": "Discard changes"
+    },
+    "messages": {
+      "filter": {
+        "new": "New",
+        "done": "Done",
+        "all": "All"
+      },
+      "call": "Call",
+      "whatsapp": "WhatsApp",
+      "copy": "Copy number",
+      "copied": "Number copied.",
+      "markDone": "Mark as done",
+      "markNew": "Mark as new",
+      "actionFor": "{{action}}: {{name}}",
+      "statusError": "Could not update the message. Please try again.",
+      "openError": "That did not work on this device.",
+      "loadError": "Could not load messages.",
+      "empty": {
+        "new": "No new messages",
+        "done": "Nothing marked as done",
+        "all": "No messages yet"
+      },
+      "emptyHint": "Messages that customers leave in the chat show up here."
+    },
+    "chats": {
+      "hidden": "Phone numbers and emails are hidden.",
+      "conversation": "Conversation",
+      "count_one": "{{count}} message",
+      "count_other": "{{count}} messages",
+      "noMessage": "No messages saved",
+      "customer": "Customer: {{text}}",
+      "bot": "Assistant: {{text}}",
+      "empty": "No chats yet",
+      "emptyHint": "Conversations customers have with the assistant show up here.",
+      "loadError": "Could not load chats."
+    }
   }
 }
