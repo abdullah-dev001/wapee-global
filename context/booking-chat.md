@@ -1,6 +1,6 @@
 # Booking chat
 
-Status: step 1 of 5 (backend only, no UI, no AI). **On DEV, not on prod.**
+Status: step 2A-1 (backend + chat bubble with info cards; no AI, text box or in-chat booking). **On DEV, not on prod.**
 
 ## Data (migration `20261224090000_booking_chat.sql`)
 - Add-on `booking_chat`, 1500 / 15000, `active = false` until step 5. Trial businesses already have the
@@ -24,15 +24,24 @@ Status: step 1 of 5 (backend only, no UI, no AI). **On DEV, not on prod.**
 ## Client
 `booking_chat` in `FEATURE_KEYS` / `ADDON_FEATURE_KEYS`; billing screen lists active add-ons only.
 
+`src/features/booking-chat/`: `<BookingChat slug>` on the website page and `/<slug>/book` (not with `?embed=`).
+- `api/useBookingChat.ts` (config query, leave-message mutation), `mapChatConfig.ts`, `schemas/message.schema.ts`.
+- `chatState.ts`: pure log reducer. New kinds (2A-2 booking cards, 2B AI text): add to `ChatEntry`, render in `ChatItemView`.
+- Renders nothing while loading, on error or when off. Panel 380x600 (full screen below 768), stays mounted when
+  closed; conversation is per page. Brand colour via `resolveWebsiteTheme` (`brand_color` in `config`,
+  migration `20261224100000`).
+- "Book an appointment" goes to `/<slug>/book`.
+
 ## Tests
-`supabase/tests/57_booking_chat.sql` (43). Suites 18, 36, 57 pass on DEV.
+`supabase/tests/57_booking_chat.sql` (44) and `chatState.test.ts` (5).
 
 ## Pending
-- Steps 2 to 5 (UI etc.). The add-on stays `active = false` until step 5.
+- Steps 2A-2 to 5 (booking in chat, AI, owner settings UI etc.). The add-on stays `active = false` until step 5.
 - Prod: nothing applied or deployed.
 - Product guide card (when the add-on goes visible).
 - DEV test data: `e2e-team` has the add-on on, chat enabled, greeting, 3 FAQs (not committed).
 
 ## Changelog
+- 2026-12-24: chat bubble and info cards (2A-1); `brand_color` in `config`; function redeployed to DEV.
 - 2026-12-24: backend built (migration, function, suite, types).
 - 2026-12-24: migration and function on DEV; suites and `config` calls verified.

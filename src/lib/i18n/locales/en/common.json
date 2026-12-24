@@ -3706,5 +3706,41 @@
     "expiredBody": "The free demo made for {{name}} by {{brand}} is no longer available. Message us on WhatsApp to get it back for your business.",
     "notLiveTitle": "This is a demo",
     "notLiveBody": "Online bookings are not live yet. No appointment was made."
+  },
+  "bookingChat": {
+    "open": "Open chat",
+    "close": "Close chat",
+    "subtitle": "Questions and booking",
+    "greeting": "Hi! How can I help?",
+    "book": "Book an appointment",
+    "hours": "Opening hours",
+    "location": "Location",
+    "faqs": "Questions",
+    "contact": "Contact us",
+    "back": "Back to menu",
+    "chooseLocation": "Which location?",
+    "openMap": "Open map",
+    "noAddress": "No address is listed yet.",
+    "noHours": "Opening hours are not listed yet.",
+    "closed": "Closed",
+    "today": "Today",
+    "contactIntro": "How would you like to reach us?",
+    "whatsapp": "Chat on WhatsApp",
+    "call": "Call",
+    "callLocation": "Call {{name}}",
+    "leaveMessage": "Leave a message",
+    "name": "Your name",
+    "phone": "Phone number",
+    "message": "Message",
+    "send": "Send",
+    "sent": "Thanks, {{business}} will get back to you.",
+    "errors": {
+      "name": "Enter your name.",
+      "phone": "Enter a valid phone number.",
+      "message": "Enter a message.",
+      "rateLimited": "Too many messages just now. Please try again later.",
+      "demo": "This is a demo, so messages are not sent yet.",
+      "generic": "Your message was not sent. Please try again."
+    }
   }
 }

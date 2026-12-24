@@ -69,6 +69,7 @@ begin
   perform public.ensure_website(v_biz);
   perform public.save_website_section(v_biz, 'contact', true, '{"whatsapp":"+971501110000"}'::jsonb);
   reset role;
+  update public.websites set brand_color = '#be185d' where business_id = v_biz;
   insert into ids values ('biz', v_biz);
 
   perform set_config('request.jwt.claims', json_build_object('sub', pg_temp.id('ownerb'), 'role', 'authenticated')::text, true);
@@ -159,6 +160,9 @@ select pg_temp.chk('...settings unchanged', pg_temp.stored(), (select v from sav
 create temporary table pub on commit drop as select public.get_booking_chat_public(pg_temp.id('biz')) as d;
 select pg_temp.chk('public: name and website whatsapp fallback',
   (select d->>'business_name' || '/' || (d->>'handover_phone') from pub), 'Chat57 A/+971501110000');
+select pg_temp.chk('public: brand colour is the website''s',
+  (select d->>'brand_color' from pub),
+  '#be185d');
 select pg_temp.chk('public: one bookable location with 7 days of hours',
   (select jsonb_array_length(d->'locations')::text || '/' || jsonb_array_length(d->'locations'->0->'hours')::text from pub), '1/7');
 

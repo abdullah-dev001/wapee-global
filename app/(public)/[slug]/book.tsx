@@ -1,8 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 import Head from 'expo-router/head';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { brand } from '@/config/brand';
+import { BookingChat } from '@/features/booking-chat';
 import { BookingFlow, useBookingPage } from '@/features/booking-public';
 import { DemoFrame } from '@/features/demo';
 import { EmbedGate } from '@/features/widget/components/EmbedGate';
@@ -51,11 +52,19 @@ export default function PublicBookingScreen() {
           <meta property="og:url" content={canonicalUrl} />
         </Head>
       ) : null}
-      <DemoFrame demo={page.data?.demo}>
-        <EmbedGate slug={slug} embedParam={typeof embed === 'string' ? embed : null}>
-          <BookingFlow slug={slug} initialBranch={branchRef} />
-        </EmbedGate>
-      </DemoFrame>
+      <View style={styles.root}>
+        <DemoFrame demo={page.data?.demo}>
+          <EmbedGate slug={slug} embedParam={typeof embed === 'string' ? embed : null}>
+            <BookingFlow slug={slug} initialBranch={branchRef} />
+          </EmbedGate>
+        </DemoFrame>
+        {/* Never inside the embedded widget. */}
+        {embed === undefined ? <BookingChat slug={slug} /> : null}
+      </View>
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

@@ -6,7 +6,7 @@
  *   { slug, action: 'leave_message', name, phone, message, company_website?: honeypot }
  * Response
  *   config:        { ok: true, data: { enabled: false } }
- *                  { ok: true, data: { enabled: true, business_name, greeting, faqs,
+ *                  { ok: true, data: { enabled: true, business_name, brand_color, greeting, faqs,
  *                    handover_phone, locations, demo } }
  *   leave_message: { ok: true, data: {} }   (never an id)
  *   { ok: false, code: 'bad_request' | 'not_bookable' | 'invalid_name' | 'invalid_phone' |
@@ -47,6 +47,7 @@ const RequestSchema = z.discriminatedUnion('action', [
 
 type PublicData = {
   business_name: string;
+  brand_color: string | null;
   greeting: string | null;
   faqs: Array<{ q: string; a: string }>;
   handover_phone: string | null;
@@ -110,6 +111,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return jsonOk(req, {
         enabled: true,
         business_name: d.business_name,
+        brand_color: d.brand_color,
         greeting: d.greeting,
         faqs: d.faqs.map((f) => ({ q: f.q, a: f.a })),
         handover_phone: d.handover_phone,

@@ -22,7 +22,8 @@ type FunctionName =
   | 'submit_review'
   | 'validate_widget'
   | 'sign_form'
-  | 'portal';
+  | 'portal'
+  | 'booking_chat';
 
 type FailureBody = { ok: false; code?: string; field_id?: string; business_name?: string };
 type SuccessBody<T> = { ok: true; data: T };

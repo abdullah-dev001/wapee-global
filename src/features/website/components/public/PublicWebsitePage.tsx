@@ -1,10 +1,11 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { PageContainer, Screen } from '@/components/layout';
 import { ErrorState, Skeleton } from '@/components/ui';
+import { BookingChat } from '@/features/booking-chat';
 import { DemoExpiredPage, DemoFrame } from '@/features/demo';
 import { theme } from '@/lib/theme';
 
@@ -21,6 +22,7 @@ export function PublicWebsitePage({ slug }: { slug: string }) {
   const { t } = useTranslation();
   const router = useRouter();
   const site = usePublicWebsite(slug);
+  const { embed } = useLocalSearchParams<{ embed?: string }>();
 
   const onBook = useCallback(() => router.push(`/${slug}/book`), [router, slug]);
 
@@ -51,12 +53,15 @@ export function PublicWebsitePage({ slug }: { slug: string }) {
     // Default edges (top and bottom): this page is not inside the tab bar, so the
     // bottom safe area is ours to pad.
     // A sales demo gets the WhatsApp banner on top (it takes the top inset).
-    <DemoFrame demo={site.data.demo}>
-      <Screen>
-        <WebsiteHead model={site.data} />
-        <WebsiteView model={site.data} onBook={onBook} />
-      </Screen>
-    </DemoFrame>
+    <View style={styles.root}>
+      <DemoFrame demo={site.data.demo}>
+        <Screen>
+          <WebsiteHead model={site.data} />
+          <WebsiteView model={site.data} onBook={onBook} />
+        </Screen>
+      </DemoFrame>
+      {embed === undefined ? <BookingChat slug={slug} /> : null}
+    </View>
   );
 }
 
@@ -76,6 +81,7 @@ function WebsiteSkeleton() {
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   skeleton: {
     width: '100%',
     maxWidth: WEBSITE_MAX_WIDTH,
