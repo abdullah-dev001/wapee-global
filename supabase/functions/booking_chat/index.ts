@@ -7,7 +7,7 @@
  * Response
  *   config:        { ok: true, data: { enabled: false } }
  *                  { ok: true, data: { enabled: true, business_name, brand_color, greeting, faqs,
- *                    handover_phone, locations, demo } }
+ *                    handover_phone, locations, demo, ai } }
  *   leave_message: { ok: true, data: {} }   (never an id)
  *   { ok: false, code: 'bad_request' | 'not_bookable' | 'invalid_name' | 'invalid_phone' |
  *     'demo_not_live' | 'demo_expired' | 'rate_limited' | 'server_error' }
@@ -23,6 +23,7 @@ import { resolveBusinessId, serviceClient } from '../_shared/supabase.ts';
 import { checkRateLimit } from '../_shared/rateLimit.ts';
 import { honeypotTripped } from '../_shared/startToken.ts';
 import { loadDemo, publicDemo } from '../_shared/demo.ts';
+import { aiProvider } from '../_shared/chatAi/provider.ts';
 
 const Slug = z
   .string()
@@ -127,6 +128,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           })),
         })),
         demo: publicDemo(demoInfo),
+        ai: aiProvider() !== null,
       });
     }
 

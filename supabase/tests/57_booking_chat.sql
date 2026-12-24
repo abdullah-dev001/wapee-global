@@ -1,5 +1,6 @@
 -- Booking chat (20261224090000): settings and messages are per business and need settings.booking,
 -- the feature and chat switches gate the public read, refusals store nothing, anon executes nothing.
+-- AI (20261224110000): session and monthly limits, RLS on sessions and turns.
 --
 -- HOW TO RUN
 --   supabase db query --linked -f supabase/tests/57_booking_chat.sql
@@ -210,10 +211,101 @@ select pg_temp.chk('feature off: message refused',
   public.submit_booking_chat_message(pg_temp.id('biz'), 'Sam', '+971501234567', 'Hi')->>'code', 'unavailable');
 select pg_temp.chk('...still one message', pg_temp.msgs(), 1);
 
--- 9. Tenant delete cascades.
+-- 9. AI (20261224110000): service_role only, limits, RLS on sessions and turns.
+select pg_temp.chk('ai: anon and authenticated execute nothing',
+  (select count(*)::int from unnest(array['anon','authenticated']) r,
+     unnest(array['public.booking_chat_ai_begin(uuid,text)',
+                  'public.booking_chat_ai_save(uuid,text,text)']) f
+   where has_function_privilege(r, f, 'execute')), 0);
+select pg_temp.chk('ai: anon has no table access',
+  has_table_privilege('anon', 'public.booking_chat_sessions', 'select')
+  or has_table_privilege('anon', 'public.booking_chat_turns', 'select'), false);
+
+create or replace function pg_temp.begin_(p_token text) returns jsonb language sql as $$
+  select public.booking_chat_ai_begin(pg_temp.id('biz'), rpad(p_token, 40, 'x'))
+$$;
+create or replace function pg_temp.sessions() returns text language sql as $$
+  select count(*)::text || '/' || coalesce(sum(ai_messages), 0)::text
+  from public.booking_chat_sessions where business_id = pg_temp.id('biz')
+$$;
+
+select pg_temp.chk('ai: feature off refused', pg_temp.begin_('a')->>'code', 'unavailable');
+update public.business_subscriptions set status = 'trialing', plan = null,
+  trial_ends_at = now() + interval '10 days' where business_id = pg_temp.id('biz');
+update public.businesses set status = 'trialing', trial_ends_at = now() + interval '10 days'
+where id = pg_temp.id('biz');
+select pg_temp.save('owner', 'biz', false, null, '[]');
+select pg_temp.chk('ai: chat off refused', pg_temp.begin_('a')->>'code', 'unavailable');
+select pg_temp.save('owner', 'biz', true, null, '[]');
+select pg_temp.chk('...no session made', pg_temp.sessions(), '0/0');
+
+select pg_temp.chk('ai: first message ok', pg_temp.begin_('a')->>'ok', 'true');
+select pg_temp.chk('ai: same token, same session', pg_temp.begin_('a')->>'ok', 'true');
+select pg_temp.chk('...one session, two messages', pg_temp.sessions(), '1/2');
+select pg_temp.chk('ai: a token of business A is refused for B',
+  (with s as (select pg_temp.save('ownerb', 'bizb', true, null, '[]') as r)
+   select public.booking_chat_ai_begin(pg_temp.id('bizb'), rpad('a', 40, 'x'))->>'code' from s),
+  'bad_request');
+
+insert into ids select 'sess', id from public.booking_chat_sessions where business_id = pg_temp.id('biz');
+select pg_temp.chk('ai: save ok',
+  public.booking_chat_ai_save(pg_temp.id('sess'), 'Hi [phone]', repeat('b', 1200))->>'ok', 'true');
+select pg_temp.chk('ai: save without an answer ok',
+  public.booking_chat_ai_save(pg_temp.id('sess'), 'Still there?', null)->>'ok', 'true');
+select pg_temp.chk('...stored turns',
+  (select string_agg(role || ':' || char_length(body)::text, ',' order by created_at)
+   from public.booking_chat_turns where business_id = pg_temp.id('biz')),
+  'customer:10,bot:1000,customer:12');
+
+select pg_temp.chk('ai: owner reads sessions and turns',
+  pg_temp.as_('owner', 'select to_jsonb((select count(*) from public.booking_chat_sessions) * 10 + (select count(*) from public.booking_chat_turns))')::text, '13');
+select pg_temp.chk(who || ': sees no AI rows',
+  pg_temp.as_(who, 'select to_jsonb((select count(*) from public.booking_chat_sessions) + (select count(*) from public.booking_chat_turns))')::text, '0')
+from unnest(array['reception','staffu','ownerb']) who;
+select pg_temp.chk('ai: no direct writes, even for the owner',
+  pg_temp.as_('owner', 'delete from public.booking_chat_turns returning to_jsonb(1)')->>'error', '42501');
+
+-- 20 messages a session.
+update public.booking_chat_sessions set ai_messages = 19 where id = pg_temp.id('sess');
+select pg_temp.chk('ai: 20th message ok', pg_temp.begin_('a')->>'ok', 'true');
+select pg_temp.chk('ai: 21st refused', pg_temp.begin_('a')->>'code', 'session_limit');
+select pg_temp.chk('...count stays 20', pg_temp.sessions(), '1/20');
+
+-- Trial: 50 sessions this UTC month; last month's do not count.
+insert into public.booking_chat_sessions (business_id, token_hash, started_at)
+select pg_temp.id('biz'), rpad('old' || g, 40, 'o'),
+       (date_trunc('month', now() at time zone 'utc') at time zone 'utc') - interval '1 second'
+from generate_series(1, 60) g;
+insert into public.booking_chat_sessions (business_id, token_hash)
+select pg_temp.id('biz'), rpad('new' || g, 40, 'n') from generate_series(1, 48) g;
+select pg_temp.chk('ai trial: 50th session ok', pg_temp.begin_('fifty')->>'ok', 'true');
+select pg_temp.chk('ai trial: 51st refused', pg_temp.begin_('fiftyone')->>'code', 'monthly_limit');
+select pg_temp.chk('ai trial: a started session goes on', pg_temp.begin_('fifty')->>'ok', 'true');
+select pg_temp.chk('...110 sessions stored', split_part(pg_temp.sessions(), '/', 1), '110');
+
+-- Paid: 300.
+update public.business_subscriptions set status = 'active', plan = 'business' where business_id = pg_temp.id('biz');
+update public.businesses set status = 'active' where id = pg_temp.id('biz');
+insert into public.business_addons (business_id, addon_key, enabled)
+values (pg_temp.id('biz'), 'booking_chat', true)
+on conflict (business_id, addon_key) do update set enabled = true;
+select pg_temp.chk('ai paid: 51st session ok', pg_temp.begin_('fiftyone')->>'ok', 'true');
+insert into public.booking_chat_sessions (business_id, token_hash)
+select pg_temp.id('biz'), rpad('paid' || g, 40, 'p') from generate_series(1, 248) g;
+select pg_temp.chk('ai paid: 300th ok', pg_temp.begin_('threehundred')->>'ok', 'true');
+select pg_temp.chk('ai paid: 301st refused', pg_temp.begin_('over')->>'code', 'monthly_limit');
+
+select pg_temp.chk('ai: rate limit rules',
+  (select string_agg(scope || ' ' || max_attempts || '/' || window_seconds, ', ' order by window_seconds)
+   from public.rate_limit_rules where endpoint = 'booking_chat_ai'),
+  'ip 15/60, ip 120/3600, biz 1500/86400');
+
+-- 10. Tenant delete cascades.
 delete from public.businesses where id = pg_temp.id('biz');
 select pg_temp.chk('delete business: chat rows gone',
-  pg_temp.msgs() + (select count(*)::int from public.booking_chat_settings where business_id = pg_temp.id('biz')), 0);
+  pg_temp.msgs() + (select count(*)::int from public.booking_chat_settings where business_id = pg_temp.id('biz'))
+  + (select count(*)::int from public.booking_chat_sessions where business_id = pg_temp.id('biz'))
+  + (select count(*)::int from public.booking_chat_turns where business_id = pg_temp.id('biz')), 0);
 
 select
   count(*) filter (where pass) as passed,

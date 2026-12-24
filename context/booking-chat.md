@@ -1,6 +1,6 @@
 # Booking chat
 
-Status: step 2A-2 (backend, chat bubble, info cards, booking inside the chat; no AI or text box). **On DEV, not on prod.**
+Status: step 2B-1 (2A plus AI answers, server only; no text box yet). **On DEV, not on prod.**
 
 ## Data (migration `20261224090000_booking_chat.sql`)
 - Add-on `booking_chat`, 1500 / 15000, `active = false` until step 5. Trial businesses already have the
@@ -20,6 +20,25 @@ Status: step 2A-2 (backend, chat bubble, info cards, booking inside the chat; no
 - `leave_message`: honeypot `company_website`; demo refused; never returns ids.
 - Limits: `booking_chat` ip 60/min; `booking_chat_message` ip 10/h, business 60/day.
 - Booking itself: `get_booking_page` / `get_slots` / `create_booking`, unchanged.
+
+## AI answers (step 2B-1, migration `20261224110000_booking_chat_ai.sql`)
+One model call per customer message, fixed JSON back; no tool loop, no slots, never books.
+- Tables `booking_chat_sessions` (hashed token, `ai_messages`) and `booking_chat_turns` (`customer` | `bot`,
+  max 1000). SELECT with `settings.booking`; no direct writes.
+- service_role RPCs: `booking_chat_ai_begin` (enabled + feature; 300 new sessions per UTC month, 50 on trial;
+  20 messages per session; advisory lock per business; never raises), `booking_chat_ai_save`.
+- Limits `booking_chat_ai`: ip 15/min and 120/h, business 1500/day.
+- `_shared/chatAi/`: `provider.ts` (secret `BOOKING_CHAT_AI_PROVIDER` = `gemini` | `anthropic` with
+  `GEMINI_API_KEY` / `ANTHROPIC_API_KEY`, else AI off; `gemini-3.5-flash-lite` via `generateContent` /
+  `claude-haiku-5-5` with thinking off and no temperature; 400 tokens, 10 s, one retry on 429/5xx),
+  `prompt.ts` (codes `s1`/`t1`, schema), `guard.ts` (codes to ids, date window, 600 chars, unknown price or
+  "booking confirmed" gives a neutral English line, masks phones and emails).
+- Edge Function `booking_chat_ai`: `{slug, branch_id?, session_token, message, history?}` ->
+  `{reply, card, service_id, staff_id, date, part, time}`; model failure = `reply: null, card: 'contact'`.
+  Codes `ai_off`, `monthly_limit`, `session_limit`, `rate_limited`, `not_bookable`, `demo_expired`,
+  `bad_request`, `server_error`. Several locations and no `branch_id`: no services or staff.
+- `booking_chat` `config` also returns `ai` (not mapped by the client yet).
+- Eval: `node --env-file=.env.remote-backup scripts/chat-eval.mjs` (15 questions, DEV only, spends credit).
 
 ## Client
 `booking_chat` in `FEATURE_KEYS` / `ADDON_FEATURE_KEYS`; billing screen lists active add-ons only.
@@ -48,16 +67,20 @@ Status: step 2A-2 (backend, chat bubble, info cards, booking inside the chat; no
 - Escape listens in the capture phase (works from a focused input) and swallows the matching keyup.
 
 ## Tests
-`supabase/tests/57_booking_chat.sql` (44), `chatState.test.ts`, `bookingDays.test.ts`, `components/ui/overlayStack.test.ts`.
+`supabase/tests/57_booking_chat.sql` (72), `_shared/chatAi/*.test.ts`, `chatState.test.ts`, `bookingDays.test.ts`, `components/ui/overlayStack.test.ts`.
 
 ## Pending
-- Steps 2B to 5 (AI, owner settings UI etc.). The add-on stays `active = false` until step 5.
-- Prod: nothing applied or deployed.
+- Step 2B-2 (text box in the chat) to step 5 (owner settings UI etc.).
+- From the first eval (2026-12-24): a Spanish price question was answered in English without the price.
+- The neutral guard line is English only. Customer-typed names are not masked.
+- The add-on stays `active = false` until step 5.
+- Prod: nothing applied or deployed, no AI secrets.
 - Product guide card (when the add-on goes visible).
 - DEV test data: `e2e-team` has the add-on on, chat enabled, greeting, 3 FAQs, website published with
   brand colour `#7C3AED` (not committed).
 
 ## Changelog
+- 2026-12-24: AI answers, server only (2B-1); DEV secret `BOOKING_CHAT_AI_PROVIDER=gemini`.
 - 2026-12-24: fixes: form errors come into view, Escape from inputs, brand colour, no preselected staff, website hours like the chat (12h in English).
 - 2026-12-24: booking inside the chat (2A-2); Escape closes only the newest overlay.
 - 2026-12-24: chat bubble and info cards (2A-1); `brand_color` in `config`; function redeployed to DEV.

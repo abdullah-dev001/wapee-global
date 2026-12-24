@@ -567,6 +567,83 @@ export type Database = {
           },
         ]
       }
+      booking_chat_sessions: {
+        Row: {
+          ai_messages: number
+          business_id: string
+          id: string
+          last_at: string
+          started_at: string
+          token_hash: string
+        }
+        Insert: {
+          ai_messages?: number
+          business_id: string
+          id?: string
+          last_at?: string
+          started_at?: string
+          token_hash: string
+        }
+        Update: {
+          ai_messages?: number
+          business_id?: string
+          id?: string
+          last_at?: string
+          started_at?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_chat_sessions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_chat_turns: {
+        Row: {
+          body: string
+          business_id: string
+          created_at: string
+          id: string
+          role: string
+          session_id: string
+        }
+        Insert: {
+          body: string
+          business_id: string
+          created_at?: string
+          id?: string
+          role: string
+          session_id: string
+        }
+        Update: {
+          body?: string
+          business_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_chat_turns_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_chat_turns_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "booking_chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       booking_chat_messages: {
         Row: {
           business_id: string
@@ -5784,6 +5861,14 @@ export type Database = {
           p_refunded_minor: number
           p_subscription_id: string
         }
+        Returns: Json
+      }
+      booking_chat_ai_begin: {
+        Args: { p_business_id: string; p_token_hash: string }
+        Returns: Json
+      }
+      booking_chat_ai_save: {
+        Args: { p_bot: string; p_customer: string; p_session_id: string }
         Returns: Json
       }
       booking_chat_faqs_ok: { Args: { p: Json }; Returns: boolean }

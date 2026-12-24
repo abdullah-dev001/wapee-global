@@ -73,6 +73,12 @@ export type PublicErrorCode =
   | 'demo_expired'
   // A live demo: the flow works but no booking is ever created.
   | 'demo_not_live'
+  // --- booking chat AI ---
+  // no AI provider configured
+  | 'ai_off'
+  // the business used up this month's chat sessions / this session its messages
+  | 'monthly_limit'
+  | 'session_limit'
   // something broke on our side
   | 'server_error';
 
@@ -154,7 +160,11 @@ function statusFor(code: PublicErrorCode): number {
       // refresh the slots and let the customer pick again.
       return 409;
     case 'rate_limited':
+    case 'monthly_limit':
+    case 'session_limit':
       return 429;
+    case 'ai_off':
+      return 503;
     case 'server_error':
       return 500;
   }
