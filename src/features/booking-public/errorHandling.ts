@@ -68,6 +68,10 @@ export function actionFor(
     case 'bad_request':
     case 'server_error':
     case 'network_error':
+    // Typed chat answers only; the booking page never receives these.
+    case 'ai_off':
+    case 'monthly_limit':
+    case 'session_limit':
       return { kind: 'retry_button' };
     case 'invalid_token':
     case 'invalid_session':

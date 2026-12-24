@@ -1,6 +1,6 @@
 # Booking chat
 
-Status: step 2B-1 (2A plus AI answers, server only; no text box yet). **On DEV, not on prod.**
+Status: step 2B-2 (typed messages and smart booking). **On DEV, not on prod.**
 
 ## Data (migration `20261224090000_booking_chat.sql`)
 - Add-on `booking_chat`, 1500 / 15000, `active = false` until step 5. Trial businesses already have the
@@ -37,7 +37,7 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
   `{reply, card, service_id, staff_id, date, part, time}`; model failure = `reply: null, card: 'contact'`.
   Codes `ai_off`, `monthly_limit`, `session_limit`, `rate_limited`, `not_bookable`, `demo_expired`,
   `bad_request`, `server_error`. Several locations and no `branch_id`: no services or staff.
-- `booking_chat` `config` also returns `ai` (not mapped by the client yet).
+- `booking_chat` `config` also returns `ai`; true shows the text box.
 - Eval: `node --env-file=.env.remote-backup scripts/chat-eval.mjs` (15 questions, DEV only, spends credit).
 
 ## Client
@@ -66,12 +66,28 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
 - Staff step: nothing is selected until the customer picks.
 - Escape listens in the capture phase (works from a focused input) and swallows the matching keyup.
 
+## Typed messages (step 2B-2)
+- `ChatComposer` is the `ChatPanel` footer: 500 characters, 1 to 4 lines, Enter sends. `useChatAi` sends
+  (`useChatAiMessage`, last 8 text turns, `sessionToken.ts` in sessionStorage, the booking's branch).
+- Log: typed bubbles and their cards are flagged `typed`; "Back" never removes them. Actions `typed`,
+  `aiReply`, `aiProblem`. Shapes are in `chatTypes.ts`.
+- `aiPrefill.ts` (pure): `booking.wanted` holds what was named but not used yet. `useAutoAnswer` answers
+  service, staff and day itself (customer bubble only, so "Back" works); `TimeStep` shows the part of the
+  day, the free time or the 6 closest. Ids are checked against the booking page. "Back" clears `wanted`.
+- New details during a booking rewind only as far as needed (`rewindIndex`); ignored while the details
+  form holds typed text.
+- `monthly_limit`, `session_limit`, `ai_off` hide the text box; `rate_limited` asks to wait; anything
+  else keeps the message in the box and shows the menu (no menu during a booking).
+- Not checked in a browser or on a device (keyboard handling reviewed in code only).
+
 ## Tests
-`supabase/tests/57_booking_chat.sql` (72), `_shared/chatAi/*.test.ts`, `chatState.test.ts`, `bookingDays.test.ts`, `components/ui/overlayStack.test.ts`.
+`aiPrefill.test.ts`, `supabase/tests/57_booking_chat.sql` (72), `_shared/chatAi/*.test.ts`, `chatState.test.ts`, `bookingDays.test.ts`, `components/ui/overlayStack.test.ts`.
 
 ## Pending
-- Step 2B-2 (text box in the chat) to step 5 (owner settings UI etc.).
-- From the first eval (2026-12-24): a Spanish price question was answered in English without the price.
+- Step 3 to step 5 (owner settings UI etc.).
+- Second eval (2026-12-24, after the prompt fixes): Spanish and Roman Urdu answered correctly, but
+  "apointment tomorow" was answered "Yes, we have openings tomorrow!" (the prompt forbids it; the guard
+  does not catch it).
 - The neutral guard line is English only. Customer-typed names are not masked.
 - The add-on stays `active = false` until step 5.
 - Prod: nothing applied or deployed, no AI secrets.
@@ -80,6 +96,7 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
   brand colour `#7C3AED` (not committed).
 
 ## Changelog
+- 2026-12-24: text box and smart booking (2B-2); prompt: language first, listed prices, call-back and complaint cards; confirmation time no longer wraps.
 - 2026-12-24: AI answers, server only (2B-1); DEV secret `BOOKING_CHAT_AI_PROVIDER=gemini`.
 - 2026-12-24: fixes: form errors come into view, Escape from inputs, brand colour, no preselected staff, website hours like the chat (12h in English).
 - 2026-12-24: booking inside the chat (2A-2); Escape closes only the newest overlay.

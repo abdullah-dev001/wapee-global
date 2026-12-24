@@ -1,7 +1,7 @@
 import { X } from 'lucide-react-native';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -28,6 +28,8 @@ export type ChatPanelProps = {
   anchor: { y: number } | null;
   followEnd: boolean;
   onClose: () => void;
+  /** The text box, under the list and above the keyboard. Null = none. */
+  footer: ReactNode;
   children: ReactNode;
 };
 
@@ -39,6 +41,7 @@ export function ChatPanel({
   anchor,
   followEnd,
   onClose,
+  footer,
   children,
 }: ChatPanelProps) {
   const { t } = useTranslation();
@@ -109,24 +112,33 @@ export function ChatPanel({
         </Pressable>
       </View>
 
-      <KeyboardAwareScrollView
-        ref={scrollRef}
+      <KeyboardAvoidingView
         style={styles.list}
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: theme.spacing[16] + (isMobile ? insets.bottom : 0) },
-        ]}
-        keyboardShouldPersistTaps="handled"
-        bottomOffset={theme.spacing[16]}
-        onContentSizeChange={() => {
-          // Only for new items: a validation message must not move the form.
-          if (!followEnd || scrolledFor.current === itemCount) return;
-          scrolledFor.current = itemCount;
-          scrollRef.current?.scrollToEnd({ animated: true });
-        }}
+        behavior="padding"
+        enabled={Boolean(footer)}
+        // The text box already pads the bottom inset.
+        keyboardVerticalOffset={isMobile ? -insets.bottom : 0}
       >
-        {children}
-      </KeyboardAwareScrollView>
+        <KeyboardAwareScrollView
+          ref={scrollRef}
+          style={styles.list}
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: theme.spacing[16] + (isMobile && !footer ? insets.bottom : 0) },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          bottomOffset={theme.spacing[16]}
+          onContentSizeChange={() => {
+            // Only for new items: a validation message must not move the form.
+            if (!followEnd || scrolledFor.current === itemCount) return;
+            scrolledFor.current = itemCount;
+            scrollRef.current?.scrollToEnd({ animated: true });
+          }}
+        >
+          {children}
+        </KeyboardAwareScrollView>
+        {footer}
+      </KeyboardAvoidingView>
     </View>
   );
 }

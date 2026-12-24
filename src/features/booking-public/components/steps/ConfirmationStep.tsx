@@ -61,6 +61,9 @@ export function ConfirmationStep({
     timeZone: 'UTC',
   }).format(new Date(`${result.localDate}T00:00:00.000Z`));
 
+  // "11:30 AM" must not break between the digits and AM.
+  const time = formatClockTime(result.localMinute, locale).replace(/\s/g, '\u00a0');
+
   const copyLink = async () => {
     try {
       await Clipboard.setStringAsync(manageUrl);
@@ -125,7 +128,7 @@ export function ConfirmationStep({
           </Text>
           <View style={styles.summaryValue}>
             <Text variant="bodyStrong" style={styles.summaryText} numberOfLines={2}>
-              {dateLabel} · {formatClockTime(result.localMinute, locale)}
+              {dateLabel} · {time}
             </Text>
             <Text variant="helper" color="textMuted" style={styles.summaryText}>
               {t('bookingPublic.timezoneNote', { timezone: result.timezone })}

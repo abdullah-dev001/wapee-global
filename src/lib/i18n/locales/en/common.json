@@ -3763,7 +3763,29 @@
       "demo": "This is a demo, so online bookings are not live yet. No appointment was made.",
       "notBookable": "Online booking isn’t available here right now.",
       "failed": "Something went wrong. Please try again.",
-      "checkForm": "Please check your details and try again."
+      "checkForm": "Please check your details and try again.",
+      "noTimesOn": "There are no free times on {{day}}. Here are other days.",
+      "showAll": "Show all times",
+      "otherTimes": "Other times",
+      "timeFree": "{{time}} is free.",
+      "continueWith": "Continue with {{time}}",
+      "timeTaken": "{{time}} is not available. These are the closest times:",
+      "part_morning": "These morning times are free:",
+      "part_afternoon": "These afternoon times are free:",
+      "part_evening": "These evening times are free:",
+      "partEmpty_morning": "Nothing is free in the morning. These are all the times:",
+      "partEmpty_afternoon": "Nothing is free in the afternoon. These are all the times:",
+      "partEmpty_evening": "Nothing is free in the evening. These are all the times:"
+    },
+    "ai": {
+      "label": "Your message",
+      "placeholder": "Type your question",
+      "send": "Send message",
+      "note": "AI assistant. Answers can be wrong. Please don't share medical details.",
+      "typing": "Typing",
+      "useOptions": "Please use the options below.",
+      "wait": "Please wait a moment and try again.",
+      "failed": "Sorry, I didn't get that. Please try again or use the options below."
     }
   }
 }

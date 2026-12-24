@@ -6,7 +6,9 @@ import {
   showBackToMenu,
   type BookingChoices,
   type ChatState,
+  historyFor,
 } from './chatState';
+import { NOTHING_WANTED } from './aiPrefill';
 
 const kinds = (state: ChatState) => state.items.map((i) => i.kind);
 
@@ -118,5 +120,44 @@ describe('booking in the chat', () => {
     const again = chatReducer(left, { type: 'startBooking', label: 'Book' });
     expect(again.booking).toMatchObject({ date: null, history: [] });
     expect(again.booking?.flow.serviceId).toBeNull();
+  });
+});
+
+const reply = (state: ChatState, patch: Partial<typeof NOTHING_WANTED> = {}, formTyped = false) =>
+  chatReducer(chatReducer(state, { type: 'typed', text: 'hi' }), {
+    type: 'aiReply',
+    text: 'Sure',
+    card: 'book',
+    wanted: { ...NOTHING_WANTED, ...patch },
+    locationCount: 1,
+    hasFaqs: false,
+    formTyped,
+  });
+
+describe('typed messages', () => {
+  it('starts a filled booking, and Back keeps the conversation', () => {
+    const next = reply(initialChatState, { serviceId: 's' });
+    expect(next.booking?.wanted.serviceId).toBe('s');
+    expect(kinds(next)).toEqual(['greeting', 'text', 'text']);
+    expect(kinds(chatReducer(next, { type: 'bookingBack' }))).toEqual([
+      'greeting',
+      'text',
+      'text',
+      'menu',
+    ]);
+  });
+
+  it('changes the day of a booking under way, but not over a typed form', () => {
+    const changed = reply(toForm(), { date: '2027-01-05' });
+    expect(changed.booking).toMatchObject({ date: null, wanted: { date: '2027-01-05' } });
+    expect(changed.items.at(-1)).toMatchObject({ kind: 'text', text: 'Sure' });
+    const kept = reply(toForm(), { date: '2027-01-05' }, true);
+    expect(kept.booking?.date).toBe('2027-01-04');
+  });
+
+  it('sends at most 8 turns', () => {
+    let state = initialChatState;
+    for (let i = 0; i < 6; i++) state = reply(chatReducer(state, { type: 'bookingExit' }));
+    expect(historyFor(state)).toHaveLength(8);
   });
 });

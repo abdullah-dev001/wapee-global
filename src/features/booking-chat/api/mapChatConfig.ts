@@ -2,6 +2,7 @@ import { type BookingChatConfig } from '../types';
 
 export type RawChatConfig = {
   enabled?: boolean;
+  ai?: boolean;
   business_name?: string;
   brand_color?: string | null;
   greeting?: string | null;
@@ -22,6 +23,7 @@ export function mapChatConfig(raw: RawChatConfig): BookingChatConfig {
   if (raw.enabled !== true) return { enabled: false };
   return {
     enabled: true,
+    ai: raw.ai === true,
     businessName: raw.business_name ?? '',
     brandColor: raw.brand_color ?? null,
     greeting: raw.greeting ?? null,

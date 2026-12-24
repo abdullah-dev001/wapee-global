@@ -16,10 +16,12 @@ import { type ChatAction, type ChatBooking } from '../../chatState';
 import { BackChip } from '../BackChip';
 import { ChatBubble } from '../ChatBubble';
 import { ChatOption } from '../ChatOption';
-import { DayCards, TimeCards, useDayLabel } from './DayCards';
+import { DayCards, useDayLabel } from './DayCards';
 import { DetailsStep } from './DetailsStep';
 import { PageProblem } from './PageProblem';
 import { ServiceQuestion, StaffQuestion } from './PickQuestions';
+import { TimeStep } from './TimeStep';
+import { useAutoAnswer } from './useAutoAnswer';
 import { useBookingSubmit } from './useBookingSubmit';
 
 export type BookingStepsProps = {
@@ -31,6 +33,8 @@ export type BookingStepsProps = {
   onContact: () => void;
   /** Where the current step starts, so the panel can scroll to its question. */
   onAnchor: (y: number) => void;
+  /** Whether the details form holds typed text, which a typed message must not disturb. */
+  onTyped: (typed: boolean) => void;
 };
 
 /** Past any content height: the list clamps it to the end. */
@@ -44,6 +48,7 @@ export function BookingSteps({
   dispatch,
   onContact,
   onAnchor,
+  onTyped,
 }: BookingStepsProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -79,6 +84,7 @@ export function BookingSteps({
       : null,
   );
   const dayLabel = useDayLabel(today);
+  const answering = useAutoAnswer({ data, booking, slots, today, dispatch });
 
   // What was typed, kept while the form is away (the chosen time was taken).
   const [draft, setDraft] = useState<FormStepValues | null>(null);
@@ -108,6 +114,10 @@ export function BookingSteps({
   });
 
   const hasTyped = draft !== null || dirty;
+  useEffect(() => {
+    onTyped(hasTyped);
+    return () => onTyped(false);
+  }, [hasTyped, onTyped]);
 
   const perform = (action: 'bookingBack' | 'bookingExit' | 'contact') => {
     reset();
@@ -163,6 +173,7 @@ export function BookingSteps({
       );
     }
     if (!data) return null;
+    if (answering) return <Skeleton height={120} radius="lg" />;
 
     switch (step) {
       case 'service':
@@ -197,20 +208,20 @@ export function BookingSteps({
           data.branch.timezone,
         );
         return (
-          <>
-            <ChatBubble text={question} />
-            <TimeCards
-              slots={slots}
-              daySlots={daySlots}
-              slotDisplay={data.settings.slotDisplay}
-              onPick={(slot) =>
-                answer(question, formatClockTime(slot.localMinute, locale), {
-                  flow: { ...flow, startsAt: slot.startsAt },
-                  localMinute: slot.localMinute,
-                })
-              }
-            />
-          </>
+          <TimeStep
+            slots={slots}
+            daySlots={daySlots}
+            slotDisplay={data.settings.slotDisplay}
+            wanted={booking.wanted}
+            accent={accent}
+            onShowAll={() => dispatch({ type: 'bookingAllTimes' })}
+            onPick={(slot) =>
+              answer(question, formatClockTime(slot.localMinute, locale), {
+                flow: { ...flow, startsAt: slot.startsAt },
+                localMinute: slot.localMinute,
+              })
+            }
+          />
         );
       }
       default:
@@ -242,7 +253,11 @@ export function BookingSteps({
   }, [problem, onAnchor]);
 
   // A new key remounts the step, so `onLayout` reports where it now starts.
-  const key = step === 'day' || step === 'time' ? `${step}:${week}:${Boolean(slots.data)}` : step;
+  const key = answering
+    ? 'answering'
+    : step === 'day' || step === 'time'
+      ? `${step}:${week}:${Boolean(slots.data)}`
+      : step;
   // Once per step: a later resize (a validation message) must not move the view.
   const anchored = useRef('');
 
@@ -252,7 +267,7 @@ export function BookingSteps({
         key={key}
         style={styles.step}
         onLayout={(e: LayoutChangeEvent) => {
-          if (anchored.current === key) return;
+          if (answering || anchored.current === key) return;
           anchored.current = key;
           onAnchor(e.nativeEvent.layout.y);
         }}

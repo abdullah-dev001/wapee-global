@@ -8,72 +8,37 @@
  * snapshot, which "Back" restores.
  */
 
-import { initialFlowState, type BookingFlowState } from '@/features/booking-public/flowState';
-import { type CreateBookingResult } from '@/features/booking-public/types';
+import { initialFlowState } from '@/features/booking-public/flowState';
 
-/** Cards that need a location; `null` = ask which one first. */
-export type LocationCardKind = 'hours' | 'location';
+import {
+  mergeWanted,
+  NOTHING_WANTED,
+  rewindIndex,
+  wantedFromChoices,
+  type Wanted,
+} from './aiPrefill';
+import {
+  type BookingChoices,
+  type ChatAction,
+  type ChatBooking,
+  type ChatEntry,
+  type ChatItem,
+  type ChatState,
+} from './chatTypes';
 
-export type ChatEntry =
-  | { from: 'bot' | 'customer'; kind: 'text'; text: string }
-  | { from: 'bot'; kind: 'greeting' }
-  | { from: 'bot'; kind: 'menu' }
-  | { from: 'bot'; kind: LocationCardKind; locationIndex: number | null }
-  | { from: 'bot'; kind: 'faqs' }
-  | { from: 'bot'; kind: 'faqAnswer'; faqIndex: number }
-  | { from: 'bot'; kind: 'contact' }
-  | { from: 'bot'; kind: 'messageForm' }
-  | { from: 'bot'; kind: 'messageSent' }
-  | {
-      from: 'bot';
-      kind: 'bookingDone';
-      result: CreateBookingResult;
-      manageUrl: string;
-      branchAddress: string | null;
-    };
+export type * from './chatTypes';
 
-export type ChatItem = ChatEntry & { id: number };
-
-export type BookingChoices = {
-  flow: BookingFlowState;
-  /** null = not chosen (or the business has only one). */
-  branchId: string | null;
-  /** The chosen day, "YYYY-MM-DD" at the branch. */
-  date: string | null;
-  /** The chosen time, minutes from midnight at the branch. */
-  localMinute: number | null;
-};
-
-export type ChatBooking = BookingChoices & {
-  /** Which 7-day page of the day step is shown. */
-  week: number;
-  /** Log length before "Book an appointment". */
-  startIndex: number;
-  history: { itemCount: number; choices: BookingChoices }[];
-};
-
-export type ChatState = { items: ChatItem[]; nextId: number; booking: ChatBooking | null };
-
-export type ChatAction =
-  /** The customer picked something: their bubble, then the bot's answer. */
-  | { type: 'choose'; label: string; reply: ChatEntry }
-  | { type: 'menu' }
-  | { type: 'messageSent' }
-  | { type: 'startBooking'; label: string }
-  | { type: 'bookingAnswer'; question: string; answer: string; patch: Partial<BookingChoices> }
-  | { type: 'bookingWeek'; week: number }
-  | { type: 'bookingBack' }
-  /** The chosen time is no longer free: back to the day step. */
-  | { type: 'bookingSlotGone'; notice: string }
-  | { type: 'bookingDone'; entry: Extract<ChatEntry, { kind: 'bookingDone' }> }
-  | { type: 'bookingExit' }
-  /** Leaves the booking straight to the contact card (nothing to book online). */
-  | { type: 'bookingContact'; label: string };
-
-function append(state: ChatState, entries: ChatEntry[]): ChatState {
+function append(state: ChatState, entries: ChatEntry[], typed?: boolean): ChatState {
   return {
     ...state,
-    items: [...state.items, ...entries.map((entry, i) => ({ ...entry, id: state.nextId + i }))],
+    items: [
+      ...state.items,
+      ...entries.map((entry, i) => ({
+        ...entry,
+        id: state.nextId + i,
+        ...(typed ? { typed } : {}),
+      })),
+    ],
     nextId: state.nextId + entries.length,
   };
 }
@@ -117,6 +82,81 @@ function toMenu(state: ChatState): ChatState {
     : append(state, [{ from: 'bot', kind: 'menu' }]);
 }
 
+/** The log up to `count`, plus any typed conversation after it. */
+const cutLog = (items: ChatItem[], count: number): ChatItem[] => [
+  ...items.slice(0, count),
+  ...items.slice(count).filter((item) => item.typed),
+];
+
+/** Back to the choices before answer number `index`. */
+function rewind(state: ChatState, booking: ChatBooking, index: number): ChatState {
+  const step = booking.history[index];
+  if (!step) return state;
+  return {
+    ...state,
+    items: cutLog(state.items, step.itemCount),
+    booking: {
+      ...booking,
+      ...step.choices,
+      wanted: NOTHING_WANTED,
+      history: booking.history.slice(0, index),
+    },
+  };
+}
+
+/** The card under a typed answer. `book` and `none` have none. */
+function cardEntry(action: Extract<ChatAction, { type: 'aiReply' }>): ChatEntry | null {
+  const { card, locationCount, hasFaqs } = action;
+  switch (card) {
+    case 'hours':
+    case 'location':
+      return locationCount > 0
+        ? { from: 'bot', kind: card, locationIndex: locationCount > 1 ? null : 0 }
+        : null;
+    case 'faqs':
+      return hasFaqs ? { from: 'bot', kind: 'faqs' } : null;
+    case 'contact':
+      return { from: 'bot', kind: 'contact' };
+    case 'message':
+      return { from: 'bot', kind: 'messageForm' };
+    default:
+      return null;
+  }
+}
+
+/** New details for the booking under way: reopen what they overturn, then let the steps use them. */
+function updateBooking(state: ChatState, booking: ChatBooking, next: Wanted): ChatState {
+  const index = rewindIndex(
+    booking,
+    booking.history.map((h) => h.choices),
+    next,
+  );
+  const base = mergeWanted(booking.wanted, wantedFromChoices(booking));
+  const wanted = mergeWanted(index === null ? booking.wanted : base, next);
+  const rewound = index === null ? state : rewind(state, booking, index);
+  return { ...rewound, booking: { ...(rewound.booking as ChatBooking), wanted } };
+}
+
+function startBooking(state: ChatState, label?: string, wanted = NOTHING_WANTED): ChatState {
+  if (state.booking) return state;
+  const items = state.items.filter((item) => !isChoiceCard(item));
+  const started: ChatState = {
+    ...state,
+    items,
+    booking: {
+      flow: initialFlowState,
+      branchId: null,
+      date: null,
+      localMinute: null,
+      wanted,
+      week: 0,
+      startIndex: items.length,
+      history: [],
+    },
+  };
+  return label ? append(started, [{ from: 'customer', kind: 'text', text: label }]) : started;
+}
+
 export function chatReducer(state: ChatState, action: ChatAction): ChatState {
   const { booking } = state;
   switch (action.type) {
@@ -129,77 +169,79 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       return toMenu(state);
     case 'messageSent':
       return append(withoutForms(state), [{ from: 'bot', kind: 'messageSent' }]);
-    case 'startBooking': {
-      if (booking) return state;
-      const items = state.items.filter((item) => !isChoiceCard(item));
-      return append(
-        {
-          ...state,
-          items,
-          booking: {
-            flow: initialFlowState,
-            branchId: null,
-            date: null,
-            localMinute: null,
-            week: 0,
-            startIndex: items.length,
-            history: [],
-          },
-        },
-        [{ from: 'customer', kind: 'text', text: action.label }],
-      );
+    case 'startBooking':
+      return startBooking(state, action.label, action.wanted);
+    case 'typed':
+      return append(state, [{ from: 'customer', kind: 'text', text: action.text }], true);
+    case 'aiReply': {
+      const card = cardEntry(action);
+      const base = card?.kind === 'messageForm' ? withoutForms(state) : state;
+      const bubble: ChatEntry = { from: 'bot', kind: 'text', text: action.text };
+      const replied = append(base, card ? [bubble, card] : [bubble], true);
+      if (action.card !== 'book') return replied;
+      if (!replied.booking) return startBooking(replied, undefined, action.wanted);
+      return action.formTyped ? replied : updateBooking(replied, replied.booking, action.wanted);
     }
-    case 'bookingAnswer':
+    case 'aiProblem': {
+      const told = append(state, [{ from: 'bot', kind: 'text', text: action.text }], true);
+      return action.menu && !told.booking ? toMenu(told) : told;
+    }
+    case 'bookingAnswer': {
       if (!booking) return state;
+      const bubbles: ChatEntry[] = [{ from: 'customer', kind: 'text', text: action.answer }];
+      if (action.question) bubbles.unshift({ from: 'bot', kind: 'text', text: action.question });
+      const { patch } = action;
+      const wanted = {
+        ...booking.wanted,
+        ...(patch.date ? { date: null } : {}),
+        ...(patch.localMinute === undefined ? {} : { part: null, minute: null }),
+      };
       return append(
         {
           ...state,
           booking: {
             ...booking,
-            ...action.patch,
+            ...patch,
+            wanted,
             history: [
               ...booking.history,
               { itemCount: state.items.length, choices: choicesOf(booking) },
             ],
           },
         },
-        [
-          { from: 'bot', kind: 'text', text: action.question },
-          { from: 'customer', kind: 'text', text: action.answer },
-        ],
+        bubbles,
       );
+    }
+    case 'bookingNoDay':
+      if (!booking) return state;
+      return append(
+        { ...state, booking: { ...booking, wanted: { ...booking.wanted, date: null } } },
+        [{ from: 'bot', kind: 'text', text: action.notice }],
+      );
+    case 'bookingAllTimes':
+      return booking
+        ? {
+            ...state,
+            booking: { ...booking, wanted: { ...booking.wanted, part: null, minute: null } },
+          }
+        : state;
     case 'bookingWeek':
       return booking ? { ...state, booking: { ...booking, week: action.week } } : state;
     case 'bookingBack': {
       if (!booking) return state;
-      const last = booking.history.at(-1);
-      if (!last) {
-        return toMenu({
-          ...state,
-          items: state.items.slice(0, booking.startIndex),
-          booking: null,
-        });
+      if (booking.history.length === 0) {
+        return toMenu({ ...state, items: cutLog(state.items, booking.startIndex), booking: null });
       }
-      return {
-        ...state,
-        items: state.items.slice(0, last.itemCount),
-        booking: { ...booking, ...last.choices, history: booking.history.slice(0, -1) },
-      };
+      return rewind(state, booking, booking.history.length - 1);
     }
     case 'bookingSlotGone': {
       if (!booking) return state;
       // The latest answer given while no day was chosen is the day itself.
       const index = booking.history.map((h) => h.choices.date).lastIndexOf(null);
-      const day = booking.history[index];
-      if (!day) return state;
-      return append(
-        {
-          ...state,
-          items: state.items.slice(0, day.itemCount),
-          booking: { ...booking, ...day.choices, history: booking.history.slice(0, index) },
-        },
-        [{ from: 'bot', kind: 'text', text: action.notice }],
-      );
+      if (index < 0) return state;
+      return append(rewind(state, booking, index), [
+        { from: 'bot', kind: 'text', text: action.notice },
+      ]);
     }
     case 'bookingDone':
       return append({ ...state, booking: null }, [action.entry]);
@@ -217,4 +259,18 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
 export function showBackToMenu(state: ChatState): boolean {
   const last = state.items.at(-1);
   return Boolean(last && last.kind !== 'menu' && last.kind !== 'greeting');
+}
+
+const HISTORY_TURNS = 8;
+const HISTORY_CHARS = 1000;
+
+/** The last text turns, for the model. */
+export function historyFor(state: ChatState): { role: 'customer' | 'bot'; text: string }[] {
+  return state.items
+    .flatMap((item) =>
+      item.kind === 'text' && item.text.trim()
+        ? [{ role: item.from, text: item.text.slice(0, HISTORY_CHARS) }]
+        : [],
+    )
+    .slice(-HISTORY_TURNS);
 }

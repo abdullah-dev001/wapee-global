@@ -164,7 +164,11 @@ export type PublicErrorCode =
   /** The demo page has expired: show the "demo expired" page (with `businessName`). */
   | 'demo_expired'
   /** A live demo: the flow works but no booking is ever made. */
-  | 'demo_not_live';
+  | 'demo_not_live'
+  // --- typed chat answers (booking_chat_ai) ---
+  | 'ai_off'
+  | 'monthly_limit'
+  | 'session_limit';
 
 export class PublicApiError extends Error {
   code: PublicErrorCode;

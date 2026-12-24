@@ -12,11 +12,14 @@ import { useBookingChatConfig } from '../api/useBookingChat';
 import { chatReducer, initialChatState, showBackToMenu } from '../chatState';
 import { type EnabledChatConfig } from '../types';
 import { BookingSteps } from './booking/BookingSteps';
+import { ChatComposer } from './ChatComposer';
 import { ChatErrorBoundary } from './ChatErrorBoundary';
 import { ChatItemView } from './ChatItemView';
 import { ChatPanel } from './ChatPanel';
 import { BackChip } from './BackChip';
 import { FadeIn } from './FadeIn';
+import { TypingIndicator } from './TypingIndicator';
+import { useChatAi } from './useChatAi';
 
 const LAUNCHER_SIZE = 56;
 
@@ -49,7 +52,12 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
   const onAnchor = useCallback((y: number) => setAnchor({ y }), []);
   const onBook = () => dispatch({ type: 'startBooking', label: t('bookingChat.book') });
   const onContact = () => dispatch({ type: 'bookingContact', label: t('bookingChat.contact') });
-  // The confirmation is anchored once; copying its link must not move the view.
+  const formTyped = useRef(false);
+  const onTyped = useCallback((typed: boolean) => {
+    formTyped.current = typed;
+  }, []);
+  const ai = useChatAi({ slug, config, state, dispatch, formTyped });
+  // The confirmation and typed messages are anchored once; nothing later moves the view.
   const anchoredItem = useRef(0);
   const followEnd = !state.booking && state.items.at(-1)?.kind !== 'bookingDone';
 
@@ -87,18 +95,30 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
           visible={open}
           title={config.businessName}
           site={site}
-          itemCount={state.items.length}
+          itemCount={state.items.length + (ai.waiting ? 0.5 : 0)}
           anchor={anchor}
           followEnd={followEnd}
           onClose={close}
+          footer={
+            ai.enabled ? (
+              <ChatComposer
+                value={ai.text}
+                onChange={ai.setText}
+                onSend={ai.send}
+                waiting={ai.waiting}
+                site={site}
+              />
+            ) : null
+          }
         >
           {state.items.map((item) => (
             <FadeIn
               key={item.id}
               onLayout={
-                item.kind === 'bookingDone'
+                item.kind === 'bookingDone' || (item.typed && item.kind === 'text')
                   ? (e) => {
-                      if (anchoredItem.current === item.id) return;
+                      // Ids only grow: an older item resizing must not pull the view back.
+                      if (anchoredItem.current >= item.id) return;
                       anchoredItem.current = item.id;
                       onAnchor(e.nativeEvent.layout.y);
                     }
@@ -115,6 +135,7 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
               />
             </FadeIn>
           ))}
+          {ai.waiting ? <TypingIndicator /> : null}
           {state.booking ? (
             <AccentProvider value={site}>
               <BookingSteps
@@ -124,6 +145,7 @@ function Chat({ slug, config }: { slug: string; config: EnabledChatConfig }) {
                 dispatch={dispatch}
                 onContact={onContact}
                 onAnchor={onAnchor}
+                onTyped={onTyped}
               />
             </AccentProvider>
           ) : showBackToMenu(state) ? (
