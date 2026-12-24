@@ -4,7 +4,7 @@ export type SessionTransition = {
   /** The session object to expose. The previous object is kept when nothing
    *  visible changed, so context consumers do not re-render for no reason. */
   session: Session | null;
-  /** Drop the whole query cache: the signed-in user changed, or signed out. */
+  /** Drop the whole query cache: the signed-in user changed or left, or signed out. */
   clearCache: boolean;
   /**
    * Opening a password-recovery email link signs the user in via a distinct
@@ -18,8 +18,13 @@ export type SessionTransition = {
 /**
  * Decides what a Supabase auth event means for the app. supabase-js re-emits
  * SIGNED_IN every time the tab regains focus and TOKEN_REFRESHED on every
- * refresh, both for the SAME user. Those must stay silent: only a different
- * user (or none) resets the cache.
+ * refresh, both for the SAME user. Those must stay silent: only a previous user
+ * changing or leaving resets the cache.
+ *
+ * Never for nobody -> a user (the stored session loading on launch, or a sign-in):
+ * `queryClient.clear()` would orphan queries already mounted on a public page,
+ * which then show skeletons forever. Nothing cached while signed out is
+ * user-specific: those queries are public or keyed by their own link token.
  */
 export function nextSessionState(
   event: string,
@@ -30,7 +35,7 @@ export function nextSessionState(
   const previousId = previous?.user.id ?? null;
   const nextId = next?.user.id ?? null;
   const userChanged = previousId !== nextId;
-  const clearCache = userChanged || event === 'SIGNED_OUT';
+  const clearCache = (previousId !== null && userChanged) || event === 'SIGNED_OUT';
 
   // Sticky until the password is actually saved (USER_UPDATED) or the session
   // ends — a stray same-user SIGNED_IN/TOKEN_REFRESHED while the reset form is
