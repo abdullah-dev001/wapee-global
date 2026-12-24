@@ -84,7 +84,8 @@
         "files_photos": "Keep files and before/after photos on each client, stored privately.",
         "forms_consent": "Send intake and consent forms that clients sign online.",
         "client_portal": "Let clients sign in to see, move and book their appointments.",
-        "custom_roles": "Create your own roles and choose exactly what each one can do."
+        "custom_roles": "Create your own roles and choose exactly what each one can do.",
+        "booking_chat": "A chat on your page and your own website that answers questions and takes bookings."
       }
     },
     "holidaySubtitle": "Try free for 14 days, then get {{percent}}% off monthly plans for {{months}} months with code {{code}}.",

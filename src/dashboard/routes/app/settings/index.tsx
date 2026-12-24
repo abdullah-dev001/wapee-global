@@ -23,6 +23,7 @@ import { Badge, Card, Text } from '@/components/ui';
 import { launch } from '@/config/launch';
 import { RouteGuard } from '@/features/auth';
 import { useNewMessageCount } from '@/features/booking-chat/admin/api/useChatMessages';
+import { usePublicPricing } from '@/features/plans/api/usePublicPricing';
 import { useCurrentScope, useFeatureFlag, usePermission } from '@/lib/permissions';
 import { theme } from '@/lib/theme';
 
@@ -105,9 +106,12 @@ export default function SettingsScreen() {
   const advancedReports = useFeatureFlag('advanced_reports');
 
   const chatOn = useFeatureFlag('booking_chat');
-  const showChat = canEditBooking.allowed && chatOn.enabled;
+  // Without the add-on the card still shows while it is on sale; the screen then offers it.
+  const chatForSale = usePublicPricing().data?.addons.some((a) => a.key === 'booking_chat');
+  const showChat = canEditBooking.allowed && (chatOn.enabled || Boolean(chatForSale));
   const { businessId } = useCurrentScope();
-  const newMessages = useNewMessageCount(showChat ? businessId : null).data ?? 0;
+  const newMessages =
+    useNewMessageCount(canEditBooking.allowed && chatOn.enabled ? businessId : null).data ?? 0;
 
   // Each card appears only for a member who may open it (RLS is the real boundary).
   const items: HubItem[] = [

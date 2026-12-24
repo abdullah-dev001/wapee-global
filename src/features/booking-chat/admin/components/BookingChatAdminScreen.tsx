@@ -9,6 +9,7 @@ import { Dialog, Tabs } from '@/components/ui';
 import { useCurrentScope } from '@/lib/permissions';
 import { theme } from '@/lib/theme';
 
+import { useChatAiStatus } from '../api/useChatAiStatus';
 import { useNewMessageCount } from '../api/useChatMessages';
 import { useSettingsDraft } from '../draftStore';
 import { ADMIN_TABS, parseTab, type AdminTab } from '../logic';
@@ -24,7 +25,10 @@ export function BookingChatAdminScreen() {
   const focused = useIsFocused();
   const pagePadding = usePagePadding();
   const { businessId, business } = useCurrentScope();
-  const tab = parseTab(useLocalSearchParams<{ tab?: string }>().tab);
+  const ai = useChatAiStatus();
+  const asked = parseTab(useLocalSearchParams<{ tab?: string }>().tab);
+  // Chats are the assistant's conversations: no tab while it is off.
+  const tab = asked === 'chats' && !ai ? 'settings' : asked;
   const newCount = useNewMessageCount(businessId).data ?? 0;
   const zone =
     (business?.branches.find((b) => b.is_primary) ?? business?.branches[0])?.timezone ?? 'UTC';
@@ -53,7 +57,7 @@ export function BookingChatAdminScreen() {
     <Screen edges={['top']} scroll={false}>
       <PageContainer title={t('bookingChatAdmin.title')} subtitle={t('bookingChatAdmin.subtitle')}>
         <Tabs<AdminTab>
-          items={ADMIN_TABS.map((value) => ({
+          items={ADMIN_TABS.filter((value) => ai || value !== 'chats').map((value) => ({
             value,
             label:
               value === 'messages' && newCount > 0

@@ -2,10 +2,12 @@
  * POST /functions/v1/booking_chat
  *
  * Request
+ *   { action: 'ai_status' }        the owner screens: are typed questions answered at all?
  *   { slug, action: 'launcher' }   the chat button on the business's own website (chat.js)
  *   { slug, action: 'config' }
  *   { slug, action: 'leave_message', name, phone, message, company_website?: honeypot }
  * Response
+ *   ai_status:     { ok: true, data: { ai } }   a flag only, never the provider or a key
  *   launcher:      { ok: true, data: { enabled: false } }
  *                  { ok: true, data: { enabled: true, business_name, brand_color } }
  *   config:        { ok: true, data: { enabled: false } }
@@ -38,6 +40,7 @@ const Slug = z
   .regex(/^[a-z0-9][a-z0-9-]*$/, 'invalid slug');
 
 const RequestSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('ai_status') }).strict(),
   z.object({ action: z.literal('launcher'), slug: Slug }).strict(),
   z.object({ action: z.literal('config'), slug: Slug }).strict(),
   z
@@ -117,6 +120,7 @@ async function handle(req: Request, launcher: boolean): Promise<Response> {
     const input = parsed.data;
     // The open-CORS address answers `launcher` and nothing else.
     if (launcher && input.action !== 'launcher') return jsonError(req, 'bad_request');
+    if (input.action === 'ai_status') return jsonOk(req, { ai: aiProvider() !== null });
     slug = input.slug;
 
     const demoInfo = await loadDemo(db, input.slug);
@@ -172,7 +176,8 @@ async function handle(req: Request, launcher: boolean): Promise<Response> {
           })),
         })),
         demo: publicDemo(demoInfo),
-        ai: aiProvider() !== null,
+        // Never on a demo page.
+        ai: !demoInfo && aiProvider() !== null,
       });
     }
 

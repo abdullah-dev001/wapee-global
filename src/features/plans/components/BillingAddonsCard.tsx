@@ -6,6 +6,7 @@ import { addonOffered, type PublicAddon, type PublicPlan } from '@/features/land
 import { theme } from '@/lib/theme';
 
 import { type MyBilling } from '../api/useMyBilling';
+import { AddonInfo } from './AddonInfo';
 
 /** Add-ons of `BillingCheckoutSection` for the current Polar plan: add, keep, remove. */
 export function BillingAddonsCard({
@@ -47,6 +48,7 @@ export function BillingAddonsCard({
               <View key={addon.key} style={styles.titleRow}>
                 <View style={styles.grow}>
                   <Text variant="body">{addon.name}</Text>
+                  <AddonInfo addonKey={addon.key} />
                   {live?.cancelAtPeriodEnd ? (
                     <Text variant="helper" color="warning">
                       {t('plans.billing.checkout.addonEndsOn', { date: fmtDate(live.accessUntil) })}

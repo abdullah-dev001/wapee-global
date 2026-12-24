@@ -20,9 +20,12 @@ const QUICK = ['parking', 'payment', 'late', 'advance'] as const;
 export function FaqEditor({
   control,
   field,
+  assistant,
 }: {
   control: Control<ChatSettingsValues>;
   field: ReturnType<typeof useRevealField>;
+  /** Typed questions are answered: say what the assistant answers from. */
+  assistant: boolean;
 }) {
   const { t } = useTranslation();
   const { fields, append, remove, move } = useFieldArray({ control, name: 'faqs' });
@@ -35,9 +38,11 @@ export function FaqEditor({
   return (
     <View style={styles.wrap}>
       <Text variant="cardTitle">{t('bookingChatAdmin.faqs.title')}</Text>
-      <Text variant="helper" color="textSecondary">
-        {t('bookingChatAdmin.faqs.helper')}
-      </Text>
+      {assistant ? (
+        <Text variant="helper" color="textSecondary">
+          {t('bookingChatAdmin.faqs.helper')}
+        </Text>
+      ) : null}
 
       {fields.map((item, index) => (
         <Card key={item.id}>

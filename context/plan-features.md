@@ -34,6 +34,7 @@ Status: **backend done, NO UI** (9B) · Last updated: 2026-10-06 · Suite `supab
 A real PDF / file attachment on native (needs expo-print + expo-sharing); push of the permission version; packages report ("when on"); report email in languages other than English. UI: see `plan-features-ui.md`.
 
 ## Changelog
+- 2026-12-24: `RequireFeature` takes a `fallback` (Booking chat locked state); Billing add-ons show description + price (`AddonInfo`, web only for the price).
 - 2026-10-07: Phase 10 prelude: `list_business_member_names` (Team names); suite 21 proves a staff profile with NO branch is editable by any `staff.manage` holder until it has a branch (then the branch-scope rules apply: manager of branch B loses it once it has branch A only; a profile on A and B needs all-branch cover).
 - 2026-10-07: Phase 9B part 1: branch-scope RLS (staff, services, custom fields, clients, audit log), report payload purge, `remove_member` / `revoke_invite`, `list_roles` count fixed (it counted other businesses' people). Suites 01-05 repaired (see _handoff.md).
 - 2026-10-06: Phase 9A backend (13 migrations `20261011090000`..`220000`, suite 19 = 543 assertions, concurrency script 20, 7 new unit tests).

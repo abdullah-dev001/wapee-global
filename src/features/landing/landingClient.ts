@@ -197,6 +197,7 @@ const ADDON_ICONS: Record<string, string> = {
   forms_consent: '<path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="m9 14.5 2 2 4-4"/>',
   client_portal: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   custom_roles: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3.5"/>',
+  booking_chat: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/>',
 };
 const ADDON_TONES = [
   { bg: '#e3f3ef', fg: '#0b7a75' },

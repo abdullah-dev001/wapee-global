@@ -267,6 +267,26 @@ describe('hero fields', () => {
   });
 });
 
+describe('booking chat fields', () => {
+  it('defaults: a greeting with the name and 4 FAQs the database accepts', () => {
+    const { demo } = validateDemoFile(minimal({}));
+    expect(demo.chatGreeting).toContain(demo.name);
+    expect(demo.chatFaqs).toHaveLength(4);
+    expect(demo.chatFaqs.every((f) => f.q.length <= 200 && f.a.length <= 1000)).toBe(true);
+  });
+  it('uses the file values and rejects bad ones', () => {
+    const ok = validateDemoFile(
+      minimal({ chat_greeting: 'Hello', chat_faqs: [{ q: 'Parking?', a: 'Yes.' }] }),
+    );
+    expect(ok.demo.chatGreeting).toBe('Hello');
+    expect(ok.demo.chatFaqs).toEqual([{ q: 'Parking?', a: 'Yes.' }]);
+    expect(validateDemoFile(minimal({ chat_faqs: [{ q: 'x' }] })).errors[0]).toMatch(/chat_faqs/);
+    expect(validateDemoFile(minimal({ chat_greeting: 'a'.repeat(301) })).errors[0]).toMatch(
+      /^chat_greeting:/,
+    );
+  });
+});
+
 describe('repo files', () => {
   it('the template is valid', () => {
     expect(validateDemoFile(read('_template.json')).errors).toEqual([]);

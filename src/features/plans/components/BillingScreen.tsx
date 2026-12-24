@@ -13,6 +13,7 @@ import { theme } from '@/lib/theme';
 import { usePlanUsage, useMyFeatures } from '../api/useMyFeatures';
 import { useBillingInfo } from '../api/useBilling';
 import { useCheckoutReturn } from '../useCheckoutReturn';
+import { AddonInfo } from './AddonInfo';
 import { BillingCheckoutSection } from './BillingCheckoutSection';
 import { BillingPlanDates } from './BillingPlanDates';
 import { CheckoutReturnNotice } from './CheckoutReturnNotice';
@@ -153,9 +154,10 @@ export function BillingScreen() {
                   const on = key ? isFeatureOn(plan.features, key) : false;
                   return (
                     <View key={addon.key} style={styles.rowBetween}>
-                      <Text variant="body" style={styles.grow}>
-                        {addon.name}
-                      </Text>
+                      <View style={styles.grow}>
+                        <Text variant="body">{addon.name}</Text>
+                        <AddonInfo addonKey={addon.key} />
+                      </View>
                       <Badge tone={on ? 'success' : 'neutral'}>
                         {on ? t('plans.billing.addonOn') : t('plans.billing.addonOff')}
                       </Badge>

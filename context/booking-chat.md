@@ -1,6 +1,6 @@
 # Booking chat
 
-Status: step 4 (chat on other websites). **On DEV, not on prod.**
+Status: step 5A (ready for launch). **On DEV, not on prod.** Release steps: `docs/booking-chat-release.md`.
 
 ## Data (migration `20261224090000_booking_chat.sql`)
 - Add-on `booking_chat`, 1500 / 15000, `active = false` until step 5. Trial businesses already have the
@@ -136,25 +136,32 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
 - Test page: `python3 -m http.server 5500 --directory scripts/embed-demo` with the app on 8081 against DEV.
 - Not checked in a browser or on a device (chat.js run against a stubbed DOM only).
 
+## Launch (5A, migration `20261224140000_booking_chat_release.sql`)
+- Cron `booking-chat-cleanup` (daily): sessions + turns 90 days after `last_at`, messages 12 months after creation.
+- GDPR export / erase include left messages by phone (gdpr.md). Chat pushes: own cap 50 per business per UTC day.
+- AI off (secret `BOOKING_CHAT_AI_PROVIDER` unset): cards only, no text box; owner screen hides the Chats tab,
+  the usage line and the assistant sentence. Flag: `booking_chat` `ai_status` -> `{ai}` (`useChatAiStatus`).
+  AI on and monthly limit used up: notice under the usage line. Demo pages: AI off on the server.
+- Selling: `addons.active` is switched on by hand (runbook). Without the add-on: hub card + `ChatLockedState`
+  (price on web only, Billing button for the Owner) while it is on sale. Billing add-ons show description and
+  price (`features/plans/components/AddonInfo`).
+
 ## Tests
-`aiPrefill.test.ts`, `supabase/tests/57_booking_chat.sql` (108), `admin/draftStore.test.ts`, `_shared/outbox/chatMessage.test.ts`, `_shared/chatAi/*.test.ts`, `chatState.test.ts`, `bookingDays.test.ts`, `admin/logic.test.ts`, `components/ui/overlayStack.test.ts`, `embedMessages.test.ts`,
+`aiPrefill.test.ts`, `supabase/tests/57_booking_chat.sql` (108), `58_booking_chat_release.sql` (23), `admin/draftStore.test.ts`, `_shared/outbox/chatMessage.test.ts`, `_shared/chatAi/*.test.ts`, `chatState.test.ts`, `bookingDays.test.ts`, `admin/logic.test.ts`, `components/ui/overlayStack.test.ts`, `embedMessages.test.ts`,
 `scripts/vercelHeaders.test.mjs`, `scripts/chatScript.test.mjs`.
 
 ## Pending
 - Chat alert email on DEV is refused by Resend (`resend_403: validation_error`, a DEV sender setting).
-- The business push cap (100 a day) is shared with booking pushes; many chat messages could use it up.
 - Native push tap does not open the Messages tab (web does), like the other alerts.
-- Step 5. Check step 4 in real browsers (iOS keyboard, scroll lock, blocked storage, host CSS).
-- Check the owner screens at 375px and desktop.
-- Third eval (2026-12-24): no wrong answers. Cancel question showed the FAQ card with the right text.
+- Check step 4 in real browsers (iOS keyboard, scroll lock, blocked storage, host CSS).
+- Check the owner screens (incl. locked state and Billing add-ons) at 375px and desktop.
 - The neutral guard line is English only. Customer-typed names are not masked.
-- The add-on stays `active = false` until step 5.
 - Prod: nothing applied or deployed, no AI secrets.
-- Product guide card (when the add-on goes visible).
 - DEV test data: `e2e-team` has the add-on on, chat enabled, greeting, 3 FAQs, website published with
   brand colour `#7C3AED` (not committed).
 
 ## Changelog
+- 2026-12-24: step 5A: retention, GDPR, push cap, AI-off behaviour, demo chat, locked state, add-on prices.
 - 2026-12-24: chat on other websites (step 4): `launcher`, `chat.js`, `/<slug>/embed`, headers, owner card.
   `booking_chat` deployed to DEV.
 - 2026-12-24: owner alerts by email and push (3B); unsaved settings are kept; FAQ answers without the card.

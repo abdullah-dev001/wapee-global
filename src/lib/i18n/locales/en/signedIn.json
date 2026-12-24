@@ -2348,7 +2348,8 @@
       "saved": "Booking chat saved.",
       "loadError": "Could not load the chat settings.",
       "restored": "Your unsaved changes are back",
-      "restoredDiscard": "Discard"
+      "restoredDiscard": "Discard",
+      "monthlyLimit": "You have used all {{limit}} chats with the assistant for this month. Customers can still book with the cards in the chat. Typed questions are answered again next month."
     },
     "faqs": {
       "title": "Questions and answers",
@@ -2448,6 +2449,10 @@
       "mailSubject": "Please add our booking chat to the website",
       "mailBody": "Hi,\n\nPlease add this line to our website, just before </body> on every page:\n\n{{snippet}}\n\nIf there is already a Book button, please link it to:\n{{link}}\n\nThank you.",
       "mailFailed": "Could not open your email app. Copy the line instead."
+    },
+    "locked": {
+      "title": "Booking chat is not switched on",
+      "billing": "Open billing"
     }
   }
 }

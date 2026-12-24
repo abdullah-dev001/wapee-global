@@ -115,7 +115,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return jsonError(req, 'demo_expired', { businessName: demoInfo.businessName });
     }
 
-    const provider = aiProvider();
+    // Demo pages never spend a model call.
+    const provider = demoInfo ? null : aiProvider();
     if (!provider) return jsonError(req, 'ai_off');
 
     const businessId = await resolveBusinessId(db, input.slug);

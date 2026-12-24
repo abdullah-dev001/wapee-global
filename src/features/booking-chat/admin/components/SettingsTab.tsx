@@ -16,6 +16,7 @@ import { useRevealField } from '@/hooks/useRevealField';
 import { useCurrentScope } from '@/lib/permissions';
 import { theme } from '@/lib/theme';
 
+import { useChatAiStatus } from '../api/useChatAiStatus';
 import {
   SaveChatSettingsError,
   useChatSettings,
@@ -60,6 +61,8 @@ function SettingsForm({ saved }: { saved: ChatSettingsValues }) {
   const { businessId, business, branchId } = useCurrentScope();
   const save = useSaveChatSettings(businessId);
   const usage = useChatUsage(businessId);
+  const ai = useChatAiStatus();
+  const limit = monthlyChatLimit(business?.status);
   const field = useRevealField();
   const branches = business?.branches ?? [];
   const bookable = useBranchesBookable(
@@ -213,13 +216,17 @@ function SettingsForm({ saved }: { saved: ChatSettingsValues }) {
               </Button>
             </>
           ) : null}
-          {usage.data !== undefined ? (
-            <Text variant="helper" color="textSecondary">
-              {t('bookingChatAdmin.settings.usage', {
-                used: usage.data,
-                limit: monthlyChatLimit(business?.status),
-              })}
-            </Text>
+          {!ai ? null : usage.data !== undefined ? (
+            <>
+              <Text variant="helper" color="textSecondary">
+                {t('bookingChatAdmin.settings.usage', { used: usage.data, limit })}
+              </Text>
+              {usage.data >= limit ? (
+                <Text variant="helper" color="warningText" accessibilityRole="alert">
+                  {t('bookingChatAdmin.settings.monthlyLimit', { limit })}
+                </Text>
+              ) : null}
+            </>
           ) : usage.isError ? (
             <Button variant="ghost" style={styles.start} onPress={() => void usage.refetch()}>
               {t('bookingChatAdmin.settings.usageRetry')}
@@ -260,7 +267,7 @@ function SettingsForm({ saved }: { saved: ChatSettingsValues }) {
         />
       </View>
 
-      <FaqEditor control={control} field={field} />
+      <FaqEditor control={control} field={field} assistant={ai} />
 
       <Button fullWidth disabled={!isDirty} loading={save.isPending} onPress={() => void submit()}>
         {t('actions.save')}
