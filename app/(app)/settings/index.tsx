@@ -1,23 +1,21 @@
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import {
-  Bell,
-  BellRing,
-  Building2,
-  CalendarCheck,
-  ChartNoAxesCombined,
-  ChevronRight,
-  ClipboardSignature,
-  Coins,
-  CreditCard,
-  Inbox,
-  MessageCircle,
-  Trash2,
-  MessageSquareText,
-  ShieldCheck,
-  UserRound,
-} from 'lucide-react-native';
+import Bell from 'lucide-react-native/icons/bell';
+import BellRing from 'lucide-react-native/icons/bell-ring';
+import Building2 from 'lucide-react-native/icons/building-complex';
+import CalendarCheck from 'lucide-react-native/icons/calendar-check';
+import ChartNoAxesCombined from 'lucide-react-native/icons/chart-no-axes-combined';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import ClipboardSignature from 'lucide-react-native/icons/clipboard-pen-line';
+import Coins from 'lucide-react-native/icons/coins';
+import CreditCard from 'lucide-react-native/icons/credit-card';
+import Inbox from 'lucide-react-native/icons/inbox';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
+import Trash2 from 'lucide-react-native/icons/trash';
+import MessageSquareText from 'lucide-react-native/icons/message-square-text';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
+import UserRound from 'lucide-react-native/icons/user-round';
 
 import { PageContainer, Screen } from '@/components/layout';
 import { LegalLinks } from '@/components/shared/LegalLinks';

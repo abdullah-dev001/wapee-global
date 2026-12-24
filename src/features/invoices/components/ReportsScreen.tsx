@@ -1,4 +1,5 @@
-import { BarChart3, ChartNoAxesCombined } from 'lucide-react-native';
+import BarChart3 from 'lucide-react-native/icons/chart-column';
+import ChartNoAxesCombined from 'lucide-react-native/icons/chart-no-axes-combined';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';

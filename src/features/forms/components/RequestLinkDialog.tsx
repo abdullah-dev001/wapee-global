@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { Copy } from 'lucide-react-native';
+import Copy from 'lucide-react-native/icons/copy';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 

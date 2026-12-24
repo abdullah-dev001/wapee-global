@@ -1,12 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import {
-  CircleAlert,
-  CircleCheck,
-  Info,
-  TriangleAlert,
-  X,
-  type LucideIcon,
-} from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import CircleAlert from 'lucide-react-native/icons/circle-alert';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import Info from 'lucide-react-native/icons/info';
+import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
+import X from 'lucide-react-native/icons/x';
 import {
   createContext,
   useCallback,

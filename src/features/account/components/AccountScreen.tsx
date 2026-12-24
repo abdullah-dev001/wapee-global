@@ -1,4 +1,5 @@
-import { ChevronRight, Trash2 } from 'lucide-react-native';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import Trash2 from 'lucide-react-native/icons/trash';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';

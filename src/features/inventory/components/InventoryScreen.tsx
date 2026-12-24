@@ -1,4 +1,5 @@
-import { Boxes, Plus } from 'lucide-react-native';
+import Boxes from 'lucide-react-native/icons/boxes';
+import Plus from 'lucide-react-native/icons/plus';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';

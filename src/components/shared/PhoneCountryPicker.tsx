@@ -1,4 +1,5 @@
-import { Check, Search } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import Search from 'lucide-react-native/icons/search';
 import { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

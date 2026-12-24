@@ -1,4 +1,4 @@
-import { Coins } from 'lucide-react-native';
+import Coins from 'lucide-react-native/icons/coins';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';

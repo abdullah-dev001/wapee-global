@@ -1,4 +1,4 @@
-import { UserPlus } from 'lucide-react-native';
+import UserPlus from 'lucide-react-native/icons/user-plus';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

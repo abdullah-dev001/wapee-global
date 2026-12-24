@@ -19,6 +19,17 @@ module.exports = defineConfig([
         'error',
         { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
       ],
+      // The package's main file pulls all 1,800+ icons into the bundle: import one file per icon.
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: ['lucide-react-native', 'lucide-react-native/icons'].map((name) => ({
+            name,
+            message: "Import each icon from 'lucide-react-native/icons/<name>'.",
+            allowTypeImports: true,
+          })),
+        },
+      ],
       '@typescript-eslint/ban-ts-comment': [
         'error',
         { 'ts-ignore': 'allow-with-description', 'ts-expect-error': 'allow-with-description' },

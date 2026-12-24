@@ -1,6 +1,6 @@
 import { Image, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { ImageIcon } from 'lucide-react-native';
+import ImageIcon from 'lucide-react-native/icons/image';
 
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui';
 import { theme } from '@/lib/theme';

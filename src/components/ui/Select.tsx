@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronDown } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Keyboard, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

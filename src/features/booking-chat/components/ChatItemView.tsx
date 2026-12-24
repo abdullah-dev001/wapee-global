@@ -1,13 +1,11 @@
-import {
-  CalendarPlus,
-  CircleHelp,
-  Clock,
-  Map,
-  MapPin,
-  MessageCircle,
-  MessageSquare,
-  Phone,
-} from 'lucide-react-native';
+import CalendarPlus from 'lucide-react-native/icons/calendar-plus';
+import CircleHelp from 'lucide-react-native/icons/circle-question-mark';
+import Clock from 'lucide-react-native/icons/clock';
+import Map from 'lucide-react-native/icons/map';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
+import MessageSquare from 'lucide-react-native/icons/message-square';
+import Phone from 'lucide-react-native/icons/phone';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 

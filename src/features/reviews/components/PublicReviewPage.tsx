@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, LinkIcon } from 'lucide-react-native';
+import CheckCircle2 from 'lucide-react-native/icons/circle-check';
+import LinkIcon from 'lucide-react-native/icons/link';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Linking, StyleSheet, View } from 'react-native';

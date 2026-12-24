@@ -1,4 +1,6 @@
-import { Download, FileText, Share2 } from 'lucide-react-native';
+import Download from 'lucide-react-native/icons/download';
+import FileText from 'lucide-react-native/icons/file-text';
+import Share2 from 'lucide-react-native/icons/share-2';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';

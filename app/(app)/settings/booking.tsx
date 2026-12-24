@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Eye, EyeOff } from 'lucide-react-native';
+import Eye from 'lucide-react-native/icons/eye';
+import EyeOff from 'lucide-react-native/icons/eye-off';
 
 import { PageContainer, Screen } from '@/components/layout';
 import { Button, Drawer, ErrorState, Tabs } from '@/components/ui';

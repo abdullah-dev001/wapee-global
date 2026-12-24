@@ -1,4 +1,4 @@
-import { Layers } from 'lucide-react-native';
+import Layers from 'lucide-react-native/icons/layers';
 import { useTranslation } from 'react-i18next';
 
 import { PageContainer, Screen } from '@/components/layout';

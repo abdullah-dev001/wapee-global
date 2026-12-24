@@ -9,7 +9,8 @@ import { useOverlayDismiss } from '@/components/ui/useOverlayDismiss';
 import { useWebStepHistory } from '@/hooks/useWebStepHistory';
 import { brand } from '@/config/brand';
 import { theme, useBreakpoint } from '@/lib/theme';
-import { Calendar as CalendarIcon, Info } from 'lucide-react-native';
+import CalendarIcon from 'lucide-react-native/icons/calendar';
+import Info from 'lucide-react-native/icons/info';
 import { DemoExpiredPage } from '@/features/demo';
 
 import { useBookingPage, useCreateBooking } from '../api';

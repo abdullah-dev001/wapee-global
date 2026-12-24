@@ -1,7 +1,12 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowUp, Eye, Lock, Pencil, Plus } from 'lucide-react-native';
+import ArrowDown from 'lucide-react-native/icons/arrow-down';
+import ArrowUp from 'lucide-react-native/icons/arrow-up';
+import Eye from 'lucide-react-native/icons/eye';
+import Lock from 'lucide-react-native/icons/lock';
+import Pencil from 'lucide-react-native/icons/pencil';
+import Plus from 'lucide-react-native/icons/plus';
 
 import { Badge, Button, Card, Dialog, Skeleton, Text, useToast } from '@/components/ui';
 import { theme } from '@/lib/theme';

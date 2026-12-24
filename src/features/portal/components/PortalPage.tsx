@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Link as LinkIcon } from 'lucide-react-native';
+import LinkIcon from 'lucide-react-native/icons/link';
 
 import { PageContainer, Screen } from '@/components/layout';
 import { LegalLinks } from '@/components/shared/LegalLinks';

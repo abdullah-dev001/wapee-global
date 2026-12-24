@@ -1,4 +1,4 @@
-import { KeyRound } from 'lucide-react-native';
+import KeyRound from 'lucide-react-native/icons/key-round';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 

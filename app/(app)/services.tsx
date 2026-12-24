@@ -1,4 +1,5 @@
-import { Plus, Tags } from 'lucide-react-native';
+import Plus from 'lucide-react-native/icons/plus';
+import Tags from 'lucide-react-native/icons/tags';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';

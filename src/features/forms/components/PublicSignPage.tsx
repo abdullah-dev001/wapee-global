@@ -1,4 +1,5 @@
-import { CheckCircle2, LinkIcon } from 'lucide-react-native';
+import CheckCircle2 from 'lucide-react-native/icons/circle-check';
+import LinkIcon from 'lucide-react-native/icons/link';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';

@@ -1,4 +1,6 @@
-import { CalendarClock, ChevronRight, Users } from 'lucide-react-native';
+import CalendarClock from 'lucide-react-native/icons/calendar-clock';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import Users from 'lucide-react-native/icons/users';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 

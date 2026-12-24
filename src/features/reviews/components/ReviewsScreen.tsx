@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react-native';
+import Star from 'lucide-react-native/icons/star';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';

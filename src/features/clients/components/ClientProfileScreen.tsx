@@ -1,4 +1,7 @@
-import { Download, Lock, Pencil, ShieldOff } from 'lucide-react-native';
+import Download from 'lucide-react-native/icons/download';
+import Lock from 'lucide-react-native/icons/lock';
+import Pencil from 'lucide-react-native/icons/pencil';
+import ShieldOff from 'lucide-react-native/icons/shield-off';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';

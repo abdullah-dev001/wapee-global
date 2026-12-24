@@ -1,4 +1,4 @@
-import { type LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { useInteractionState } from '@/components/ui/useInteractionState';

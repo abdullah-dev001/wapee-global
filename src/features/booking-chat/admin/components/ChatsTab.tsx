@@ -1,4 +1,4 @@
-import { MessagesSquare } from 'lucide-react-native';
+import MessagesSquare from 'lucide-react-native/icons/messages-square';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View } from 'react-native';

@@ -1,4 +1,5 @@
-import { CreditCard, Mail } from 'lucide-react-native';
+import CreditCard from 'lucide-react-native/icons/credit-card';
+import Mail from 'lucide-react-native/icons/mail';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';

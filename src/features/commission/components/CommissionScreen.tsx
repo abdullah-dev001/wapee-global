@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { PageContainer, Screen } from '@/components/layout';
-import { Lock } from 'lucide-react-native';
+import Lock from 'lucide-react-native/icons/lock';
 import { Card, EmptyState, Skeleton, Tabs, Text } from '@/components/ui';
 import { usePermission } from '@/lib/permissions';
 import { theme } from '@/lib/theme';

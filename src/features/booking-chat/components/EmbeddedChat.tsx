@@ -1,4 +1,5 @@
-import { ExternalLink, MessageCircle } from 'lucide-react-native';
+import ExternalLink from 'lucide-react-native/icons/external-link';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';

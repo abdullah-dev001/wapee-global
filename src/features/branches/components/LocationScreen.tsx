@@ -1,4 +1,5 @@
-import { MapPin, Pencil } from 'lucide-react-native';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import Pencil from 'lucide-react-native/icons/pencil';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';

@@ -1,5 +1,10 @@
 import * as Clipboard from 'expo-clipboard';
-import { Check, Copy, Inbox, MessageCircle, Phone, RotateCcw } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import Copy from 'lucide-react-native/icons/copy';
+import Inbox from 'lucide-react-native/icons/inbox';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
+import Phone from 'lucide-react-native/icons/phone';
+import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Linking, StyleSheet, View } from 'react-native';

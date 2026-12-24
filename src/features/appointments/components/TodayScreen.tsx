@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { CalendarX } from 'lucide-react-native';
+import CalendarX from 'lucide-react-native/icons/calendar-x';
 
 import { PageContainer, Screen, usePagePadding } from '@/components/layout';
 import { Avatar, StatusBadge } from '@/components/shared';

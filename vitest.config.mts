@@ -17,11 +17,22 @@ const root = path.dirname(fileURLToPath(import.meta.url));
  */
 export default defineConfig({
   resolve: {
-    alias: {
-      'lucide-react-native': path.resolve(root, 'src/test/stubs/lucideIcons.ts'),
-      'expo-localization': path.resolve(root, 'src/test/stubs/expoLocalization.ts'),
-      '@': path.resolve(root, 'src'),
-    },
+    // Order matters: the per-icon pattern first, then the exact package names.
+    alias: [
+      {
+        find: /^lucide-react-native\/icons\/.+$/,
+        replacement: path.resolve(root, 'src/test/stubs/lucideIcon.ts'),
+      },
+      {
+        find: /^lucide-react-native$/,
+        replacement: path.resolve(root, 'src/test/stubs/lucideIcons.ts'),
+      },
+      {
+        find: 'expo-localization',
+        replacement: path.resolve(root, 'src/test/stubs/expoLocalization.ts'),
+      },
+      { find: '@', replacement: path.resolve(root, 'src') },
+    ],
   },
   test: {
     environment: 'node',

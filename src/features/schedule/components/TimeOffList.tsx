@@ -1,4 +1,6 @@
-import { CalendarOff, Plus, Trash2 } from 'lucide-react-native';
+import CalendarOff from 'lucide-react-native/icons/calendar-off';
+import Plus from 'lucide-react-native/icons/plus';
+import Trash2 from 'lucide-react-native/icons/trash';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -58,10 +60,7 @@ export function TimeOffList() {
   // reads, staff_time_off_conflicts).
   const [conflictCount, setConflictCount] = useState<number | null>(null);
   const [checkingConflicts, setCheckingConflicts] = useState(false);
-  const [pendingSave, setPendingSave] = useState<{ startsAt: string; endsAt: string } | null>(
-    null,
-  );
-
+  const [pendingSave, setPendingSave] = useState<{ startsAt: string; endsAt: string } | null>(null);
 
   const doSave = (startsAt: string, endsAt: string) => {
     if (!staffId) return;
@@ -265,7 +264,8 @@ export function TimeOffList() {
             if (!deleting) return;
             remove.mutate(deleting, {
               onSuccess: () => setDeleting(null),
-              onError: (error) => toast.show({ message: t(scheduleErrorKey(error)), tone: 'error' }),
+              onError: (error) =>
+                toast.show({ message: t(scheduleErrorKey(error)), tone: 'error' }),
             });
           },
         }}

@@ -1,4 +1,5 @@
-import { ImagePlus, Trash2 } from 'lucide-react-native';
+import ImagePlus from 'lucide-react-native/icons/image-plus';
+import Trash2 from 'lucide-react-native/icons/trash';
 import { Image, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 

@@ -1,4 +1,7 @@
-import { FileText, ImagePlus, Paperclip, Trash2 } from 'lucide-react-native';
+import FileText from 'lucide-react-native/icons/file-text';
+import ImagePlus from 'lucide-react-native/icons/image-plus';
+import Paperclip from 'lucide-react-native/icons/paperclip';
+import Trash2 from 'lucide-react-native/icons/trash';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';

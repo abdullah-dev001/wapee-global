@@ -1,5 +1,9 @@
 import * as Clipboard from 'expo-clipboard';
-import { Code2, Copy, Plus, RefreshCw, X } from 'lucide-react-native';
+import Code2 from 'lucide-react-native/icons/code-xml';
+import Copy from 'lucide-react-native/icons/copy';
+import Plus from 'lucide-react-native/icons/plus';
+import RefreshCw from 'lucide-react-native/icons/refresh-cw';
+import X from 'lucide-react-native/icons/x';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';

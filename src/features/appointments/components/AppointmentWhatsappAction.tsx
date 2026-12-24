@@ -1,5 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
-import { Copy, MessageCircle } from 'lucide-react-native';
+import Copy from 'lucide-react-native/icons/copy';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';

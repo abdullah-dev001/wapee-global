@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { AlertTriangle } from 'lucide-react-native';
+import AlertTriangle from 'lucide-react-native/icons/triangle-alert';
 import { useTranslation } from 'react-i18next';
 import { Pressable } from 'react-native';
 

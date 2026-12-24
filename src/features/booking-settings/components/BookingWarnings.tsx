@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { AlertTriangle, Info } from 'lucide-react-native';
+import AlertTriangle from 'lucide-react-native/icons/triangle-alert';
+import Info from 'lucide-react-native/icons/info';
 
 import { Button, Card, Text } from '@/components/ui';
 import { theme } from '@/lib/theme';

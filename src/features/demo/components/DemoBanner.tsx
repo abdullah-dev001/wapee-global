@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react-native';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

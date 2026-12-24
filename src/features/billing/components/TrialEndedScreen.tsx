@@ -1,5 +1,7 @@
 import { useRouter } from 'expo-router';
-import { CreditCard, Lock, Mail } from 'lucide-react-native';
+import CreditCard from 'lucide-react-native/icons/credit-card';
+import Lock from 'lucide-react-native/icons/lock';
+import Mail from 'lucide-react-native/icons/mail';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 
@@ -58,7 +60,9 @@ export function TrialEndedScreen() {
           </View>
 
           <Text variant="dialogTitle" align="center">
-            {business?.status === 'active' ? t('billing.locked.periodEndedTitle') : t('billing.locked.title')}
+            {business?.status === 'active'
+              ? t('billing.locked.periodEndedTitle')
+              : t('billing.locked.title')}
           </Text>
 
           <Text variant="paragraph" color="textSecondary" align="center">

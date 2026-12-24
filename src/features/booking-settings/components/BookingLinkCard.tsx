@@ -2,7 +2,8 @@ import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import * as Clipboard from 'expo-clipboard';
-import { Copy, Link2 } from 'lucide-react-native';
+import Copy from 'lucide-react-native/icons/copy';
+import Link2 from 'lucide-react-native/icons/link-2';
 
 import { Badge, Button, Card, Text, useToast } from '@/components/ui';
 import { brand } from '@/config/brand';

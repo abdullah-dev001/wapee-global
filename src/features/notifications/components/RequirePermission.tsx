@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react-native';
+import Lock from 'lucide-react-native/icons/lock';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 

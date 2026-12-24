@@ -1,4 +1,6 @@
-import { Download, Share, X } from 'lucide-react-native';
+import Download from 'lucide-react-native/icons/download';
+import Share from 'lucide-react-native/icons/share';
+import X from 'lucide-react-native/icons/x';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 

@@ -1,4 +1,5 @@
-import { ChevronRight, type LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
 
 import { Text, useInteractionState } from '@/components/ui';

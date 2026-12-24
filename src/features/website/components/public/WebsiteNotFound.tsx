@@ -1,4 +1,4 @@
-import { Globe } from 'lucide-react-native';
+import Globe from 'lucide-react-native/icons/globe';
 import { useTranslation } from 'react-i18next';
 
 import { PageContainer, Screen } from '@/components/layout';

@@ -1,4 +1,4 @@
-import { Link2 } from 'lucide-react-native';
+import Link2 from 'lucide-react-native/icons/link-2';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react-native';
+import X from 'lucide-react-native/icons/x';
 import { useState, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { KeyboardAwareScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';

@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { Frame } from 'lucide-react-native';
+import Frame from 'lucide-react-native/icons/frame';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 

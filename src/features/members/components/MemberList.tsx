@@ -1,4 +1,5 @@
-import { Clock, UserX } from 'lucide-react-native';
+import Clock from 'lucide-react-native/icons/clock';
+import UserX from 'lucide-react-native/icons/user-x';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 

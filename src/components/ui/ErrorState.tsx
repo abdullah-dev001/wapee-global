@@ -1,4 +1,5 @@
-import { AlertTriangle, type LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import AlertTriangle from 'lucide-react-native/icons/triangle-alert';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { theme } from '@/lib/theme';

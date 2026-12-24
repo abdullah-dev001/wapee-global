@@ -1,4 +1,4 @@
-import { SendHorizontal } from 'lucide-react-native';
+import SendHorizontal from 'lucide-react-native/icons/send-horizontal';
 import { useEffect, useRef, useState } from 'react';
 import {
   Platform,

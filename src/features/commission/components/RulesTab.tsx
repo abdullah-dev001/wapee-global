@@ -1,4 +1,4 @@
-import { Percent } from 'lucide-react-native';
+import Percent from 'lucide-react-native/icons/percent';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';

@@ -1,20 +1,18 @@
-import {
-  CalendarClock,
-  CalendarDays,
-  LayoutDashboard,
-  Percent,
-  BarChart3,
-  Boxes,
-  Package,
-  Receipt,
-  Globe,
-  Scissors,
-  Settings,
-  Star,
-  UserCog,
-  Users,
-  type LucideIcon,
-} from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import CalendarClock from 'lucide-react-native/icons/calendar-clock';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import LayoutDashboard from 'lucide-react-native/icons/layout-dashboard';
+import Percent from 'lucide-react-native/icons/percent';
+import BarChart3 from 'lucide-react-native/icons/chart-column';
+import Boxes from 'lucide-react-native/icons/boxes';
+import Package from 'lucide-react-native/icons/package';
+import Receipt from 'lucide-react-native/icons/receipt';
+import Globe from 'lucide-react-native/icons/globe';
+import Scissors from 'lucide-react-native/icons/scissors';
+import Settings from 'lucide-react-native/icons/settings';
+import Star from 'lucide-react-native/icons/star';
+import UserCog from 'lucide-react-native/icons/user-cog';
+import Users from 'lucide-react-native/icons/users';
 
 import { type PermissionKey } from './permissions';
 

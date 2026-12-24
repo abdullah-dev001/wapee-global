@@ -1,5 +1,6 @@
 import Head from 'expo-router/head';
-import { Clock, MessageCircle } from 'lucide-react-native';
+import Clock from 'lucide-react-native/icons/clock';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
 import { useTranslation } from 'react-i18next';
 import { Linking, Platform } from 'react-native';
 

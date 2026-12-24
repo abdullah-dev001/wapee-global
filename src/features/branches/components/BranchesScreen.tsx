@@ -1,4 +1,7 @@
-import { Building2, Pencil, Plus, Star } from 'lucide-react-native';
+import Building2 from 'lucide-react-native/icons/building-complex';
+import Pencil from 'lucide-react-native/icons/pencil';
+import Plus from 'lucide-react-native/icons/plus';
+import Star from 'lucide-react-native/icons/star';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';

@@ -1,4 +1,7 @@
-import { CalendarPlus, Plus, SearchX, Trash2 } from 'lucide-react-native';
+import CalendarPlus from 'lucide-react-native/icons/calendar-plus';
+import Plus from 'lucide-react-native/icons/plus';
+import SearchX from 'lucide-react-native/icons/search-x';
+import Trash2 from 'lucide-react-native/icons/trash';
 import { useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
