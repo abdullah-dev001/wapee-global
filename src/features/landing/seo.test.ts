@@ -56,7 +56,9 @@ describe('private routes stay out of search', () => {
     ) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
     const slugRule = vercelJson.headers.find(
       (h) =>
-        h.source.includes(':slug') && h.headers.some((x) => x.key === 'X-Robots-Tag'),
+        h.source.includes(':slug') &&
+        !h.source.endsWith('/embed') && // the chat frame has its own rule
+        h.headers.some((x) => x.key === 'X-Robots-Tag'),
     );
     expect(slugRule).toBeDefined();
     for (const page of ['manage', 'portal', 'review', 'sign', 'book']) {
