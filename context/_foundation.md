@@ -327,3 +327,6 @@ Unit tests live beside the code as `*.test.ts` and cover pure logic only (no RN 
 - `components/ui/Accent` (`AccentProvider`, `useAccent`): tenant brand colour for primary `Button`, public booking cards and the confirmation; no provider = theme.
 - `Input` / `PhoneInput` take `inputRef`; `Spinner` takes `tint`.
 - `useOverlayDismiss`: Escape is captured, so it works while an input has focus.
+- `components/ui/InputFont` (`MinInputFontProvider`, `useInputTextStyle`): a minimum input font size for a subtree (chat panel: 16px on mobile web, against iOS zoom). Inputs take their text style from the hook.
+- `focusRing(color?)` (`lib/theme`): web only; the colour defaults to `primaryLight`, pass the accent inside an `AccentProvider`.
+- `src/dashboard/`: the signed-in and sign-in screens live in `dashboard/routes/**`; files in `app/` only call `dashboardRoute('...')`. `screens.ts` is ONE lazy chunk on web (`route.web.tsx`), imported directly on native (`route.tsx`). A new signed-in screen is added in both places.
