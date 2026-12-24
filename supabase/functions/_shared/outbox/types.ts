@@ -23,7 +23,9 @@ export type OutboxEvent =
   | 'low_stock'
   | 'form_request'
   | 'portal_login'
-  | 'member_added';
+  | 'member_added'
+  | 'chat_message'
+  | 'staff_chat_message';
 
 export type Job = {
   id: string;

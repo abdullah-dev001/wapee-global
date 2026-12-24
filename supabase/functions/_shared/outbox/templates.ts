@@ -13,6 +13,7 @@
  * Pure: no Deno, no I/O (tested with vitest).
  */
 
+import { renderChatEmail, renderChatPush } from './chatMessage.ts';
 import { lowStockPushVars, renderLowStockEmail } from './lowStock.ts';
 import { renderMemberAddedEmail } from './memberAdded.ts';
 import { renderReportEmail } from './report.ts';
@@ -172,6 +173,8 @@ export type Links = {
   portalUrl?: string | null;
   /** member_added only: the plain sign-in page (no token). */
   loginUrl?: string | null;
+  /** chat_message only: the Messages tab. */
+  chatUrl?: string | null;
   unsubscribeUrl: string | null;
   oneClickUrl?: string | null;
 };
@@ -201,6 +204,7 @@ const LOCATION_EVENTS: ReadonlySet<string> = new Set([
 export type RenderedEmail = { subject: string; text: string; html: string };
 
 export function renderEmail(job: Job, links: Links): RenderedEmail | null {
+  if (job.event === 'chat_message') return renderChatEmail(job, links.chatUrl ?? null);
   if (job.event === 'report_summary') return renderReportEmail(job);
   if (job.event === 'low_stock') return renderLowStockEmail(job);
   if (job.event === 'member_added') return renderMemberAddedEmail(job, links.loginUrl ?? null);
@@ -276,6 +280,7 @@ const PUSH_URL: Partial<Record<OutboxEvent, string>> = {
 };
 
 export function renderPush(job: Job): { title: string; body: string; url: string } | null {
+  if (job.event === 'staff_chat_message') return renderChatPush(job);
   const { cat, locale } = catalogueFor(job.language);
   const entry = cat.push[job.event];
   if (!entry) return null;

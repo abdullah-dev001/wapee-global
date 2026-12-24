@@ -18,6 +18,7 @@ const faqSchema = z.object({
 /** Same limits as `save_booking_chat_settings`; the messages are i18n keys. */
 export const chatSettingsSchema = z.object({
   enabled: z.boolean(),
+  emailMessages: z.boolean(),
   greeting: z.string().trim().max(GREETING_MAX, 'bookingChatAdmin.errors.greeting'),
   phone: z.string().regex(/^(\+[1-9][0-9]{6,14})?$/, 'bookingChatAdmin.errors.phone'),
   faqs: z
@@ -38,6 +39,7 @@ export type ChatSettingsValues = z.infer<typeof chatSettingsSchema>;
 
 export const emptyChatSettings: ChatSettingsValues = {
   enabled: false,
+  emailMessages: true,
   greeting: '',
   phone: '',
   faqs: [],

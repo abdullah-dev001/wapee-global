@@ -1,6 +1,6 @@
 # Booking chat
 
-Status: step 3A (owner screens). **On DEV, not on prod.**
+Status: step 3B (owner alerts). **On DEV, not on prod.**
 
 ## Data (migration `20261224090000_booking_chat.sql`)
 - Add-on `booking_chat`, 1500 / 15000, `active = false` until step 5. Trial businesses already have the
@@ -101,10 +101,26 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
   `Drawer` (reuses `ChatBubble`).
 - Times use the primary branch's zone. Not checked in a browser or on a device.
 
+## Unsaved settings (3B)
+- `admin/draftStore.ts`: one in-memory draft, keyed user:business. `draftGuards.ts` clears it on sign-out and
+  business switch and adds "Leave site?" only while a draft exists. Save and discard clear it.
+- The settings form is mounted only on the focused screen. Leaving keeps the draft (no dialog); coming back shows
+  "Your unsaved changes are back" + Discard. The dialog stays for switching tabs inside the screen.
+- Prompt: an FAQ answer comes with card `none`; card `faqs` only when asked what can be asked.
+
+## Owner alerts (3B, migration `20261224130000_booking_chat_alerts.sql`)
+- `submit_booking_chat_message` queues `chat_message` (email) and `staff_chat_message` (push) for every active
+  member holding `settings.booking`; a queue failure is caught and never loses the message.
+- Toggle "Email me new messages" = `booking_chat_settings.email_messages` (default on, business-wide);
+  `save_booking_chat_settings` has `p_email_messages` (null keeps it). Push switch: see notifications.md.
+
 ## Tests
-`aiPrefill.test.ts`, `supabase/tests/57_booking_chat.sql` (72), `_shared/chatAi/*.test.ts`, `chatState.test.ts`, `bookingDays.test.ts`, `admin/logic.test.ts`, `components/ui/overlayStack.test.ts`.
+`aiPrefill.test.ts`, `supabase/tests/57_booking_chat.sql` (108), `admin/draftStore.test.ts`, `_shared/outbox/chatMessage.test.ts`, `_shared/chatAi/*.test.ts`, `chatState.test.ts`, `bookingDays.test.ts`, `admin/logic.test.ts`, `components/ui/overlayStack.test.ts`.
 
 ## Pending
+- Chat alert email on DEV is refused by Resend (`resend_403: validation_error`, a DEV sender setting).
+- The business push cap (100 a day) is shared with booking pushes; many chat messages could use it up.
+- Native push tap does not open the Messages tab (web does), like the other alerts.
 - Rest of step 3 to step 5.
 - Check the owner screens at 375px and desktop.
 - Third eval (2026-12-24): no wrong answers. Cancel question showed the FAQ card with the right text.
@@ -116,6 +132,8 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
   brand colour `#7C3AED` (not committed).
 
 ## Changelog
+- 2026-12-24: owner alerts by email and push (3B); unsaved settings are kept; FAQ answers without the card.
+  `send_outbox` and `booking_chat_ai` deployed to DEV.
 - 2026-12-24: owner screens (3A); prompt: cancel or change always uses card `contact`, function redeployed to DEV.
 - 2026-12-24: AI knows a booking is in progress; typed form text survives changes; availability claims
   replaced; 12h times; brand focus and 16px inputs. Function redeployed to DEV.

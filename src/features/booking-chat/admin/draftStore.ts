@@ -29,6 +29,7 @@ export function readDraft(key: string): ChatSettingsValues | null {
 export function sameSettings(a: ChatSettingsValues, b: ChatSettingsValues): boolean {
   return (
     a.enabled === b.enabled &&
+    a.emailMessages === b.emailMessages &&
     a.greeting === b.greeting &&
     a.phone === b.phone &&
     a.faqs.length === b.faqs.length &&

@@ -27,13 +27,14 @@ export function useChatSettings(businessId: string | null) {
     queryFn: async (): Promise<ChatSettingsValues> => {
       const { data, error } = await getSupabase()
         .from('booking_chat_settings')
-        .select('enabled, greeting, handover_phone, faqs')
+        .select('enabled, greeting, handover_phone, faqs, email_messages')
         .eq('business_id', businessId ?? '')
         .maybeSingle();
       if (error) throw new Error(error.message);
       if (!data) return emptyChatSettings;
       return {
         enabled: data.enabled,
+        emailMessages: data.email_messages,
         greeting: data.greeting ?? '',
         phone: data.handover_phone ?? '',
         faqs: parseFaqs(data.faqs),
@@ -52,6 +53,7 @@ export function useSaveChatSettings(businessId: string | null) {
         p_greeting: values.greeting,
         p_handover_phone: values.phone,
         p_faqs: values.faqs,
+        p_email_messages: values.emailMessages,
       });
       if (error) throw new SaveChatSettingsError('unknown');
       const result = data as { ok?: boolean; code?: string } | null;

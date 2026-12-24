@@ -178,6 +178,17 @@ function SettingsForm({ saved }: { saved: ChatSettingsValues }) {
               />
             )}
           />
+          <Controller
+            control={control}
+            name="emailMessages"
+            render={({ field: f }) => (
+              <Toggle
+                value={f.value}
+                onValueChange={f.onChange}
+                label={t('bookingChatAdmin.settings.emailMessages')}
+              />
+            )}
+          />
           {business?.slug ? (
             <Button
               variant="ghost"

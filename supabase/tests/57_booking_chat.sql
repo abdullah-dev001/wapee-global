@@ -118,7 +118,9 @@ $$;
 -- 1. anon executes nothing; signed-in users cannot call the public pair.
 select pg_temp.chk('anon: no RPC is executable',
   (select count(*)::int from unnest(array[
-     'public.save_booking_chat_settings(uuid,boolean,text,text,jsonb)',
+     'public.save_booking_chat_settings(uuid,boolean,text,text,jsonb,boolean)',
+     'public.chat_alert_recipients(uuid)',
+     'public.enqueue_chat_alerts(uuid)',
      'public.set_booking_chat_message_status(uuid,text)',
      'public.get_booking_chat_public(uuid)',
      'public.submit_booking_chat_message(uuid,text,text,text)']) f
@@ -300,7 +302,127 @@ select pg_temp.chk('ai: rate limit rules',
    from public.rate_limit_rules where endpoint = 'booking_chat_ai'),
   'ip 15/60, ip 120/3600, biz 1500/86400');
 
--- 10. Tenant delete cascades.
+-- 10. Owner alerts (20261224130000).
+select pg_temp.chk('alerts: internal functions not executable by signed-in users',
+  has_function_privilege('authenticated', 'public.chat_alert_recipients(uuid)', 'execute')
+  or has_function_privilege('authenticated', 'public.enqueue_chat_alerts(uuid)', 'execute'), false);
+create or replace function pg_temp.send_(p_name text) returns text language plpgsql as $$
+begin
+  return public.submit_booking_chat_message(pg_temp.id('biz'), p_name, '+201555000111', 'Alert me')->>'code';
+end $$;
+-- The newest alert row of an event.
+create or replace function pg_temp.row_(p_event text) returns uuid language sql as $$
+  select id from public.message_outbox where business_id = pg_temp.id('biz') and event = p_event
+  order by created_at desc, (payload->>'name') desc limit 1
+$$;
+create or replace function pg_temp.rows_(p_name text) returns text language sql as $$
+  select coalesce(string_agg(event || ':' || channel, ',' order by event), 'none')
+  from public.message_outbox where business_id = pg_temp.id('biz') and payload->>'name' = p_name
+$$;
+
+select pg_temp.chk('alerts: recipients are only settings.booking holders',
+  (select string_agg((r = pg_temp.id('owner'))::text, ',') from public.chat_alert_recipients(pg_temp.id('biz')) r), 'true');
+delete from public.message_outbox where business_id = pg_temp.id('biz');
+select pg_temp.chk('alerts: message sent', pg_temp.send_('Alert One'), 'sent');
+select pg_temp.chk('alerts: one email and one push queued', pg_temp.rows_('Alert One'), 'chat_message:email,staff_chat_message:push');
+select pg_temp.chk('alerts: payload carries the message',
+  (select (payload->>'phone') || '/' || (payload->>'message') from public.message_outbox where id = pg_temp.row_('chat_message')),
+  '+201555000111/Alert me');
+select pg_temp.chk('alerts: addressed to the owner',
+  public.outbox_recipient(pg_temp.row_('chat_message'))->>'address', 'chat57.owner@example.com');
+
+-- A queue failure keeps the message.
+create or replace function pg_temp.boom() returns trigger language plpgsql as $$ begin raise exception 'boom'; end $$;
+create trigger chat57_boom before insert on public.message_outbox for each row execute function pg_temp.boom();
+create temporary table before_ on commit drop as select pg_temp.msgs() as n;
+select pg_temp.chk('alerts: queue failure still answers sent', pg_temp.send_('Alert Boom'), 'sent');
+select pg_temp.chk('alerts: ...message stored', pg_temp.msgs() - (select n from before_), 1);
+select pg_temp.chk('alerts: ...nothing queued', pg_temp.rows_('Alert Boom'), 'none');
+drop trigger chat57_boom on public.message_outbox;
+
+-- Send-time guard.
+select pg_temp.chk('guard: email goes', public.outbox_guard(pg_temp.row_('chat_message')), null::text);
+select pg_temp.chk('guard: push without a device', public.outbox_guard(pg_temp.row_('staff_chat_message')), 'no_token');
+select pg_temp.as_('owner', $q$select public.register_push_token('ExponentPushToken[chat57-owner-0001]', 'ios')$q$);
+select pg_temp.chk('guard: push goes', public.outbox_guard(pg_temp.row_('staff_chat_message')), null::text);
+
+update public.booking_chat_messages set status = 'done' where business_id = pg_temp.id('biz') and name = 'Alert One';
+select pg_temp.chk('guard: handled message is stale', public.outbox_guard(pg_temp.row_(e)), 'stale')
+from unnest(array['chat_message','staff_chat_message']) e;
+update public.booking_chat_messages set status = 'new' where business_id = pg_temp.id('biz') and name = 'Alert One';
+
+update public.booking_chat_settings set enabled = false where business_id = pg_temp.id('biz');
+select pg_temp.chk('guard: chat off is stale', public.outbox_guard(pg_temp.row_(e)), 'stale')
+from unnest(array['chat_message','staff_chat_message']) e;
+update public.booking_chat_settings set enabled = true where business_id = pg_temp.id('biz');
+
+update public.business_addons set enabled = false where business_id = pg_temp.id('biz') and addon_key = 'booking_chat';
+select pg_temp.chk('guard: feature off is stale', public.outbox_guard(pg_temp.row_('chat_message')), 'stale');
+update public.business_addons set enabled = true where business_id = pg_temp.id('biz') and addon_key = 'booking_chat';
+
+update public.business_members set status = 'disabled' where business_id = pg_temp.id('biz') and user_id = pg_temp.id('reception');
+select pg_temp.chk('guard: a member without the permission is stale',
+  (select count(*)::int from public.chat_alert_recipients(pg_temp.id('biz')) r where r = pg_temp.id('reception')), 0);
+
+-- Settings toggle: an old app (five arguments) keeps the stored value.
+select pg_temp.chk('toggle: turned off',
+  pg_temp.as_('owner', format('select public.save_booking_chat_settings(%L, true, %L, null, %L::jsonb, false)',
+    pg_temp.id('biz'), 'Hello', '[]'))->>'ok', 'true');
+select pg_temp.chk('toggle: old call still saves', pg_temp.save('owner', 'biz', true, null, '[]')->>'ok', 'true');
+select pg_temp.chk('toggle: ...and keeps it off',
+  (select email_messages from public.booking_chat_settings where business_id = pg_temp.id('biz')), false);
+select pg_temp.chk('toggle: queued email is stale', public.outbox_guard(pg_temp.row_('chat_message')), 'stale');
+select pg_temp.chk('toggle: message sent', pg_temp.send_('Alert Two'), 'sent');
+select pg_temp.chk('toggle: push only', pg_temp.rows_('Alert Two'), 'staff_chat_message:push');
+update public.booking_chat_settings set email_messages = true where business_id = pg_temp.id('biz');
+
+-- Push switch.
+select pg_temp.chk('push pref: saved',
+  pg_temp.as_('owner', format('select public.save_push_preferences(%L, %L::jsonb)', pg_temp.id('biz'), '{"chat_message": false}'))->>'ok', 'true');
+select pg_temp.chk('push pref: message sent', pg_temp.send_('Alert Three'), 'sent');
+select pg_temp.chk('push pref: email only', pg_temp.rows_('Alert Three'), 'chat_message:email');
+
+-- Caps. Five booking emails to the owner today do not block a chat email.
+insert into public.messages (business_id, channel, event, recipient_hash, status)
+select pg_temp.id('biz'), 'email', 'low_stock', public.message_recipient_hash('chat57.owner@example.com'), 'sent'
+from generate_series(1, 5);
+create temporary table three on commit drop as
+  select id from public.message_outbox where business_id = pg_temp.id('biz') and payload->>'name' = 'Alert Three';
+select pg_temp.chk('cap: recipient cap does not block chat', public.outbox_guard((select id from three)), null::text);
+-- And chat emails do not use it up.
+update public.messages set event = 'chat_message' where business_id = pg_temp.id('biz') and event = 'low_stock';
+insert into public.message_outbox (business_id, branch_id, user_id, channel, event, idempotency_key, payload)
+select business_id, branch_id, user_id, 'email', 'low_stock', 'chat57:low', '{}'::jsonb
+from public.message_outbox where id = (select id from three);
+select pg_temp.chk('cap: chat emails leave booking emails alone',
+  public.outbox_guard((select id from public.message_outbox where idempotency_key = 'chat57:low')) is distinct from 'recipient_cap', true);
+-- Own cap: 20 chat emails per business per UTC day.
+insert into public.message_outbox (business_id, branch_id, user_id, channel, event, idempotency_key, status, claimed_at, payload)
+select o.business_id, o.branch_id, o.user_id, 'email', 'chat_message', 'chat57:cap:' || g, 'sent', now(), '{}'::jsonb
+from public.message_outbox o, generate_series(1, 19) g where o.id = (select id from three);
+select pg_temp.chk('cap: 20th chat email goes', public.outbox_guard((select id from three)), null::text);
+insert into public.message_outbox (business_id, branch_id, user_id, channel, event, idempotency_key, status, claimed_at, payload)
+select business_id, branch_id, user_id, 'email', 'chat_message', 'chat57:cap:20', 'sent', now(), '{}'::jsonb
+from public.message_outbox where id = (select id from three);
+select pg_temp.chk('cap: 21st refused', public.outbox_guard((select id from three)), 'daily_cap');
+
+-- The payload is emptied by every final status, kept while open.
+update public.message_outbox set status = 'retry' where id = (select id from three);
+select pg_temp.chk('purge: kept on retry',
+  (select payload->>'name' from public.message_outbox where id = (select id from three)), 'Alert Three');
+create or replace function pg_temp.final_(p_status text) returns text language plpgsql as $$
+declare v uuid;
+begin
+  insert into public.message_outbox (business_id, branch_id, user_id, channel, event, idempotency_key, payload)
+  select business_id, branch_id, user_id, 'email', 'chat_message', 'chat57:final:' || p_status, '{"name":"x"}'::jsonb
+  from public.message_outbox where id = (select id from three) returning id into v;
+  update public.message_outbox set status = p_status where id = v;
+  return (select payload::text from public.message_outbox where id = v);
+end $$;
+select pg_temp.chk('purge: emptied on ' || s, pg_temp.final_(s), '{}')
+from unnest(array['sent','dead','skipped','cancelled']) s;
+
+-- 11. Tenant delete cascades.
 delete from public.businesses where id = pg_temp.id('biz');
 select pg_temp.chk('delete business: chat rows gone',
   pg_temp.msgs() + (select count(*)::int from public.booking_chat_settings where business_id = pg_temp.id('biz'))

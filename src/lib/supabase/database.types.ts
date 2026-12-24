@@ -689,6 +689,7 @@ export type Database = {
         Row: {
           business_id: string
           created_at: string
+          email_messages: boolean
           enabled: boolean
           faqs: Json
           greeting: string | null
@@ -698,6 +699,7 @@ export type Database = {
         Insert: {
           business_id: string
           created_at?: string
+          email_messages?: boolean
           enabled?: boolean
           faqs?: Json
           greeting?: string | null
@@ -707,6 +709,7 @@ export type Database = {
         Update: {
           business_id?: string
           created_at?: string
+          email_messages?: boolean
           enabled?: boolean
           faqs?: Json
           greeting?: string | null
@@ -3773,6 +3776,7 @@ export type Database = {
         Row: {
           business_id: string
           cancelled: boolean
+          chat_message: boolean
           new_booking: boolean
           pending_approval: boolean
           reminder: boolean
@@ -3782,6 +3786,7 @@ export type Database = {
         Insert: {
           business_id: string
           cancelled?: boolean
+          chat_message?: boolean
           new_booking?: boolean
           pending_approval?: boolean
           reminder?: boolean
@@ -3791,6 +3796,7 @@ export type Database = {
         Update: {
           business_id?: string
           cancelled?: boolean
+          chat_message?: boolean
           new_booking?: boolean
           pending_approval?: boolean
           reminder?: boolean
@@ -5960,6 +5966,10 @@ export type Database = {
         Args: { p_reason?: string; p_token: string }
         Returns: Json
       }
+      chat_alert_recipients: {
+        Args: { p_business_id: string }
+        Returns: string[]
+      }
       check_appointment_collision: {
         Args: {
           p_branch_id: string
@@ -6231,6 +6241,10 @@ export type Database = {
       dismiss_setup_checklist: {
         Args: { p_business_id: string }
         Returns: Json
+      }
+      enqueue_chat_alerts: {
+        Args: { p_message_id: string }
+        Returns: undefined
       }
       enqueue_due_reminders: { Args: never; Returns: number }
       enqueue_due_reminders_at: { Args: { p_now: string }; Returns: number }
@@ -7075,6 +7089,7 @@ export type Database = {
       save_booking_chat_settings: {
         Args: {
           p_business_id: string
+          p_email_messages?: boolean
           p_enabled: boolean
           p_faqs: Json
           p_greeting: string

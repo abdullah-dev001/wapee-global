@@ -1920,6 +1920,8 @@
       "staff_pending_approval": "Approval alert",
       "staff_cancelled": "Cancellation alert",
       "staff_reminder": "Reminder alert",
+      "chat_message": "Chat message email",
+      "staff_chat_message": "Chat message alert",
       "other": "Message"
     },
     "push": {
@@ -1942,6 +1944,7 @@
       "pendingApproval": "Bookings that need approval",
       "cancelled": "Cancellations",
       "reminder": "Upcoming appointments",
+      "chatMessage": "Chat messages",
       "prefsError": "Could not save that. Please try again.",
       "loadError": "Could not load your notification settings"
     },
@@ -3804,6 +3807,7 @@
     },
     "settings": {
       "enabled": "Show chat on my page",
+      "emailMessages": "Email me new messages",
       "openPage": "Open my page",
       "notBookable": "No location can take online bookings yet.",
       "bookingSettings": "Open booking settings",

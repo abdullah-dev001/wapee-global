@@ -12,6 +12,7 @@ export type PushPreferences = {
   pendingApproval: boolean;
   cancelled: boolean;
   reminder: boolean;
+  chatMessage: boolean;
 };
 
 export const DEFAULT_PUSH_PREFERENCES: PushPreferences = {
@@ -19,6 +20,7 @@ export const DEFAULT_PUSH_PREFERENCES: PushPreferences = {
   pendingApproval: true,
   cancelled: true,
   reminder: true,
+  chatMessage: true,
 };
 
 /** The user's own per-event switches for this business (no row = everything on). */
@@ -32,7 +34,7 @@ export function usePushPreferences(businessId: string | null) {
     queryFn: async (): Promise<PushPreferences> => {
       const { data, error } = await getSupabase()
         .from('push_preferences')
-        .select('new_booking, pending_approval, cancelled, reminder')
+        .select('new_booking, pending_approval, cancelled, reminder, chat_message')
         .eq('business_id', businessId ?? '')
         .maybeSingle();
       if (error) throw new Error(error.message);
@@ -42,6 +44,7 @@ export function usePushPreferences(businessId: string | null) {
         pendingApproval: data.pending_approval,
         cancelled: data.cancelled,
         reminder: data.reminder,
+        chatMessage: data.chat_message,
       };
     },
   });
@@ -52,6 +55,7 @@ const PREF_KEY: Record<keyof PushPreferences, string> = {
   pendingApproval: 'pending_approval',
   cancelled: 'cancelled',
   reminder: 'reminder',
+  chatMessage: 'chat_message',
 };
 
 export function useSavePushPreferences(businessId: string | null) {
