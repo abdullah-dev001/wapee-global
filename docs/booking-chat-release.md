@@ -7,6 +7,18 @@ other secrets, has no AI secret; `dev` merges into `main` without conflicts. Run
 0. Pre-check: `git checkout dev && git pull origin dev && npm run check:migrations` (needs Docker). Note the old web
    commit for rollback: `git fetch && git rev-parse origin/main`.
 1. Backup: `npm run backup:prod` (stop if it does not print a file name and size).
+   Fallback without the database password (used for this release): the linked CLI. Needs Docker (`colima start`).
+   Run from a folder linked to prod; `cat supabase/.temp/project-ref` must print `bvnurpuqrcwfqguxniio`.
+   ```sh
+   umask 077; P=~/wapee-backups/$(date +%F)-pre-release   # never overwrite an earlier backup
+   supabase db dump --linked --role-only -f $P-roles.sql
+   supabase db dump --linked -f $P-schema.sql
+   supabase db dump --linked --data-only --use-copy -f $P-data.sql
+   ```
+   Check before going on: the three files are not empty; roles and data end with `RESET ALL;`; every `COPY` block ends
+   with `\.`; the data file has `auth.users` and `auth.identities` (if not, add `--schema auth -f $P-auth-data.sql`);
+   row counts per table equal a read-only count on prod (`supabase db query --linked`). Then
+   `chmod 600 $P-*.sql && gzip $P-*.sql`. Never commit these files.
 2. Database: `cd ~/wapee-prod-cli && supabase db push --linked --dry-run` must list exactly
    `20261224090000_booking_chat`, `…100000_booking_chat_brand_color`, `…110000_booking_chat_ai`,
    `…130000_booking_chat_alerts`, `…140000_booking_chat_release`. Then `supabase db push --linked` (never `--include-seed`).
