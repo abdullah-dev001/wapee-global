@@ -1,48 +1,26 @@
 /**
- * Step 0 — Landing page display currency. Read-only (no account, no writes).
- * Asia/Dubai opens in AED with the "billed in USD" note; Asia/Karachi opens in USD and the
- * toggle switches to AED ("AED 143" for the Team plan at launch prices). Billing stays USD.
+ * Step 0 — Landing page pricing. Read-only (no account, no writes).
+ * Prices are shown in USD only, whatever the visitor's time zone: no currency toggle, no AED.
  */
 import { join } from 'node:path';
 import { newPage, open } from '../browser.mjs';
 
-const TEAM_AED = 'AED 143';
-
-async function loadPricing(ctx, timezoneId, mobile) {
-  const page = await newPage(ctx.browser, { mobile, timezoneId });
+export async function landingPricing(ctx) {
+  const page = await newPage(ctx.browser, { mobile: true, timezoneId: 'Asia/Dubai' });
   ctx.lastPage = page;
   await open(page, `${ctx.env.siteUrl}/`);
-  await page.locator('#plans .plan-name').first().waitFor({ state: 'visible' });
-  return page;
-}
+  await page.locator('#plans .n-plan-name').first().waitFor({ state: 'visible' });
 
-const pressed = (page) => page.locator('[data-currency][aria-pressed="true"]').textContent();
-// Intl puts a no-break space between "AED" and the amount.
-const teamText = async (page) =>
-  (await page.locator('#plans .plan').nth(1).innerText()).replace(/\s+/g, ' ');
-
-export async function landingCurrency(ctx) {
-  const dubai = await loadPricing(ctx, 'Asia/Dubai', true);
-  ctx.check('Asia/Dubai opens in AED', (await pressed(dubai)) === 'AED');
-  ctx.check(`Team plan shows "${TEAM_AED}"`, (await teamText(dubai)).includes(TEAM_AED));
+  const plans = await page.locator('#plans').innerText();
+  ctx.check('Plans are priced in USD', plans.includes('$'), plans.slice(0, 80));
+  ctx.check('No AED price for Asia/Dubai', !plans.includes('AED'));
+  ctx.check('No currency toggle', (await page.locator('[data-currency]').count()) === 0);
   ctx.check(
-    'AED note "Billed in USD" is shown',
-    (await dubai.locator('#currency-note').innerText()).includes('Billed in USD'),
+    'Fineprint says prices are in USD',
+    (await page.locator('#pricing-fineprint').innerText()).includes('USD'),
   );
-  await dubai.screenshot({ path: join(ctx.dir, 'step0-landing-aed-375.png'), fullPage: false });
-  await dubai.context().close();
-
-  const karachi = await loadPricing(ctx, 'Asia/Karachi', false);
-  ctx.check('Asia/Karachi opens in USD', (await pressed(karachi)) === 'USD');
-  ctx.check('USD mode shows no AED', !(await teamText(karachi)).includes('AED'));
-  await karachi.locator('[data-currency="AED"]').click();
-  const after = await teamText(karachi);
-  ctx.check(`Toggle to AED shows "${TEAM_AED}"`, after.includes(TEAM_AED), after.slice(0, 80));
-  const href = await karachi.locator('#plans .plan a.auth-out').nth(1).getAttribute('href');
-  ctx.check(
-    'Team plan button still goes to signup',
-    href === '/signup?plan=team&interval=month',
-    href,
-  );
-  await karachi.context().close();
+  const href = await page.locator('#plans .n-plan a.auth-out').nth(1).getAttribute('href');
+  ctx.check('Team plan button goes to signup', href === '/signup?plan=team&interval=month', href);
+  await page.screenshot({ path: join(ctx.dir, 'step0-landing-375.png'), fullPage: false });
+  await page.context().close();
 }

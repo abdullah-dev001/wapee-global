@@ -140,7 +140,7 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
 - Cron `booking-chat-cleanup` (daily): sessions + turns 90 days after `last_at`, messages 12 months after creation.
 - GDPR export / erase include left messages by phone (gdpr.md). Chat pushes: own cap 50 per business per UTC day.
 - AI off (secret `BOOKING_CHAT_AI_PROVIDER` unset): cards only, no text box; owner screen hides the Chats tab,
-  the usage line and the assistant sentence. Flag: `booking_chat` `ai_status` -> `{ai}` (`useChatAiStatus`).
+  the usage line and the assistant sentence. The default greeting is then "Hi! How can we help?" (`bookingChat.greetingNoAi`); an owner's greeting is unchanged. Flag: `booking_chat` `ai_status` -> `{ai}` (`useChatAiStatus`).
   AI on and monthly limit used up: notice under the usage line. Demo pages: AI off on the server.
 - Selling: `addons.active` is switched on by hand (runbook). Without the add-on: hub card + `ChatLockedState`
   (price on web only, Billing button for the Owner) while it is on sale. Billing add-ons show description and
@@ -161,6 +161,7 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
   brand colour `#7C3AED` (not committed).
 
 ## Changelog
+- 2026-12-24: AI-off default greeting; smoke step 0 matches the USD-only landing page.
 - 2026-12-24: add-on `active = true` on DEV (by hand, not in a migration); smoke step 8a passes on DEV; suite 36 sets the flag itself.
 - 2026-12-24: step 5A: retention, GDPR, push cap, AI-off behaviour, demo chat, locked state, add-on prices.
 - 2026-12-24: chat on other websites (step 4): `launcher`, `chat.js`, `/<slug>/embed`, headers, owner card.

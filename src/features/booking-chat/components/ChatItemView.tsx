@@ -49,7 +49,11 @@ export function ChatItemView({ item, slug, config, site, dispatch, onBook }: Cha
       return <ChatBubble text={item.text} site={item.from === 'customer' ? site : undefined} />;
 
     case 'greeting':
-      return <ChatBubble text={config.greeting || t('bookingChat.greeting')} />;
+      return (
+        <ChatBubble
+          text={config.greeting || t(config.ai ? 'bookingChat.greeting' : 'bookingChat.greetingNoAi')}
+        />
+      );
 
     case 'menu':
       return (

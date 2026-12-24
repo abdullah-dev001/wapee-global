@@ -243,7 +243,7 @@ function SettingsForm({ saved }: { saved: ChatSettingsValues }) {
           name="greeting"
           inputRef={field.input('greeting')}
           label={t('bookingChatAdmin.settings.greeting')}
-          placeholder={t('bookingChat.greeting')}
+          placeholder={t(ai ? 'bookingChat.greeting' : 'bookingChat.greetingNoAi')}
           multiline
           maxLength={GREETING_MAX}
         />

@@ -1399,6 +1399,7 @@
     "close": "Close chat",
     "subtitle": "Questions and booking",
     "greeting": "Hi! How can I help?",
+    "greetingNoAi": "Hi! How can we help?",
     "book": "Book an appointment",
     "hours": "Opening hours",
     "location": "Location",

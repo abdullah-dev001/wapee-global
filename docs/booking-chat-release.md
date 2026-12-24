@@ -22,8 +22,7 @@ other secrets, has no AI secret; `dev` merges into `main` without conflicts. Run
    ('<MONTHLY_ID>','addon','booking_chat','month'), ('<YEARLY_ID>','addon','booking_chat','year');`
 7. Sell it (prod SQL editor): `update public.addons set active = true where key = 'booking_chat';`
    (DEV was switched on with this same statement on 2026-12-24.)
-8. Smoke: `npm run smoke:prod`. Step 8a is the chat, 8b the demo chat. Step 0 still looks for the removed AED toggle
-   and fails until it is updated. Then by hand: Settings > Booking chat on, open the public page on a phone.
+8. Smoke: `npm run smoke:prod`. Step 8a is the chat, 8b the demo chat. Then by hand: Settings > Booking chat on, open the public page on a phone.
    Existing demo pages get the chat with `npm run demo:create -- --file demos/<slug>.json --env=prod --force`.
 
 ## Between step 2 and the web deployment (old app still open)

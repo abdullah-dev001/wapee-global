@@ -9,7 +9,7 @@ import { adminSkip, superAdmin } from './admin.mjs';
 import { publicBooking, verifyBooking } from './booking.mjs';
 import { confirmationEmail } from './email.mjs';
 import { invoiceFlow } from './invoice.mjs';
-import { landingCurrency } from './landing.mjs';
+import { landingPricing } from './landing.mjs';
 import { manageLink } from './manage.mjs';
 import { polarCheckout, polarProducts, polarProductsSkip } from './polar.mjs';
 import {
@@ -24,7 +24,7 @@ import { signup } from './signup.mjs';
 import { whatsappActions } from './whatsapp.mjs';
 
 export const STEPS = [
-  { id: 0, name: 'Landing: AED for Asia/Dubai, USD + toggle elsewhere', run: landingCurrency },
+  { id: 0, name: 'Landing: prices in USD only', run: landingPricing },
   { id: 1, name: 'Signup + email confirmation', critical: true, run: signup },
   {
     id: 2,
