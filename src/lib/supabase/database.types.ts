@@ -6019,6 +6019,7 @@ export type Database = {
         Returns: undefined
       }
       claim_pending_memberships: { Args: never; Returns: Json }
+      cleanup_booking_chat: { Args: { p_batch?: number }; Returns: Json }
       cleanup_public_request_attempts: {
         Args: { p_older_than?: string }
         Returns: number

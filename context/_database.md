@@ -655,3 +655,6 @@ A security check of `my_role_labels` (no cross-tenant leak — every row is filt
 
 - 2026-12-24 `20261224090000_booking_chat`: `booking_chat_settings`, `booking_chat_messages`, add-on `booking_chat` (inactive), 4 RPCs, rate limits. Applied LOCAL only, not on DEV yet (see booking-chat.md).
 - 2026-12-24 `20261224090000_booking_chat` now applied on DEV (not prod).
+
+## Booking chat release (20261224140000)
+`cleanup_booking_chat(batch)` (service_role; cron `booking-chat-cleanup` 03:37 UTC): sessions + turns 90 days after `last_at`, messages 12 months after creation. `gdpr_export_client` / `gdpr_erase_client` include chat messages by phone. `outbox_guard`: `staff_chat_message` has its own cap `daily_chat_push` = 50, outside `daily_push`. Suite 58.

@@ -13,6 +13,8 @@ Status: done (backend + all UI)   ·   Phase: 11A + 11B   ·   Last updated: 202
 - Business erase: Owner role only + exact business name; the `gdpr` function empties BOTH buckets under `<business_id>/` FIRST, then `gdpr_erase_business_commit` refuses if any object is left (`storage_not_clean`), writes one `erasure_log` row (ids + counts, no names), deletes the business through `enforce_last_owner` (flag `wapee.erase_business`, no trigger disabled). Members' auth accounts and profiles are NOT deleted (a person may belong to other businesses). Deleted data is not retained: the business owner carries any legal retention duty.
 - Immutable tables (issued invoices, signed consents, reviews, portal rows) accept ONE exemption, only while the transaction-local flag `wapee.gdpr_erase` is on (set inside `gdpr_erase_client`, reset at the end): the personal text columns listed above. Everything else stays locked (tested). The flag cannot be set from the API (PostgREST exposes only `public`; `rpc/set_config` is 404).
 
+- Booking chat (20261224140000): export has `chat_messages` (same business, same phone); erase deletes them and any queued alert for them. Chat sessions / turns hold no phone number (masked before storage), so they cannot be matched; they are deleted 90 days after the last message.
+
 ## Files
 | Path | Purpose |
 |---|---|
@@ -55,5 +57,6 @@ Status: done (backend + all UI)   ·   Phase: 11A + 11B   ·   Last updated: 202
 - Clicked through on the web with throwaway users at 375 and 1440 (erase dialog incl. blocked reason, requests list + decline dialog, business delete, portal request, erased profile). **Not clicked:** the Export button's file download, "Run export" / "Run erase" from the requests screen, Decline confirm, the portal "Request erasure" button. Android / iOS not run; the hardware-Back handler is code-reviewed only.
 
 ## Changelog
+- 2026-12-24: export / erase include booking chat messages matched by phone (suite 58).
 - 2026-10-07: Phase 11B: UI (typed erase dialog, data requests screen, business delete screen, portal "My data"); `clients.notes` joins phone / email behind `clients.view_contact`.
 - 2026-10-07: Phase 11A: contact lock (view `clients_v`), export / erase / business erase / portal request seam, `clients.erase`, `gdpr` Edge Function; suites 28 / 29 / 30.
