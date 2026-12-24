@@ -59,9 +59,11 @@ export function ChatPanel({
   const scrolledFor = useRef(0);
   const { handlers, showHover, showFocusRing } = useInteractionState();
 
-  const closeRef = useRef<View>(null);
+  // The panel, not a control in it: after a click or a tap no ring shows and no phone keyboard
+  // opens. A keyboard user's first Tab then reaches the close button, with its ring.
+  const panelRef = useRef<View>(null);
   useEffect(() => {
-    if (focusSignal > 0) closeRef.current?.focus();
+    if (focusSignal > 0) panelRef.current?.focus();
   }, [focusSignal]);
 
   useEffect(() => {
@@ -89,6 +91,8 @@ export function ChatPanel({
 
   return (
     <View
+      ref={panelRef}
+      tabIndex={fill ? -1 : undefined}
       style={[styles.panel, frame, visible ? null : styles.hidden]}
       accessibilityViewIsModal={isMobile && visible}
       accessibilityLabel={title}
@@ -113,7 +117,6 @@ export function ChatPanel({
         {onClose ? (
           <Pressable
             {...handlers}
-            ref={closeRef}
             onPress={onClose}
             accessibilityRole="button"
             accessibilityLabel={t('bookingChat.close')}
@@ -161,6 +164,8 @@ export function ChatPanel({
 
 const styles = StyleSheet.create({
   panel: {
+    // Focused only by script (above), never by Tab: no outline around the whole chat.
+    outlineWidth: 0,
     position: 'absolute',
     backgroundColor: theme.colors.background,
     overflow: 'hidden',

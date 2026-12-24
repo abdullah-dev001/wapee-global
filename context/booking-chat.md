@@ -132,6 +132,7 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
 - `vercel.json`: only `/:slug/embed` has `frame-ancestors *` (+ noindex); `chat.js` cached 1 h.
   Any site can therefore frame the chat of any business (by design).
 - Owner: Settings > "Add to your website" (`WebsiteCard`); warns while the SAVED switch is off.
+- When the launcher opens the chat, the panel itself takes focus (`tabindex -1`), not the close button.
 - Test page: `python3 -m http.server 5500 --directory scripts/embed-demo` with the app on 8081 against DEV.
 - Not checked in a browser or on a device (chat.js run against a stubbed DOM only).
 
