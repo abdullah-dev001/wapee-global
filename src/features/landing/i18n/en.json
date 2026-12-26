@@ -7,6 +7,7 @@
   "skip": "Skip to content",
   "nav": {
     "label": "Main",
+    "chat": "Chat",
     "features": "Features",
     "how": "How it works",
     "pricing": "Pricing",
@@ -95,6 +96,32 @@
     "unitMonth": "a month",
     "unitMonthBranch": "a month per location"
   },
+  "chat": {
+    "title": "A chat that takes bookings for you",
+    "lead": "Customers ask about prices, hours and location and book a real free time inside the chat, on your {{name}} page or on your own website with one line of code. When they want a call back, the message comes to you by email.",
+    "points": {
+      "answers": "Answers from your services, hours and your own questions and answers",
+      "times": "Books only real free times, no double booking",
+      "anySite": "Works on WordPress, Wix, Squarespace, Shopify or any site",
+      "price": "A monthly add-on, included free in the 14-day trial",
+      "priced": "{{amount}} a month add-on, included free in the 14-day trial"
+    },
+    "cta": "Try it free",
+    "mock": {
+      "label": "Example of the booking chat on a phone: a customer asks for a haircut, picks a service and a time, and is booked.",
+      "business": "Studio Mia",
+      "subtitle": "Questions and booking",
+      "greeting": "Hi! How can we help?",
+      "ask": "Haircut tomorrow evening?",
+      "services": [
+        { "name": "Haircut", "length": "45 min" },
+        { "name": "Beard trim", "length": "20 min" }
+      ],
+      "times": ["5:00 PM", "5:45 PM", "6:30 PM"],
+      "booked": "You're booked!",
+      "bookedMeta": "Haircut, tomorrow at 5:45 PM"
+    }
+  },
   "faq": {
     "title": "Questions, answered",
     "items": {
@@ -117,6 +144,10 @@
       "account": {
         "q": "Do my customers need an account to book?",
         "a": "No. They choose a service and a time, leave their name and contact details, and get a link to cancel or reschedule."
+      },
+      "chat": {
+        "q": "Can customers book through a chat?",
+        "a": "Yes. With Booking chat, customers ask about your prices, hours and location and book a real free time inside the chat, on your {{name}} page or on your own website. When they want a call back, their message comes to you by email. It is an add-on, included free in the 14-day trial."
       },
       "countries": {
         "q": "Which countries and currencies do you support?",
@@ -184,6 +215,7 @@
   "hero2": {
     "pillOffer": "{{percent}}% off",
     "pillText": "Your first {{months}} months, until {{date}}",
+    "newBadge": "New: Booking chat",
     "pillNormal": "Flat price. Up to 5 staff for one monthly price",
     "title": "Fill your calendar, not your inbox",
     "lead": "Customers pick a service, a person and a time on your own booking page. You run the whole day from one calendar.",

@@ -11,6 +11,7 @@ import { ctaBand, faq, features, hero, who } from './sections.ts';
 import { motionCss } from './motion.ts';
 import { landingCss, legalCss } from './styles.ts';
 import { newCss } from './newStyles.ts';
+import { chatCss, chatSection } from './chatSection.ts';
 import { more } from './moreSections.ts';
 import { faqItems } from './faqItems.ts';
 import { holiday } from '../holiday.ts';
@@ -158,7 +159,7 @@ ${head(ctx, {
   title: tx(ctx, ctx.s.meta.title),
   description: tx(ctx, ctx.s.meta.description),
   path: '/',
-  css: assets.fontCss + landingCss + newCss + motionCss,
+  css: assets.fontCss + landingCss + newCss + chatCss + motionCss,
   extra,
 })}
 <body>
@@ -167,6 +168,7 @@ ${offerBar(ctx)}
 ${header(ctx)}
 <main id="main">
 ${hero(ctx)}
+${chatSection(ctx)}
 ${who(ctx)}
 ${features(ctx)}
 ${more(ctx)}

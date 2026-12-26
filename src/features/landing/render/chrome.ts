@@ -39,7 +39,7 @@ export function header(ctx: PageContext): string {
   </button>
   <nav class="site-nav" id="site-nav" aria-label="${tx(ctx, n.label)}">
     <ul class="nav-links">
-      ${link('#features', n.features)}${link('#how', n.how)}${link('#pricing', n.pricing)}${link('#faq', n.faq)}
+      ${link('#chat', n.chat)}${link('#features', n.features)}${link('#how', n.how)}${link('#pricing', n.pricing)}${link('#faq', n.faq)}
     </ul>
     <div class="nav-actions">
       <a class="n-login auth-out" href="${attr(ctx.paths.login)}">${tx(ctx, n.login)}</a>

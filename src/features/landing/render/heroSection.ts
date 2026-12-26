@@ -163,7 +163,7 @@ export function newHero(ctx: PageContext): string {
   return `<section class="n-hero" id="top" aria-labelledby="hero-title" data-motion>
 ${on ? lights() : ''}${on ? snow() : ''}${on ? ornament(ctx) : ''}${tiles(on)}${on ? gifts() : ''}
 <div class="n-hero-copy">
-  ${pill}
+  <div class="n-pills">${pill}<a class="n-new" href="#chat">${tx(ctx, h.newBadge)}</a></div>
   <h1 class="n-h1" id="hero-title">${tx(ctx, h.title)}</h1>
   <p class="n-hero-lead">${tx(ctx, h.lead)}</p>
   <div class="n-hero-cta">

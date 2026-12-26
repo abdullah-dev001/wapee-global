@@ -1,6 +1,6 @@
 # Booking chat
 
-Status: step 5A (ready for launch). **On DEV, not on prod.** Release steps: `docs/booking-chat-release.md`.
+Status: step 5A (ready for launch). **Live on prod, add-on on sale since 2026-12-26** (AI off). Release record: `docs/booking-chat-release.md`.
 
 ## Data (migration `20261224090000_booking_chat.sql`)
 - Add-on `booking_chat`, 1500 / 15000, `active = false` until step 5. Trial businesses already have the
@@ -161,6 +161,7 @@ One model call per customer message, fixed JSON back; no tool loop, no slots, ne
   brand colour `#7C3AED` (not committed).
 
 ## Changelog
+- 2026-12-26: prod: two Polar products mapped in `billing_products`, add-on `active = true`; smoke 2c passes. Landing section on dev.
 - 2026-12-24: AI-off default greeting; smoke step 0 matches the USD-only landing page.
 - 2026-12-24: add-on `active = true` on DEV (by hand, not in a migration); smoke step 8a passes on DEV; suite 36 sets the flag itself.
 - 2026-12-24: step 5A: retention, GDPR, push cap, AI-off behaviour, demo chat, locked state, add-on prices.

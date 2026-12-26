@@ -1,5 +1,5 @@
 # Marketing landing page (+ /refund)
-Status: done · Phase: pre-launch · Last updated: 2026-12-01
+Status: done · Phase: pre-launch · Last updated: 2026-12-26
 
 ## What it does
 - `/` (on the one origin `https://wapee.online`) is a static, pre-rendered marketing page: header, hero, who it's for, how it works, features, pricing (plans + add-ons + compare table), FAQ, CTA band, footer (Terms, Privacy, Refund, support email).
@@ -7,6 +7,12 @@ Status: done · Phase: pre-launch · Last updated: 2026-12-01
 - `/refund`: Refund Policy, same look as /privacy and /terms; reseller = Polar Software, Inc. (merchant of record), cancel by emailing support.
 - Legal pages (`/privacy`, `/terms`, `/refund`): no DRAFT banner, only a "Last updated" line (privacy/terms: date in the HTML; refund: `REFUND_UPDATED` in `build-landing.mjs`). Governing law Pakistan. Privacy processors: Supabase (Seoul, South Korea), Vercel, Resend, Polar, the browser's push service (no Expo row: native push has no EAS `projectId`; no Google row: Google sign-in is off on prod; no Cloudflare). No backup claim until Supabase Pro (founder decision 2026-10-24). Operator line "Wapee is operated by Abdullah, Lahore, Pakistan." on terms + privacy from `brand.operator` (`{{operator}}`; name must match the payment KYC). Not lawyer-reviewed.
 - Support email everywhere = `brand.supportEmail` (now `wapeeglobal@gmail.com` until `support@wapee.online` forwarding is confirmed). The DB Auth hook text still says `support@wapee.online` (never shown; matched by regex only).
+
+## Booking chat section (2026-12-26)
+- `render/chatSection.ts` (+ `chatCss`), right after the hero: nav link "Chat" (`#chat`), "New: Booking chat" badge in the hero, FAQ item `faq.items.chat`. Strings: `chat.*`.
+- Phone mock is HTML/CSS with sample content; its steps play once on scroll (`.reveal`), static with reduced motion or no JS.
+- The monthly price is added to `#chat-price` at runtime from `get_public_pricing()`.
+- While the AI is off the page never says AI, assistant, chatbot or "automatic answers" (tested on the landing page; legal pages do mention it).
 
 ## Business rules
 - **Plan buttons carry the choice** (2026-10-24): each pricing card links to `/signup?plan=<key>&interval=month|year` (follows the monthly/yearly toggle) and, for a signed-in visitor (`auth-in` variant, "Choose this plan"), to `/settings/billing?plan=…&interval=…`. Built by pure `planChoiceHref` (pricingModel); `paths.billing` in the page context / build script. The app saves it (see billing.md "Plan choice before signup").
@@ -71,6 +77,7 @@ Status: done · Phase: pre-launch · Last updated: 2026-12-01
 - Only English; another language = another `i18n/<lang>.json` + a page per language.
 
 ## Changelog
+- 2026-12-26: "Booking chat" section, nav link, hero badge and FAQ item; `landing:preview` copies `chat.js` so it builds again.
 - 2026-12-23: New landing design with the Christmas offer (code XMAS30) released; old design code, CSS and strings removed; tests updated.
 - 2026-12-01: AED prices for UAE visitors (display only), USD/AED toggle, AED note, Team flat-price line; rendering split into `pricingRender.ts`; build inlines every local import; smoke step 0. Screenshots `docs/screenshots/landing-aed/`. On prod 2026-12-01 (`cf4e0f2`), smoke PASS.
 - 2026-10-24: Operator line on terms + privacy from `brand.operator` ("Abdullah, Lahore, Pakistan").
