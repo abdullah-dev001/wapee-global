@@ -308,3 +308,19 @@ describe('truthful billing copy (no self-serve billing yet)', () => {
     expect(copy).not.toMatch(/ready-made team roles/i);
   });
 });
+
+describe('booking chat section', () => {
+  const html = renderLanding(ctx, assets);
+  const visible = html.replace(/<(style|script)\b[\s\S]*?<\/\1>/g, ' ');
+
+  it('follows the hero and is linked from the nav and the hero badge', () => {
+    expect(html.indexOf('id="chat"')).toBeGreaterThan(html.indexOf('id="top"'));
+    expect(html.indexOf('id="chat"')).toBeLessThan(html.indexOf('class="n-who"'));
+    expect(html.match(/href="#chat"/g)).toHaveLength(2);
+    expect(visible).toContain('A chat that takes bookings for you');
+  });
+
+  it('never calls it AI, an assistant or a chatbot (the AI is off)', () => {
+    expect(visible).not.toMatch(/\bAI\b|assistant|chat ?bot|automatic answers/i);
+  });
+});

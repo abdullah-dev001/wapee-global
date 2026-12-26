@@ -242,6 +242,16 @@ function setupPricing(cfg: LandingConfig): void {
     was.hidden = !offer;
   };
 
+  /** The chat section names its monthly price once the price list is here. */
+  const renderChatPrice = () => {
+    const el = byId('chat-price');
+    const chat = data?.addons.find((a) => a.key === 'booking_chat');
+    if (!el || !chat) return;
+    el.textContent = interpolate(el.dataset.template ?? '', {
+      amount: formatAmount(chat.monthlyMinor, chat.currency, cfg.locale),
+    });
+  };
+
   const renderAddonGrid = () => {
     const grid = byId('n-addons-grid');
     if (!grid || !data) return;
@@ -263,6 +273,7 @@ function setupPricing(cfg: LandingConfig): void {
   const render = () => {
     renderTeamPrice();
     renderAddonGrid();
+    renderChatPrice();
     if (!data || !plansEl) return;
     plansEl.innerHTML = data.plans
       .map((_, i) => planCard(data as PublicPricing, i, period, cfg))
